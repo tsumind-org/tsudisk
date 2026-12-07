@@ -19,17 +19,17 @@
     "check:toc-do": "node scripts/check-toc-do.mjs"
   },
   "dependencies": {
-    "astro": "7.4.13",
-    "marked": "18.3.0"
+    "astro": "7.4.14",
+    "marked": "18.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "knip": "6.49.0",
-    "playwright": "1.65.1",
+    "knip": "6.51.0",
+    "playwright": "1.65.2",
     "sharp": "0.35.6",
-    "typescript": "6.0.3",
-    "wrangler": "4.169.1"
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "ws": "8.23.1"
