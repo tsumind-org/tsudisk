@@ -36,7 +36,7 @@
         "type": "Project",
         "dependencies": {
           "System.Management": "[11.0.0, )",
-          "TsuDisk.Core": "[26.11.2601, )"
+          "TsuDisk.Core": "[26.12.1101, )"
         }
       }
     },
