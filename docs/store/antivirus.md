@@ -8,8 +8,8 @@
 
 | Ngày | Tệp | SHA-256 | Kết quả VirusTotal | Engine gắn cờ | Hồ sơ nộp | Ngày gỡ |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11/12/2026 | `tsudisk_26.12.1101_windows-x64-portable.exe` | `f65ec9e4d46f6a7dcfb4a16d54acc567f1c7537919358ffde423f7755640bed9` | 1/73 ([báo cáo](https://www.virustotal.com/gui/file/f65ec9e4d46f6a7dcfb4a16d54acc567f1c7537919358ffde423f7755640bed9)) | Tamiza `ML:Win64/Generic.T5` (dò máy học, chung chung) | chờ nộp | - |
-| 11/12/2026 | `tsudisk-gui_26.12.1101_windows-x64-portable.exe` | `dd77a20fdc75ece62f13ade709820a84653e49ad07d404a32c0f65c3d102db46` | 1/73 ([báo cáo](https://www.virustotal.com/gui/file/dd77a20fdc75ece62f13ade709820a84653e49ad07d404a32c0f65c3d102db46)) | Tamiza `ML:Win64/Generic.T5` | chờ nộp | - |
+| 11/12/2026 | `tsudisk_26.12.1101_windows-x64-portable.exe` | `f65ec9e4d46f6a7dcfb4a16d54acc567f1c7537919358ffde423f7755640bed9` | 1/73 ([báo cáo](https://www.virustotal.com/gui/file/f65ec9e4d46f6a7dcfb4a16d54acc567f1c7537919358ffde423f7755640bed9)) | Tamiza `ML:Win64/Generic.T5` (dò máy học, chung chung) | không có cổng nộp của Tamiza; quét lại 11/12 vẫn 1/69; chủ dự án CHẤP NHẬN cờ 11/12/2026, Release xuất bản | - |
+| 11/12/2026 | `tsudisk-gui_26.12.1101_windows-x64-portable.exe` | `dd77a20fdc75ece62f13ade709820a84653e49ad07d404a32c0f65c3d102db46` | 1/73 ([báo cáo](https://www.virustotal.com/gui/file/dd77a20fdc75ece62f13ade709820a84653e49ad07d404a32c0f65c3d102db46)) | Tamiza `ML:Win64/Generic.T5` | không có cổng nộp của Tamiza; quét lại 11/12 vẫn 1/69; chủ dự án CHẤP NHẬN cờ 11/12/2026, Release xuất bản | - |
 | 22/11/2026 | `tsudisk_26.11.2202_windows-x64-portable.exe` | `efed98ad9e6da43bb8415df8edc0d1abe42b1328affd1ffdc6dda38710891ac7` | 0/74 - sạch ([báo cáo](https://www.virustotal.com/gui/file/efed98ad9e6da43bb8415df8edc0d1abe42b1328affd1ffdc6dda38710891ac7)) | - | - | - |
 | 22/11/2026 | `tsudisk_26.11.2201_windows-x64-portable.exe` | `5ac68c948e69a9249ad8f38a356e3b21dc26d7d233a38c8a8899b81e545cd494` | 0/74 - sạch ([báo cáo](https://www.virustotal.com/gui/file/5ac68c948e69a9249ad8f38a356e3b21dc26d7d233a38c8a8899b81e545cd494)); phiếu AV1 xác nhận | - | - | - |
 
