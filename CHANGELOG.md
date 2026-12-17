@@ -4,6 +4,11 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+## [26.12.1701] - 17/12/2026
+
+- **Bảo mật**: bỏ khoá ký bản kê phiên bản cũ `tsu-versions-2026` (đã coi là lộ) khỏi danh sách tin cậy; chỉ còn nhận bản kê ký bằng
+  `tsu-versions-2026b`. Bản kê ký bằng khoá cũ bị từ chối. Không thay đổi chức năng khác.
+
 ## [26.12.1101] - 11/12/2026
 
 - **Chỉ tiếng Việt**: giao diện luôn hiện tiếng Việt kể cả khi Windows đặt tiếng Anh; bỏ mục chọn **Ngôn ngữ** (lựa chọn
