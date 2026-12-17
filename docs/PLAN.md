@@ -334,7 +334,7 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 
 - [x] `VersionKeys.cs` chỉ giữ `tsu-versions-2026b` (khớp JWKS production đo 17/12/2026); test ghim một khoá + kid cũ bị từ chối.
 - [x] Rà độc lập opus (làn C) → PR → `duyet-pr.py --gop`.
-- [x] Phát hành `26.12.1701` (cổng `--kiem-da-noi` chưa có: HD-0211); báo bộ quy ước số bản để đóng XK3 (`--kiem-da-noi` trước, `--kiem-sau` sau); báo bộ quy ước số bản để đóng XK3.
+- [x] Phát hành `26.12.1701` (cổng `--kiem-da-noi` chưa có: HD-0211); báo bộ quy ước số bản để đóng XK3
 - [ ] 👤 Thử thật Windows: `26.12.1101` nhận bản mới; bản mới nhận bản kê production.
 - [ ] Đồng bộ bộ quy ước (13.38.0) ở PR riêng; commit phiếu chưa theo dõi.
 
