@@ -96,7 +96,7 @@ public sealed class VersionGateTests : IDisposable
         var issued = doc.RootElement.GetProperty("issued_at").GetInt64();
         var r = VersionManifestVerifier.Verify(m, sig, DateTimeOffset.FromUnixTimeSeconds(issued + 60), null, VersionKeys.Production);
         Assert.Equal(ManifestCheck.Ok, r.Status);
-        Assert.Null(r.Manifest!.Find("tsudisk", "github"));
+        Assert.Equal("26.12.1101", r.Manifest!.Find("tsudisk", "github")?.Latest.ToString());
     }
 
     [Fact]
@@ -124,11 +124,20 @@ public sealed class VersionGateTests : IDisposable
     }
 
     [Fact]
-    public void Ghim_ca_khoa_cu_va_khoa_moi_khi_xoay_XK1()
+    public void Chi_ghim_khoa_2026b_khoa_cu_da_go_BG0019()
     {
-        // HD-0029.tsudisk: ban nay phai nhan ban ke ky bang ca hai kid; kid khac van bi tu choi (Kid_la_thi_tu_choi).
-        Assert.Equal(["tsu-versions-2026", "tsu-versions-2026b"], VersionKeys.Production.Keys.Order(StringComparer.Ordinal));
-        Assert.NotEqual(VersionKeys.Production["tsu-versions-2026"].ToArray(), VersionKeys.Production["tsu-versions-2026b"].ToArray());
+        Assert.Equal(["tsu-versions-2026b"], VersionKeys.Production.Keys.ToArray());
+        Assert.False(VersionKeys.Production.ContainsKey("tsu-versions-2026"));
+    }
+
+    [Fact]
+    public void Ban_ke_ky_bang_kid_cu_tsu_versions_2026_bi_tu_choi_du_chu_ky_hop_le()
+    {
+        // Ke tan cong giu khoa cu van ky dung nhung kid khong con trong danh sach tin cay.
+        var m = ManifestSigner.Manifest();
+        var old = new ManifestSigner("tsu-versions-2026");
+        Assert.Equal(ManifestCheck.UnknownKey,
+            VersionManifestVerifier.Verify(m, old.Sign(m), ManifestSigner.Now, null, VersionKeys.Production).Status);
     }
 
     [Fact]
