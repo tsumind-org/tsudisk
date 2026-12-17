@@ -20,9 +20,8 @@ public static class VersionKeys
     public static IReadOnlyDictionary<string, ReadOnlyMemory<byte>> Production { get; } =
         new Dictionary<string, ReadOnlyMemory<byte>>(StringComparer.Ordinal)
         {
-            // Khoa cu: coi nhu da lo (phieu XK-0001); GO o ban phat hanh sau khi tsumind.com bao da chuyen ky (HD-0029.tsudisk).
-            ["tsu-versions-2026"] = Key("ld1fFoBdWmYU_iTKEq8_0x-0KBWOo2U2KJIVLL8TVBI"),
-            // Khoa moi (xoay XK1, 05/12/2026) - ghim TRUOC khi may chu chuyen ky.
+            // Khoa hien hanh (xoay XK1). Khoa cu `tsu-versions-2026` da GO (BG-0019/HD-0201): coi nhu da lo, may chu da
+            // chuyen ky tu 11/12/2026 va go khoi JWKS.
             ["tsu-versions-2026b"] = Key("6WL-wocmhJK_ULIwy9UUcedAKT5jJZ3tEIliytVk4q0"),
         };
 

@@ -137,3 +137,9 @@ máy chủ đã nhận DPoP tuỳ chọn và gắn `cnf.jkt`, nên gửi sớm k
   ở `/oidc/token` (máy chủ sẽ cấp token gắn khoá mà `/api/me/entitlements` chỉ nhận `Bearer`); không cần đăng ký `jkt`.
 - ~~Đăng nhập thật trên Windows~~ Đạt 27/11/2026: JWS thật có `cnf.jkt` khớp khoá của máy.
 - 👤 Chọn ngày "khoá ngay" toàn hệ (INT1-f phía tsudev).
+
+## Cập nhật 17/12/2026 (BG-0019, HD-0201)
+
+Khoá `tsu-versions-2026` coi là đã lộ: đã xoay sang `tsu-versions-2026b` (XK1), máy chủ ký bằng 2026b từ 11/12/2026 và đã gỡ khoá cũ
+khỏi JWKS. `VersionKeys.cs` chỉ còn ghim 2026b; bản kê mang kid cũ bị từ chối (`UnknownKey`). Các mục trên nhắc `tsu-versions-2026`
+là lịch sử ban đầu.

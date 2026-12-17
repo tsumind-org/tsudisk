@@ -330,6 +330,16 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 
 **Nghiệm thu**: test đơn vị + E2E xanh; phiếu WR1-DISK ĐÓNG.
 
+## Phase HD-0201 - Gỡ khoá bản kê cũ `tsu-versions-2026` (phiếu BG-0019, HD-0201)
+
+- [ ] `VersionKeys.cs` chỉ giữ `tsu-versions-2026b` (khớp JWKS production đo 17/12/2026); test ghim một khoá + kid cũ bị từ chối.
+- [ ] Rà độc lập opus (làn C) → PR → `duyet-pr.py --gop`.
+- [ ] Phát hành bản kế (`--kiem-da-noi` trước, `--kiem-sau` sau); báo bộ quy ước số bản để đóng XK3.
+- [ ] 👤 Thử thật Windows: `26.12.1101` nhận bản mới; bản mới nhận bản kê production.
+- [ ] Đồng bộ bộ quy ước (13.38.0) ở PR riêng; commit phiếu chưa theo dõi.
+
+**Nghiệm thu**: bản phát hành mới nhất chỉ ghim `2026b`; HD-0201, HD-0029.tsudisk, BG-0019 điền Kết quả và đóng.
+
 ## Phase TK1-0 - Deploy website production qua CI (phiếu TK1, tầng 0) 👤
 
 - [x] Tầng 1: `website/scripts/deploy.sh` (`--kiem`, ghim `account_id`), phiên 21.
