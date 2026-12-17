@@ -3,7 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: WR1 XONG (PR #124, ADR-0015, phiếu WR1-DISK ĐÓNG). PR #125 gộp (HD-0029.tsudisk: ghim thêm khoá bản kê
+> **17/12/2026**: BG-0019/HD-0201 XONG - `v26.12.1701` chỉ ghim `tsu-versions-2026b` (PR #138/#139). Việc kế: HD-0211 (app-integrity.json + `--kiem-da-noi`),
+> đồng bộ bộ quy ước 13.38.0 (PR riêng), 👤 thử thật Windows.
+>
+> **Phiên kế tiếp (cũ)**: WR1 XONG (PR #124, ADR-0015, phiếu WR1-DISK ĐÓNG). PR #125 gộp (HD-0029.tsudisk: ghim thêm khoá bản kê
 > `tsu-versions-2026b`); phát hành bản kế để điền mục 7 phiếu HD-0029, rồi bản sau gỡ khoá cũ khi tsumind báo.
 > HD-0018 (chỉ tiếng Việt) mã xong, PR chờ duyệt. NB1 chỉ còn chờ phiếu `tsumind` XD-0005 (máy chủ). Việc tiếp theo trong PLAN: TK1-0 (👤 token CI). HD-0025.tsudisk: còn chờ lượt Environment `packages`/`versions` kế tiếp để duyệt
 > qua `duyet-moi-truong.py`. Câu hỏi giao diện chờ chủ dự án: GUI thêm ô gõ xác nhận ổ dưới 15% (ADR-0015 mục 7) hay giữ chặn + lệnh CLI.
