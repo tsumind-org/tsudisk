@@ -31,3 +31,7 @@ updates:
     groups:
       website:
         patterns: ["*"]
+    ignore:
+      # @astrojs/check 0.9.x chỉ nhận TypeScript 5-6; gỡ dòng này khi nó hỗ trợ 7.
+      - dependency-name: typescript
+        versions: [">=7"]
