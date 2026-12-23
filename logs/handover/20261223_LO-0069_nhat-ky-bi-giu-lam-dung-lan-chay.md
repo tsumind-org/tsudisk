@@ -16,7 +16,7 @@ chưa xong và còn sót `journal.json.tmp`.
 ## 2. Nguyên nhân
 
 `FileJournalStore.Save` đổi tên tệp tạm đè lên `journal.json` đúng một lần. Trên Windows, lệnh này bị từ chối khi tiến trình khác đang mở tệp đích. Trong
-E2E là vòng đọc nhật ký của bài thử; trên máy người dùng có thể là diệt virus hay trình lập chỉ mục. Hai lượt CI đầu chỉ khớp thông báo, chưa xem ảnh.
+E2E nhiều khả năng là vòng đọc nhật ký của bài thử (suy luận, chưa đo tiến trình giữ tệp); trên máy người dùng có thể là diệt virus hay trình lập chỉ mục. Hai lượt CI đầu chỉ khớp thông báo, chưa xem ảnh.
 
 ## 3. Ảnh hưởng
 
@@ -26,7 +26,9 @@ E2E là vòng đọc nhật ký của bài thử; trên máy người dùng có 
 ## 4. Việc cụ thể
 
 - [x] `AtomicReplace`: thử lại tối đa 20 lượt, khoảng 6 giây, rồi mới ném lỗi; có test đơn vị.
-- [ ] Phiên tsudisk xét: ghi nhật ký vẫn hỏng sau khi hết lượt thì `PlanRunner` nên xử lý thế nào (bước đã đổi ổ thành công không nên bị coi là hỏng).
+- [ ] **Ưu tiên cao, xong trước bản phát hành kế**: `PlanRunner` khi ghi nhật ký vẫn hỏng sau khi hết lượt. Lệnh ghi "Xong" nằm cùng `try` với lệnh đổi ổ, nên có
+  thể hoàn tác một bước đã thành công. Lệnh ghi "Đang chạy" nằm ngoài `try`, hỏng thì thoát mà không chạy bước bù. Kèm test tiêm lỗi (ADR-0002).
+- [ ] Test trên Windows: mở `journal.json` không cho xoá 1-2 giây rồi gọi `FileJournalStore.Save` (test hiện tại không bắt được nếu ai đổi lại `File.Move`).
 - [ ] Phiên tsudisk quyết thời điểm phát hành bản vá.
 
 ## 5. Kết quả (phiên nhận điền)
