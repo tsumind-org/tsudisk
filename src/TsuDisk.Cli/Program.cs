@@ -271,7 +271,7 @@ internal static partial class Commands
 
         // Duong chay chung voi giao dien (ADR-0009): thu muc lan chay + plan.json + PlanRunner.
         var root = cli.Value("thu-muc-nhat-ky") ?? DefaultLogRoot;
-        var (journal, runDirectory) = PlanExecution.Run(Backend, dir => new ProgressJournalStore(new FileJournalStore(dir)), plan, root,
+        var (journal, runDirectory) = PlanExecution.Run(Backend, dir => new ProgressJournalStore(DurableJournal.In(dir)), plan, root,
             dryRun, ToolVersion, DateTime.Now, confirmedLowSpace: confirmedLowSpace);
         Console.WriteLine();
         Render.Journal(journal);
@@ -526,6 +526,18 @@ internal sealed class ProgressJournalStore(IJournalStore inner) : IJournalStore
     public void Save(RunJournal journal)
     {
         inner.Save(journal);
+        try
+        {
+            Report(journal);
+        }
+        catch (IOException)
+        {
+            // Man hinh/ong dan dong giua chung khong phai loi nhat ky: khong duoc lam dung buoc doi o.
+        }
+    }
+
+    private void Report(RunJournal journal)
+    {
         foreach (var step in journal.Steps)
         {
             if (_last.TryGetValue(step.Index, out var previous) && previous == step.Status || step.Status == StepStatus.Pending)

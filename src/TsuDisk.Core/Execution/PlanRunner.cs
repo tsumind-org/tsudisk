@@ -126,8 +126,9 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 return $"Đã lưu bản sao lưu vào {options.RunDirectory}";
 
             case StepKind.DisableWinRe:
+                // Moi buoc bu dang ky TRUOC lenh va tu xem o that: lenh co the da doi xong roi moi bao loi (LO-0069).
+                compensations.Add(new Compensation("enable-winre", "Bật lại WinRE", EnsureWinReEnabled));
                 backend.DisableWinRe();
-                compensations.Add(new Compensation("enable-winre", "Bật lại WinRE", backend.EnableWinRe));
                 if (!backend.WinReImageOnSystemDrive())
                     throw new DiskOperationException("Sau khi tắt WinRE không thấy Winre.wim trên ổ hệ thống - dừng để không mất ảnh khôi phục.");
                 return "Winre.wim đã nằm trên ổ hệ thống.";
@@ -137,11 +138,9 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 var victim = RequirePartition(disk, step.Offset!.Value, step.PartitionNumber);
                 if (victim.Kind != PartitionKind.Recovery || victim.Size != step.Size)
                     throw new DiskOperationException($"Phân vùng {victim.PartitionNumber} không còn đúng là Recovery {step.Size} byte như kế hoạch.");
-                backend.DeletePartition(disk, victim.PartitionNumber);
-                var style = plan.Before.Disk.Style;
-                long? oldSize = Units.IsAligned(victim.Size, Units.MiB) ? victim.Size : null;
                 compensations.Add(new Compensation("recreate-recovery", $"Tạo lại Recovery tại vị trí cũ (offset {victim.Offset})",
-                    () => backend.CreateRecoveryPartition(disk, victim.Offset, oldSize, style)));
+                    () => RecreateRecovery(disk, victim, plan.Before.Disk.Style)));
+                backend.DeletePartition(disk, victim.PartitionNumber);
                 return null;
             }
             case StepKind.DeleteDataPartition:
@@ -154,11 +153,16 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                         $"{Units.Format(step.Size!.Value)} như kế hoạch (chữ cái/nhãn/kích thước đã đổi) - dừng, không xóa.");
                 }
                 var letter = step.DriveLetter!.Value;
-                backend.DeleteDataPartition(disk, victim.PartitionNumber, letter);
                 // KHONG tu tao lai: Windows xoa trang dau phan vung moi (do o E2E) - tao lai chi lam mat boot sector. Doi chieu
                 // loi sau buoc nay => can nguoi xu ly bang TestDisk (ADR-0005 muc 6).
                 var hint = DeletePartitionPlanner.RecoveryHint(plan.Before, victim);
-                compensations.Add(new Compensation("cannot-undo-delete", $"Ổ {letter}: đã xóa - không tự hoàn tác", () => throw new DiskOperationException(hint)));
+                compensations.Add(new Compensation("cannot-undo-delete", $"Ổ {letter}: đã xóa - không tự hoàn tác", () =>
+                {
+                    // Lenh xoa bi tu choi thi o con nguyen: khong co gi phai cuu.
+                    if (backend.ReadLayout(disk).FindByOffset(victim.Offset) is not { } still || still.Size != victim.Size || still.Kind != victim.Kind)
+                        throw new DiskOperationException(hint);
+                }));
+                backend.DeleteDataPartition(disk, victim.PartitionNumber, letter);
                 return $"Đã xóa ổ {letter}: ({Units.Format(victim.Size)} trống).";
             }
             case StepKind.ExtendPartition:
@@ -183,9 +187,12 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 if (min > step.Size!.Value)
                     throw new DiskOperationException($"Windows chỉ cho thu nhỏ {target.DriveLetter}: tới {Units.Format(min)} (dữ liệu không dời được nằm ở cuối ổ), kế hoạch cần {Units.Format(step.Size.Value)}.");
                 var oldSize = target.Size;
+                compensations.Add(new Compensation("regrow", $"Nới {target.DriveLetter}: về lại {Units.Format(oldSize)}", () =>
+                {
+                    if (RequirePartition(disk, step.Offset!.Value, target.PartitionNumber).Size < oldSize)
+                        backend.ResizePartition(disk, target.PartitionNumber, oldSize);
+                }));
                 backend.ResizePartition(disk, target.PartitionNumber, step.Size.Value);
-                compensations.Add(new Compensation("regrow", $"Nới {target.DriveLetter}: về lại {Units.Format(oldSize)}",
-                    () => backend.ResizePartition(disk, target.PartitionNumber, oldSize)));
                 var shrunk = RequirePartition(disk, step.Offset.Value, target.PartitionNumber);
                 if (Math.Abs(shrunk.Size - step.Size.Value) > SafetyGuard.SizeTolerance)
                     throw new DiskOperationException($"Sau khi thu nhỏ, kích thước thật là {Units.Format(shrunk.Size)}.");
@@ -194,9 +201,16 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
             case StepKind.CreateRecovery:
             {
                 long? exact = plan.Operation == WinReGrowPlanner.Operation ? step.Size : null;
+                compensations.Add(new Compensation("half-made-recovery", $"Kiểm phân vùng Recovery dở dang tại offset {step.Offset}", () =>
+                {
+                    // Khong tu xoa: chi bao, de nguoi dung xu ly theo huong dan.
+                    if (backend.ReadLayout(disk).FindByOffset(step.Offset!.Value) is { } half && plan.Before.FindByOffset(half.Offset) is null)
+                        throw new DiskOperationException($"Phân vùng {half.PartitionNumber} tại offset {half.Offset} có thể tạo dở. " +
+                            "Kiểm trong Disk Management; không phải Recovery dùng được thì xoá nó rồi lập lại kế hoạch.");
+                }));
                 backend.CreateRecoveryPartition(disk, step.Offset!.Value, exact, plan.Before.Disk.Style);
                 // Recovery moi da nam dung cho: khong con duong lui "tao lai Recovery cu" hay "noi lai o" nua.
-                compensations.RemoveAll(c => c.Key is "recreate-recovery" or "regrow");
+                compensations.RemoveAll(c => c.Key is "recreate-recovery" or "regrow" or "half-made-recovery");
                 var created = backend.ReadLayout(disk).FindByOffset(step.Offset.Value)
                     ?? throw new DiskOperationException($"Không thấy phân vùng Recovery mới tại offset {step.Offset}.");
                 if (created.Kind != PartitionKind.Recovery)
@@ -218,9 +232,12 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
             {
                 var target = RequireRenameTarget(disk, step);
                 var oldLabel = target.Label ?? "";
+                compensations.Add(new Compensation("restore-label", $"Đặt lại nhãn \"{oldLabel}\"", () =>
+                {
+                    if ((RequirePartition(disk, step.Offset!.Value, target.PartitionNumber).Label ?? "") != oldLabel)
+                        backend.SetVolumeLabel(disk, target.PartitionNumber, oldLabel);
+                }));
                 backend.SetVolumeLabel(disk, target.PartitionNumber, step.NewLabel!);
-                compensations.Add(new Compensation("restore-label", $"Đặt lại nhãn \"{oldLabel}\"",
-                    () => backend.SetVolumeLabel(disk, target.PartitionNumber, oldLabel)));
                 var now = RequirePartition(disk, step.Offset!.Value, target.PartitionNumber);
                 if (!string.Equals(now.Label ?? "", step.NewLabel, StringComparison.OrdinalIgnoreCase))
                     throw new DiskOperationException($"Sau khi đổi, nhãn thật là \"{now.Label}\".");
@@ -233,7 +250,6 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 if (backend.DriveLettersInUse().Contains(next))
                     throw new DiskOperationException($"Chữ cái {next}: vừa bị chiếm kể từ lúc lập kế hoạch - dừng.");
                 var old = target.DriveLetter!.Value;
-                backend.SetDriveLetter(disk, target.PartitionNumber, old, next);
                 // Bu theo chu cai THAT luc hoan tac (Windows co the da gan khac, hoac chua gan gi).
                 compensations.Add(new Compensation("restore-letter", $"Gán lại chữ cái {old}:", () =>
                 {
@@ -241,6 +257,7 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                     if (actual != old)
                         backend.SetDriveLetter(disk, target.PartitionNumber, actual, old);
                 }));
+                backend.SetDriveLetter(disk, target.PartitionNumber, old, next);
                 var now = RequirePartition(disk, step.Offset!.Value, target.PartitionNumber);
                 if (now.DriveLetter != next)
                     throw new DiskOperationException($"Sau khi đổi, ổ mang chữ cái {now.DriveLetter}: thay vì {next}:.");
@@ -299,6 +316,27 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
         if (expectedNumber is { } n && found.PartitionNumber != n)
             throw new DiskOperationException($"Phân vùng tại offset {offset} mang số {found.PartitionNumber}, kế hoạch ghi {n} - dừng.");
         return found;
+    }
+
+    /// <summary>Buoc bu cua DisableWinRe: dang bat thi thoi; bat roi phai thay bat that.</summary>
+    private void EnsureWinReEnabled()
+    {
+        if (backend.ReadWinRe().Enabled)
+            return;
+        backend.EnableWinRe();
+        if (!backend.ReadWinRe().Enabled)
+            throw new DiskOperationException("WinRE vẫn tắt sau reagentc /enable.");
+    }
+
+    /// <summary>Buoc bu cua DeletePartition: Recovery cu con nguyen thi thoi; vung cu da bi chiem thi khong tao de len.</summary>
+    private void RecreateRecovery(int disk, PartitionInfo victim, PartitionStyle style)
+    {
+        var now = backend.ReadLayout(disk);
+        if (now.FindByOffset(victim.Offset) is { } same && same.Size == victim.Size && same.Kind == PartitionKind.Recovery)
+            return;
+        if (now.Partitions.FirstOrDefault(p => p.Offset < victim.End && p.End > victim.Offset) is { } taken)
+            throw new DiskOperationException($"Vị trí Recovery cũ đang thuộc phân vùng {taken.PartitionNumber} - không tạo đè lên.");
+        backend.CreateRecoveryPartition(disk, victim.Offset, Units.IsAligned(victim.Size, Units.MiB) ? victim.Size : null, style);
     }
 
     /// <summary>Buoc bu cua CreatePartition: chi xoa khi chac chan la phan vung vua tao; khong co gi tai offset thi thoi.</summary>
@@ -393,7 +431,14 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
         {
             _messages.Add(message);
             if (TrySave(state) is not null)
-                _messages.Add("Kết quả trên chưa lưu được vào nhật ký trên đĩa. Lần chạy sau có thể yêu cầu ghi nhận lần chạy này trước.");
+            {
+                // Ket luan phai dung cuoi: giao dien lay dong cuoi lam ly do dung.
+                _messages.Remove(message);
+                _messages.Add(state == RunState.Aborted
+                    ? "Chưa lưu được nhật ký của lần chạy này trên đĩa."
+                    : "Kết quả chưa lưu được vào nhật ký trên đĩa. Lần chạy sau có thể yêu cầu ghi nhận lần chạy này trước.");
+                _messages.Add(message);
+            }
             return Snapshot(state);
         }
 

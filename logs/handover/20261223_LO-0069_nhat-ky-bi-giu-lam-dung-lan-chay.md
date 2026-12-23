@@ -35,5 +35,8 @@ E2E nhiều khả năng là vòng đọc nhật ký của bài thử (suy luận
 
 - **Đã làm**: `PlanRunner` tách lệnh ghi nhật ký khỏi `try` của bước. Phải ghi được "Đang chạy" thì bước đổi ổ mới chạy; các lần ghi sau không ném lỗi nên hoàn tác luôn chạy đủ.
   `JournalFailureTests` có 12 ca, 11 ca đỏ với mã cũ. Ca giữ tệp chỉ có nghĩa trên Windows nên job Windows chạy riêng lớp này.
+  Bản rà độc lập tìm thêm hai lỗi có sẵn, sửa cùng PR: (1) lệnh đổi ổ xong rồi mới báo lỗi thì không có bước bù mà vẫn báo "đã hoàn tác"; nay bước bù đăng ký trước lệnh
+  và tự xem ổ thật (`LateFailureTests`). (2) Nhật ký chưa được đẩy hẳn xuống ổ, mất điện đúng lúc có thể mất dấu "Đang chạy"; nay ghi bằng `Flush(true)` và
+  `MoveFileEx` có `WRITE_THROUGH` (chưa thử mất điện thật).
 - **Ngày**: 24/12/2026
 - **Ghi chú cho phiên gửi**: còn việc quyết thời điểm phát hành.

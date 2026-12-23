@@ -23,7 +23,7 @@ public static class PlanExecution
     }
 
     /// <param name="backend">Backend that (Windows) hoac gia (test).</param>
-    /// <param name="storeFor">Tao kho nhat ky cho thu muc lan chay (ban that: FileJournalStore).</param>
+    /// <param name="storeFor">Tao kho nhat ky cho thu muc lan chay (ban that: DurableJournal cua TsuDisk.Windows).</param>
     /// <param name="logRoot">Thu muc goc nhat ky, mac dinh %ProgramData%\TsuDisk\nhat-ky.</param>
     /// <param name="progress">Goi sau MOI lan luu nhat ky (tien do tung buoc); null = khong bao.</param>
     /// <param name="confirmedLowSpace">Chu cai o nguoi dung da go lai de chay tiep du trong duoi 15% (ADR-0015).</param>
@@ -71,7 +71,14 @@ public static class PlanExecution
         public void Save(RunJournal journal)
         {
             inner.Save(journal);
-            progress(journal);
+            try
+            {
+                progress(journal);
+            }
+            catch (Exception)
+            {
+                // Bat rong co chu dich: loi hien tien do khong phai loi nhat ky, khong duoc lam dung buoc doi o.
+            }
         }
     }
 }

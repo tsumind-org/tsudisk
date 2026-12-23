@@ -151,8 +151,18 @@ public sealed class WindowsDiskBackend : IDiskBackend
         var script = Path.Combine(directory, $"diskpart-{DateTime.Now:HHmmssfff}.txt");
         File.WriteAllLines(script, lines, Encoding.ASCII);
         var result = SystemTools.Run("diskpart.exe", ["/s", script]);
-        File.WriteAllText(Path.ChangeExtension(script, ".log"), result.Output, Encoding.UTF8);
+        var log = Path.ChangeExtension(script, ".log");
+        var saved = true;
+        try
+        {
+            File.WriteAllText(log, result.Output, Encoding.UTF8);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Phan vung co the DA doi: khong ghi duoc ban ghi cua diskpart khong phai loi cua buoc (LO-0069).
+            saved = false;
+        }
         if (result.ExitCode != 0)
-            throw new DiskOperationException($"diskpart thất bại (mã {result.ExitCode}), xem {Path.ChangeExtension(script, ".log")}");
+            throw new DiskOperationException($"diskpart thất bại (mã {result.ExitCode}){(saved ? $", xem {log}" : $": {result.Output.Trim()}")}");
     }
 }

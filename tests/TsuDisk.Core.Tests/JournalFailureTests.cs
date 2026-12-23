@@ -66,11 +66,49 @@ public class JournalFailureTests
         Assert.Equal(RunState.RolledBack, journal.State);
         Assert.Equal(StepStatus.Failed, StatusOf(journal, kind));
         Assert.True(backend.WinRe.Enabled);
+        Assert.DoesNotContain(kind switch
+        {
+            StepKind.DisableWinRe => "disable-winre",
+            StepKind.DeletePartition => "delete",
+            StepKind.ExtendPartition => "resize",
+            _ => "create-recovery",
+        }, backend.Calls);   // chua ghi duoc "Dang chay" thi lenh khong duoc goi, ke ca goi roi hoan tac
         if (kind == StepKind.CreateRecovery)
             Assert.DoesNotContain("create-recovery", backend.Calls);   // C: da mo rong thi giu nguyen, nhu khi buoc nay hong
         else
             Assert.Equal(original.Partitions.Select(p => (p.Offset, p.Size)).Order(), backend.Layout.Partitions.Select(p => (p.Offset, p.Size)).Order());
         Assert.Contains(journal.Messages, m => m.Contains("chưa lưu được vào nhật ký", StringComparison.Ordinal));
+    }
+
+    /// <summary>Giao dien lay dong cuoi lam ly do dung: canh bao nhat ky khong duoc che mat no.</summary>
+    [Fact]
+    public void Abort_reason_stays_last_when_the_journal_is_broken()
+    {
+        var (backend, plan) = Arrange();
+        var stale = plan with { LayoutFingerprint = "khac" };
+
+        var journal = new PlanRunner(backend, new FailingStore(_ => true)).Run(stale, Real);
+
+        Assert.Equal(RunState.Aborted, journal.State);
+        Assert.StartsWith("Bố cục đĩa đã thay đổi", journal.Messages[^1], StringComparison.Ordinal);
+        Assert.DoesNotContain(journal.Messages, m => m.Contains("ghi nhận lần chạy này trước", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Broken_progress_display_does_not_stop_the_run()
+    {
+        var (backend, plan) = Arrange();
+        var root = Directory.CreateTempSubdirectory("tsudisk-tien-do-").FullName;
+        try
+        {
+            var result = PlanExecution.Run(backend, dir => new FileJournalStore(dir), plan, root, dryRun: false, "test",
+                new DateTime(2026, 12, 24, 1, 2, 3), _ => throw new InvalidOperationException("cửa sổ đã đóng"));
+            Assert.Equal(RunState.Succeeded, result.Journal.State);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Fact]
