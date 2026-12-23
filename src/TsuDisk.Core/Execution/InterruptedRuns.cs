@@ -54,7 +54,7 @@ public static class InterruptedRuns
             {
                 journal = TsuDiskJson.DeserializeJournal(File.ReadAllText(path, Encoding.UTF8));
             }
-            catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or NotSupportedException)
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
             {
                 journal = null;
             }
