@@ -29,9 +29,9 @@ function kiemTra(tep, html) {
   if (/hreflang=/i.test(html)) loi.push(`${ten}: còn hreflang (ADR-0021: chỉ tiếng Việt)`);
   // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
   // Trang bản quyền giữ nguyên văn địa chỉ của thành phần bên thứ ba; nhật ký giữ nguyên văn lịch sử.
-  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html)) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);
+  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html)) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
   if (!/^\/(ban-quyen|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
-  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);
+  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);

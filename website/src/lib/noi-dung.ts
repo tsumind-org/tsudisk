@@ -44,7 +44,7 @@ function slug(text: string): string {
 }
 
 // Địa chỉ mã nguồn của hệ trên GitHub, kể cả nhúng trong tham số (vd. scorecard.dev): website không dẫn tới (PRODUCT_POLICY 3.10).
-const LA_GITHUB_HE = /(github\.com|githubusercontent\.com)(\/|%2F)(tsumind-org|tsudev-org|tsudev-tsudev|tsumind-dev|tsumind-tsudev)\b/i;
+const LA_GITHUB_HE = /(github\.com|githubusercontent\.com)(\/|%2F)(tsumind-org|tsudev-org|tsudev-tsudev|tsumind-dev|tsumind-tsudev)\b/i;   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
 
 // Đích của liên kết trong tệp .md; null = không có trang tương ứng, bỏ liên kết.
 function viTriLienKet(href: string, tepMd: string): string | null {
