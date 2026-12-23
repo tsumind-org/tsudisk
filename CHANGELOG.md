@@ -4,6 +4,10 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+- **Bỏ mã kích hoạt và TsuMIND Pro**: TsuDisk không bán gì, mọi chức năng vốn đã miễn phí. Gỡ lệnh `kich-hoat` và nút **Mã kích hoạt**; tệp
+  mã kích hoạt cũ trên máy được xoá ở lần chạy đầu.
+- **Hỏi trước khi mở trình duyệt**: mọi liên kết trong giao diện hiện địa chỉ đầy đủ và chờ bạn đồng ý. TsuDisk chỉ mở trang thuộc
+  `tsumind.com`; nút cập nhật của bản tải tay mở trang tải trên `disk.tsumind.com`.
 - **Sửa lỗi**: lần chạy không còn dừng giữa chừng khi phần mềm khác (diệt virus, trình lập chỉ mục) đang mở tệp nhật ký; TsuDisk chờ
   và thử lại trong vài giây (LO-0069).
 

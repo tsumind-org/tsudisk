@@ -5,7 +5,7 @@
   "update_hosts": ["tsumind.com", "github.com", "objects.githubusercontent.com"],
   "store": [],
   "local_network": false,
-  "allow_open_in_browser": ["disk.tsumind.com", "aka.ms", "learn.microsoft.com", "docs.sigstore.dev", "scoop.sh"],
+  "allow_open_in_browser": ["disk.tsumind.com", "aka.ms", "learn.microsoft.com", "scoop.sh"],
   "exceptions": [],
   "os_components": [],
   "scan_exclude": []

@@ -377,13 +377,10 @@ try {
         Assert-True ($r.Code -eq 0) 'khong mang: phan-tich van chay'
     }
     finally { $env:HTTPS_PROXY = $savedProxy }
-    foreach ($old in @('dang-nhap', 'tai-khoan', 'login')) {
+    foreach ($old in @('dang-nhap', 'tai-khoan', 'login', 'kich-hoat')) {
         $r = Invoke-TsuDisk @($old)
-        Assert-True ($r.Code -eq 2 -and $r.Output -match 'kich-hoat') "$old da go: bao mot dong + exit 2"
+        Assert-True ($r.Code -eq 2 -and $r.Output -match 'TsuDisk kh') "$old da go: bao mot dong + exit 2"
     }
-    $r = Invoke-TsuDisk @('kich-hoat', 'khong-phai-ma.rac.tsu-lic-2026')
-    Assert-True ($r.Code -eq 1) 'kich-hoat ma rac: tu choi (exit 1)'
-    Assert-True (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'tsumind\tsudisk\license.tsulic'))) 'ma rac KHONG tao tep giay phep'
 
     Write-Host "`n=== Ca 17: tien kiem D1/D2 + lan chay bi ngat D4.2 (ADR-0015, phieu WR1-DISK) ==="
     # O ao rieng: NTFS 300 MB + vung trong phia sau => `mo-rong` lap duoc ke hoach hop le.

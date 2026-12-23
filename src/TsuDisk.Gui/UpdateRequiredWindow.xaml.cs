@@ -135,7 +135,7 @@ internal sealed partial class UpdateRequiredWindow : Window
         }
         else
         {
-            var url = _action.OpenUrl is { Scheme: "https" } u ? u : UpdateAction.ReleasesPage;
+            var url = UpdateAction.SafeUrl(_action.OpenUrl);
             Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true })?.Dispose();
             message = l.Format("LockOpened", url.Host);
         }
