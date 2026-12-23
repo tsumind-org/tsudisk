@@ -32,7 +32,7 @@ dữ liệu nào** của các phân vùng khác, không cần khởi động l�
 Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsumind.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
 
 ```powershell
-scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket
+scoop bucket add tsumind https://tsumind.com/git/scoop-bucket
 scoop install tsumind/tsudisk
 ```
 

@@ -42,7 +42,7 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
 
       <h2 id="cai-bang-lenh">Cài bằng lệnh</h2>
       {WINGET_DA_DUYET && <p>Qua <a href="https://learn.microsoft.com/windows/package-manager/winget/" target="_blank" rel="noopener noreferrer">winget</a> (có sẵn trên Windows 10, 11): winget kiểm SHA-256 trong manifest đã được Microsoft duyệt, cập nhật bằng <code>winget upgrade</code>.</p>}
-      <p>Qua <a href="https://scoop.sh" target="_blank" rel="noopener noreferrer">Scoop</a> (kho gói <a href="https://github.com/tsumind-org/scoop-bucket" target="_blank" rel="noopener noreferrer">tsumind-org/scoop-bucket</a>): Scoop tự kiểm SHA-256 trước khi cài, cập nhật bằng <code>scoop update tsudisk</code>.</p>
+      <p>Qua <a href="https://scoop.sh" target="_blank" rel="noopener noreferrer">Scoop</a> (kho gói <a href="https://tsumind.com/apps" target="_blank" rel="noopener noreferrer">TsuMIND</a>): Scoop tự kiểm SHA-256 trước khi cài, cập nhật bằng <code>scoop update tsudisk</code>.</p>
       <div class="cai-lenh">
         {WINGET_DA_DUYET && <CaiLenh ten="winget" lenh={WINGET_LENH} id="lenh-winget" />}
         <CaiLenh ten="Scoop" lenh={SCOOP_LENH} id="lenh-scoop" />

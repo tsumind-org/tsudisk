@@ -8,7 +8,7 @@ export const REPO = 'tsumind-org/tsudisk';
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 // Lệnh cài qua Scoop (PACKAGING 8.1): tên kho gói cục bộ tự đặt nên dùng `tsumind` ngay; người đã thêm kho tên khác vẫn cập nhật bình thường.
-export const SCOOP_LENH = 'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket\nscoop install tsumind/tsudisk';
+export const SCOOP_LENH = 'scoop bucket add tsumind https://tsumind.com/git/scoop-bucket\nscoop install tsumind/tsudisk';
 import { HOST_CUA_SITE, SITE } from '../../site.mjs';
 export { WINGET_DA_DUYET, WINGET_LENH } from '../../goi-cai.mjs';
 
