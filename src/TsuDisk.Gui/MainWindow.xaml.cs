@@ -5,6 +5,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
+using TsuDisk.Core.Integrity;
 
 namespace TsuDisk.Gui;
 
@@ -76,15 +77,14 @@ internal sealed partial class MainWindow : Window
 
     private void OnAbout(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
 
-    private void OnLicense(object sender, RoutedEventArgs e) => new LicenseWindow { Owner = this }.ShowDialog();
-
-    internal static void OpenLink(RequestNavigateEventArgs e)
+    internal static void OpenLink(Window owner, RequestNavigateEventArgs e)
     {
-        // Chi mo trang https co dinh cua TsuMIND bang trinh duyet mac dinh; app khong tu goi mang.
-        if (e.Uri.Scheme == Uri.UriSchemeHttps)
-            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+        // Moi loi ra ngoai app: danh sach trang + modal xac nhan (PRODUCT_POLICY 3.9); app khong tu goi mang.
+        ExternalExit.Request(e.Uri.OriginalString,
+            uri => new ExternalLinkWindow(uri) { Owner = owner }.ShowDialog() == true,
+            url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose());
         e.Handled = true;
     }
 
-    private void OnLink(object sender, RequestNavigateEventArgs e) => OpenLink(e);
+    private void OnLink(object sender, RequestNavigateEventArgs e) => OpenLink(this, e);
 }

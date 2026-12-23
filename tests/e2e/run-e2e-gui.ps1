@@ -416,35 +416,28 @@ try {
     $proc.WaitForExit(15000) | Out-Null
     $proc = $null
 
-    Write-Host "`n=== Ca G12: cua so Ma kich hoat - khong tai khoan, ma sai bi tu choi, khong mang (ADR-0014) ==="
-    # May CI khong co .tsulic: trang thai Mien phi, nut Go an. Nhap chuoi rac ⇒ thong bao loi, KHONG tao tep giay phep.
+    Write-Host "`n=== Ca G12: lien ket ra ngoai app qua modal xac nhan, Esc = Huy (PRODUCT_POLICY 3.9) ==="
     $startWatch = [Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $Exe -PassThru -ArgumentList @('--du-lieu-mau', '--thu-muc-nhat-ky', "`"$Logs`"")
     $mainCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ProcessIdProperty, $proc.Id)
     $main = Wait-Until { $proc.Refresh(); if ($proc.HasExited) { throw "tsudisk-gui thoat som (ma $($proc.ExitCode))" }; $UIA::RootElement.FindFirst($Scope::Children, $mainCond) } 'cua so chinh (G12)' 60
     # Ngan sach desktop (LANGUAGE_SELECTION 5.1): IN so do, KHONG chan - ngoai le .NET ghi o AGENTS.md B.4.
     Write-Host ("  Khoi dong toi cua so chinh (du lieu mau): {0:N0} ms" -f $startWatch.ElapsedMilliseconds)
-    Invoke-Element (Find-ById $main 'LicenseButton')
-    $licCond = New-Object System.Windows.Automation.AndCondition($mainCond,
-        (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, 'LicenseWindow')))
-    $license = Wait-Until { $UIA::RootElement.FindFirst($Scope::Descendants, $licCond) } 'cua so Ma kich hoat' 20
-    $buttonCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-    $ids = (@($license.FindAll($Scope::Descendants, $buttonCond)) | ForEach-Object { $_.Current.AutomationId } | Sort-Object) -join ','
-    Assert-True ($ids -eq 'CloseButton,ImportButton,PickFileButton') "chua co ma: dung ba nut, khong nut Go ($ids)"
-    Assert-True ((Find-ById $license 'LicenseState').Current.Name.Length -gt 5) 'trang thai ma kich hoat doc duoc bang UIA'
-    $licFile = Join-Path $env:LOCALAPPDATA 'tsumind\tsudisk\license.tsulic'
-    $hadLicense = Test-Path $licFile
-    Set-Text (Find-ById $license 'LicenseCode') 'khong-phai-ma.rac.tsu-lic-2026'
-    Invoke-Element (Find-ById $license 'ImportButton')
-    $msg = Wait-Until { $m = Find-ById $license 'LicenseMessage'; if ($m -and $m.Current.Name.Length -gt 5) { $m } } 'thong bao ma sai' 10
-    Assert-True ($null -ne $msg) 'ma sai co thong bao loi'
-    Assert-True ((Test-Path $licFile) -eq $hadLicense) 'ma sai KHONG tao tep giay phep'
-    $license.SetFocus()
+    Invoke-Element (Find-ById $main 'AboutButton')
+    Invoke-Element (Find-ById $main 'AboutHomeLink')
+    $exitCond = New-Object System.Windows.Automation.AndCondition($mainCond,
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, 'ExternalLinkWindow')))
+    $exit = Wait-Until { $UIA::RootElement.FindFirst($Scope::Descendants, $exitCond) } 'modal mo ra ngoai app' 20
+    Assert-True ($exit.Current.Name -match 'tsumind\.com') "modal neu ten mien dich ($($exit.Current.Name))"
+    Assert-True ((Find-ById $exit 'ExternalLinkAddress').Current.Name -eq 'https://tsumind.com/') 'modal hien dia chi day du'
+    $exit.SetFocus()
     Start-Sleep -Milliseconds 300
+    $focused = $UIA::FocusedElement.Current.AutomationId
+    Assert-True ($focused -eq 'CancelExitButton') "focus mac dinh o Huy ($focused)"
     Add-Type -AssemblyName System.Windows.Forms
     [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    $closed = Wait-Until { if ($null -eq $UIA::RootElement.FindFirst($Scope::Descendants, $licCond)) { $true } } 'Esc dong cua so Ma kich hoat' 10
-    Assert-True $closed 'Esc dong cua so Ma kich hoat'
+    $closed = Wait-Until { if ($null -eq $UIA::RootElement.FindFirst($Scope::Descendants, $exitCond)) { $true } } 'Esc dong modal' 10
+    Assert-True $closed 'Esc = Huy, dong modal'
 }
 catch {
     Write-Host "LOI: $_" -ForegroundColor Red

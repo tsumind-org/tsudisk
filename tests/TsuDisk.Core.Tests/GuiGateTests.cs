@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TsuDisk.Core.Integrity;
 using TsuDisk.Core.Presentation;
-using TsuDisk.Core.Pro;
 
 namespace TsuDisk.Core.Tests;
 
@@ -23,7 +22,7 @@ public sealed partial class GuiGateTests : IDisposable
     private static readonly AppVersion Current = AppVersion.TryParse("26.11.2601")!;
 
     private static GateDecision Locked() =>
-        new(GateStatus.UpdateRequired, Current, AppVersion.TryParse("26.11.2701"), UpdateAction.ReleasesPage, null, false);
+        new(GateStatus.UpdateRequired, Current, AppVersion.TryParse("26.11.2701"), UpdateAction.DownloadPage, null, false);
 
     private static GateDecision Ok() => new(GateStatus.Ok, Current, null, null, null, false);
 
@@ -118,13 +117,14 @@ public sealed partial class GuiGateTests : IDisposable
     [Fact]
     public void Nut_cap_nhat_theo_kenh()
     {
-        var url = new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
+        var url = new Uri("https://disk.tsumind.com/tai-ve/?v=26.11.2701");
         Assert.Equal(new UpdateAction(url, null), UpdateAction.For("github", url));
         Assert.Equal(new UpdateAction(null, "scoop update tsudisk"), UpdateAction.For("scoop", url));
         Assert.Equal(new UpdateAction(null, "winget upgrade tsumind.TsuDisk"), UpdateAction.For("winget", url));
-        Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", null).OpenUrl);
-        Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", new Uri("http://evil.test/x")).OpenUrl);
-        Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", new Uri("file:///C:/x.exe")).OpenUrl);
+        Assert.Equal(UpdateAction.DownloadPage, UpdateAction.For("github", null).OpenUrl);
+        Assert.Equal(UpdateAction.DownloadPage, UpdateAction.For("github", new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701")).OpenUrl);
+        Assert.Equal(UpdateAction.DownloadPage, UpdateAction.For("github", new Uri("http://evil.test/x")).OpenUrl);
+        Assert.Equal(UpdateAction.DownloadPage, UpdateAction.For("github", new Uri("file:///C:/x.exe")).OpenUrl);
     }
 
     // --- Nguon Xuat du lieu dung chung CLI/GUI (ADR-0012 muc 11) ---
@@ -135,7 +135,7 @@ public sealed partial class GuiGateTests : IDisposable
         var sources = DataExport.StandardSources(dir);
         Assert.Equal(["nhat-ky", "cai-dat"], sources.Select(s => s.ArchiveFolder));
         Assert.Equal(Path.GetFullPath(dir), sources[0].Path);
-        var pro = ProContract.DefaultStateDirectory();
+        var pro = ProductIdentity.DefaultStateDirectory();
         Assert.DoesNotContain(sources, s => s.Path.StartsWith(pro, StringComparison.OrdinalIgnoreCase));
         Assert.EndsWith(Path.Combine("TsuDisk", "nhat-ky"), DataExport.StandardSources()[0].Path, StringComparison.Ordinal);
     }

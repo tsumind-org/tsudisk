@@ -1,4 +1,4 @@
-using TsuDisk.Core.Pro;
+using TsuDisk.Core.Integrity;
 
 namespace TsuDisk.Core.Tests;
 
@@ -39,18 +39,33 @@ public sealed class LegacyAccountCleanupTests
         => Assert.Equal(0, LegacyAccountCleanup.Run(Path.Combine(Path.GetTempPath(), "khong-co-" + Guid.NewGuid().ToString("N"))));
 
     [Fact]
+    public void Xoa_ma_kich_hoat_cu_giu_dem_ban_ke_va_tep_la()
+    {
+        using var tmp = new TempDir();
+        Directory.CreateDirectory(Path.Combine(tmp.Path, "versions"));
+        var keep = new[] { Path.Combine(tmp.Path, "versions", "versions.json"), Path.Combine(tmp.Path, "cua-toi.txt") };
+        foreach (var f in keep.Concat(LegacyAccountCleanup.RetiredLicenseFiles.Select(n => Path.Combine(tmp.Path, n)))) File.WriteAllText(f, "x");
+
+        LegacyAccountCleanup.RemoveRetiredLicense(tmp.Path);
+
+        Assert.All(LegacyAccountCleanup.RetiredLicenseFiles, n => Assert.False(File.Exists(Path.Combine(tmp.Path, n))));
+        Assert.All(keep, f => Assert.True(File.Exists(f)));
+        LegacyAccountCleanup.RemoveRetiredLicense(Path.Combine(tmp.Path, "khong-co"));   // thieu thu muc: khong nem
+    }
+
+    [Fact]
     public void Thu_muc_moi_la_tsumind_khong_trung_thu_muc_cu()
     {
-        Assert.EndsWith(Path.Combine("tsumind", "tsudisk"), ProContract.DefaultStateDirectory(), StringComparison.Ordinal);
-        Assert.EndsWith(Path.Combine("tsudev", "tsudisk"), ProContract.LegacyStateDirectory(), StringComparison.Ordinal);   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
+        Assert.EndsWith(Path.Combine("tsumind", "tsudisk"), ProductIdentity.DefaultStateDirectory(), StringComparison.Ordinal);
+        Assert.EndsWith(Path.Combine("tsudev", "tsudisk"), ProductIdentity.LegacyStateDirectory(), StringComparison.Ordinal);   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
     }
 
     /// <summary>ADR-0014 muc 2.7: test kien truc - Core khong con kieu/hang so tai khoan, ma nguon khong con dich OIDC/quyen loi.</summary>
     [Fact]
     public void Khong_con_kieu_va_duong_mang_tai_khoan()
     {
-        var banned = new[] { "Dpop", "ProAccount", "Oidc", "IdToken", "Jwks", "InstallationId", "Loopback", "EntitlementVerifier", "ServerLock" };
-        var types = typeof(ProContract).Assembly.GetTypes().Select(t => t.Name);
+        var banned = new[] { "Dpop", "ProAccount", "Oidc", "IdToken", "Jwks", "InstallationId", "Loopback", "EntitlementVerifier", "ServerLock", "TsuLicense", "ProRenewal" };
+        var types = typeof(ProductIdentity).Assembly.GetTypes().Select(t => t.Name);
         Assert.DoesNotContain(types, n => banned.Any(b => n.Contains(b, StringComparison.OrdinalIgnoreCase)));
 
         var src = DocumentationConsistencyTests.RepoPath("src");
@@ -58,7 +73,7 @@ public sealed class LegacyAccountCleanupTests
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(File.ReadAllText);
         foreach (var text in code)
-            foreach (var url in new[] { "tsumind.com/oidc", "/api/me/", "id.tsumind.com", "X-Tsu-Installation" })
+            foreach (var url in new[] { "tsumind.com/oidc", "/api/me/", "id.tsumind.com", "X-Tsu-Installation", "tsumind.com/pro", "tsumind.com/ung-ho", "github.com/" })
                 Assert.DoesNotContain(url, text, StringComparison.Ordinal);
     }
 }

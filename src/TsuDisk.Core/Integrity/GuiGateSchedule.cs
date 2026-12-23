@@ -66,16 +66,21 @@ public sealed class GuiGateSchedule(Func<DateTimeOffset> clock)
 }
 
 /// <summary>Nut "Cap nhat ngay" theo kenh (ADR-0012 muc 10).</summary>
-/// <param name="OpenUrl">GitHub: mo trang nay (luon https).</param>
+/// <param name="OpenUrl">Ban tai tay: mo trang nay (luon qua <see cref="LinkPolicy"/>).</param>
 /// <param name="Command">Scoop/winget: lenh hien kem nut sao chep.</param>
 public sealed record UpdateAction(Uri? OpenUrl, string? Command)
 {
-    public static readonly Uri ReleasesPage = new("https://github.com/tsumind-org/tsudisk/releases/latest");
+    public static readonly Uri DownloadPage = new(ProductLinks.Website + "/tai-ve/");
+
+    /// <summary>
+    /// URL tu ban ke chi duoc mo khi qua danh sach trang ghim trong ma (PRODUCT_POLICY 3.9 diem 2-3): chu ky dung khong thay duoc danh
+    /// sach trang. Ngoai danh sach (vd. dia chi GitHub trong ban ke hien nay) ⇒ trang tai cua TsuDisk.
+    /// </summary>
+    public static Uri SafeUrl(Uri? url) => LinkPolicy.Check(url?.OriginalString) ?? DownloadPage;
 
     public static UpdateAction For(string channel, Uri? url) => channel switch
     {
         "scoop" or "winget" => new UpdateAction(null, CommandGate.UpdateHint(channel, url)),
-        // url den tu ban ke da kiem chu ky hoac 426 cua tsumind.com (da loc https); van chot lai: khong phai https ⇒ trang Release.
-        _ => new UpdateAction(url is { Scheme: "https" } ? url : ReleasesPage, null),
+        _ => new UpdateAction(SafeUrl(url), null),
     };
 }

@@ -15,7 +15,7 @@
 
 # Phase TM7b B8: thư mục dữ liệu, khoá DPAPI/CNG đang lưu trên máy người dùng
 ^[^:]*:[0-9]*:.*%LOCALAPPDATA%\\tsudev\\tsudisk
-^src/TsuDisk.Core/Pro/ProContract.cs:[0-9]*:.*"tsudev", "tsudisk"
+^src/TsuDisk.Core/Integrity/ProductIdentity.cs:[0-9]*:.*"tsudev", "tsudisk"
 ^[^:]*:[0-9]*:.*tsudev\.tsudisk\.\(dpop\|refresh-token\)\.v1
 # Phase TM7b B10: mã gói winget đang công bố (tsudev.TsuDisk)
 ^[^:]*:[0-9]*:.*tsudev\.TsuDisk

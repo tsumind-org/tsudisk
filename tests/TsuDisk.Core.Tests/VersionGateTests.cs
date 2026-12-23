@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using Org.BouncyCastle.Security;
 using TsuDisk.Core.Integrity;
-using TsuDisk.Core.Pro;
 using Ed25519 = Org.BouncyCastle.Math.EC.Rfc8032.Ed25519;
 
 namespace TsuDisk.Core.Tests;
@@ -513,8 +512,8 @@ public sealed class VersionGateTests : IDisposable
     {
         using var ok = new StubHandler(HttpStatusCode.OK, "{}");
         using var http = new HttpClient(ok);
-        await new HttpVersionSource(http, ProContract.AppHeaderValue("26.12.0501", "winget")).FetchAsync(default);
-        Assert.Equal(new[] { ProContract.AppHeader, ProContract.AppHeader }, ok.HeaderNames);
+        await new HttpVersionSource(http, ProductIdentity.AppHeaderValue("26.12.0501", "winget")).FetchAsync(default);
+        Assert.Equal(new[] { ProductIdentity.AppHeader, ProductIdentity.AppHeader }, ok.HeaderNames);
         Assert.All(ok.HeaderValues, v => Assert.Equal("tsudisk/26.12.0501/winget", v));
     }
 

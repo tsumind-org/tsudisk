@@ -1,0 +1,25 @@
+<Window x:Class="TsuDisk.Gui.ExternalLinkWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:g="clr-namespace:TsuDisk.Gui"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource bg-surface}" Foreground="{DynamicResource text-primary}"
+        FontFamily="{DynamicResource font-body}" FontSize="14" UseLayoutRounding="True" AutomationProperties.AutomationId="ExternalLinkWindow"
+        FocusManager.FocusedElement="{Binding ElementName=CancelExitButton}">
+  <!-- MO_NGOAI_APP muc 3: modal xac nhan truoc khi mo trinh duyet. Focus mac dinh o Huy; Esc = Huy; khong co "Dung hoi lai". -->
+  <StackPanel Margin="24">
+    <TextBlock x:Name="TitleText" FontFamily="{DynamicResource font-display}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+    <TextBlock x:Name="BodyText" Text="{g:T ExitBody}" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource text-secondary}" />
+    <RichTextBox x:Name="AddressBox" IsReadOnly="True" IsTabStop="False" BorderThickness="0" Padding="0" Margin="0,12,0,0"
+                 Background="Transparent" Foreground="{DynamicResource text-primary}" FontFamily="Consolas"
+                 AutomationProperties.AutomationId="ExternalLinkAddress">
+      <FlowDocument PagePadding="0">
+        <Paragraph Margin="0"><Run x:Name="SchemeRun" /><Bold><Run x:Name="HostRun" /></Bold><Run x:Name="RestRun" /></Paragraph>
+      </FlowDocument>
+    </RichTextBox>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+      <Button x:Name="CancelExitButton" Content="{g:T ExitCancel}" Style="{StaticResource Ghost}" IsCancel="True" MinHeight="44" MinWidth="88" Margin="0,0,8,0" />
+      <Button x:Name="OpenExitButton" Style="{StaticResource Primary}" Click="OnOpen" MinHeight="44" />
+    </StackPanel>
+  </StackPanel>
+</Window>

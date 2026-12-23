@@ -26,19 +26,20 @@ public static class CommandGate
         "danh-sach", "phan-tich", "ke-hoach", "mo-rong", "ke-hoach-winre", "mo-rong-winre", "ke-hoach-doi-ten", "doi-ten",
         "ke-hoach-tao-phan-vung", "tao-phan-vung", "ke-hoach-thu-nho", "thu-nho", "ke-hoach-xoa", "xoa-phan-vung",
         "nhat-ky", "winre", "quet-rac", "suc-khoe", "kiem-tra-gpt", "kiem-tra-mbr2gpt", "sao-luu", "xuat-du-lieu",
-        "kich-hoat", "phien-ban", "tro-giup",
+        "phien-ban", "tro-giup",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// Lenh tai khoan da GO (ADR-0014 muc 2.1) - ke ca bi danh. Go lenh nay ⇒ <c>CliArgs</c> bao mot dong + ma thoat 2, khong mang.
+    /// Lenh tai khoan (ADR-0014 muc 2.1) va ma kich hoat (HD-0097) da GO - ke ca bi danh. Go lenh nay ⇒ <c>CliArgs</c> bao mot dong + ma thoat 2, khong mang.
     /// MUST NOT tai dung cac ten nay cho lenh khac (nguoi dung cu go theo thoi quen).
     /// </summary>
-    public static readonly FrozenSet<string> RetiredAccountCommands = new[]
+    public static readonly FrozenSet<string> RetiredCommands = new[]
     {
         "dang-nhap", "dang-xuat", "tai-khoan", "xoa-tai-khoan", "login", "logout", "account", "delete-account",
+        "kich-hoat", "activate",
     }.ToFrozenSet(StringComparer.Ordinal);
 
-    public const string RetiredAccountMessage = "TsuDisk không còn tài khoản - dữ liệu chỉ ở máy bạn (ADR-0014). Pro: tsudisk kich-hoat <tệp .tsulic>";
+    public const string RetiredMessage = "TsuDisk không còn tài khoản và mã kích hoạt: mọi chức năng đều miễn phí, dữ liệu chỉ ở máy bạn.";
 
     public static bool IsAllowedWhenLocked(string command) => AllowedWhenLocked.Contains(command);
 
@@ -59,12 +60,12 @@ public static class CommandGate
     public static bool MustBlock(string command, GateDecision? decision)
         => decision is { IsLocked: true } && !IsAllowedWhenLocked(command);
 
-    /// <summary>Lenh cap nhat theo kenh (ADR-0012 muc 9). GitHub ⇒ <c>url</c> cua ban ke (hoac trang Release).</summary>
+    /// <summary>Lenh cap nhat theo kenh (ADR-0012 muc 9). Tai tay ⇒ trang tai (<see cref="UpdateAction.For"/>).</summary>
     public static string UpdateHint(string channel, Uri? url) => channel switch
     {
         "scoop" => "scoop update tsudisk",
         "winget" => "winget upgrade tsumind.TsuDisk",
-        _ => (url ?? new Uri("https://github.com/tsumind-org/tsudisk/releases/latest")).AbsoluteUri,
+        _ => UpdateAction.SafeUrl(url).AbsoluteUri,
     };
 
     /// <summary>Cac dong in ra man hinh: nguyen van APP_INTEGRITY 2.2 (vi) + cach cap nhat + loi ra Xuat du lieu.</summary>
@@ -91,7 +92,7 @@ public static class CommandGate
             ["error"] = "update_required",
             ["current"] = decision.Current?.Text,
             ["latest"] = decision.Latest?.Text,
-            ["url"] = decision.Url?.AbsoluteUri,
+            ["url"] = UpdateAction.SafeUrl(decision.Url).AbsoluteUri,
             ["update"] = UpdateHint(channel, decision.Url),
             ["export"] = "tsudisk xuat-du-lieu <thư mục>",
         };

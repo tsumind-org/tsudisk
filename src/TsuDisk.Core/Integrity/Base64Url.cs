@@ -1,4 +1,4 @@
-namespace TsuDisk.Core.Pro;
+namespace TsuDisk.Core.Integrity;
 
 /// <summary>base64url khong dem (RFC 7515 muc 2). Giu ban rieng (viet tu thoi .NET 8) - da co test, khong can doi sang System.Buffers.Text.Base64Url.</summary>
 public static class Base64Url

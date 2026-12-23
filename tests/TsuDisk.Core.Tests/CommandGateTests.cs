@@ -109,9 +109,10 @@ public sealed partial class CommandGateTests : IDisposable
     [Fact]
     public void Lenh_tai_khoan_da_go_khong_con_la_lenh_va_khong_bi_tai_dung()
     {
-        foreach (var c in CommandGate.RetiredAccountCommands)
+        foreach (var c in CommandGate.RetiredCommands)
             Assert.False(CommandGate.KnownCommands.Contains(c), c);
-        Assert.Contains("kich-hoat", CommandGate.RetiredAccountMessage, StringComparison.Ordinal);
+        Assert.Contains("kich-hoat", (IEnumerable<string>)CommandGate.RetiredCommands);   // HD-0097: go Pro
+        Assert.Contains("miễn phí", CommandGate.RetiredMessage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -151,11 +152,11 @@ public sealed partial class CommandGateTests : IDisposable
         var lines = CommandGate.LockedLines(d, "github");
         Assert.Equal("Cần cập nhật ứng dụng", lines[0]);
         Assert.Equal("Đã có phiên bản 26.11.2701. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.2601 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.", lines[1]);
-        Assert.Contains(lines, l => l == "Cập nhật ngay: https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
+        Assert.Contains(lines, l => l == "Cập nhật ngay: https://disk.tsumind.com/tai-ve/");
         Assert.Contains(lines, l => l.StartsWith("Xuất dữ liệu: tsudisk xuat-du-lieu", StringComparison.Ordinal));
         Assert.Contains("Cập nhật ngay: scoop update tsudisk",CommandGate.LockedLines(d, "scoop"));
         Assert.Equal("winget upgrade tsumind.TsuDisk", CommandGate.UpdateHint("winget", d.Url));
-        Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/latest", CommandGate.UpdateHint("github", null));
+        Assert.Equal("https://disk.tsumind.com/tai-ve/", CommandGate.UpdateHint("github", null));
     }
 
     [Fact]
@@ -167,7 +168,7 @@ public sealed partial class CommandGateTests : IDisposable
         Assert.Equal("update_required", j.RootElement.GetProperty("error").GetString());
         Assert.Equal("26.11.2701", j.RootElement.GetProperty("latest").GetString());
         Assert.Equal("26.11.2601", j.RootElement.GetProperty("current").GetString());
-        Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701", j.RootElement.GetProperty("url").GetString());
+        Assert.Equal("https://disk.tsumind.com/tai-ve/", j.RootElement.GetProperty("url").GetString());
         Assert.Equal("winget upgrade tsumind.TsuDisk", j.RootElement.GetProperty("update").GetString());
     }
 

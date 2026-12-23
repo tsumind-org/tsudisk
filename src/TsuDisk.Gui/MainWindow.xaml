@@ -30,8 +30,7 @@
           <TextBlock Text="{g:T Theme}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource text-secondary}" />
           <ComboBox Width="150" ItemsSource="{Binding ThemeChoices}" ItemTemplate="{StaticResource LabelItem}" SelectedValuePath="Value"
                     SelectedValue="{Binding Theme}" AutomationProperties.Name="{g:T Theme}" Margin="0,0,12,0" />
-          <Button x:Name="LicenseButton" Content="{g:T License}" Style="{StaticResource Ghost}" Click="OnLicense" Margin="0,0,4,0" />
-          <Button Content="{g:T About}" Style="{StaticResource Ghost}" Click="OnAbout" />
+          <Button x:Name="AboutButton" Content="{g:T About}" Style="{StaticResource Ghost}" Click="OnAbout" />
         </StackPanel>
       </DockPanel>
     </Border>

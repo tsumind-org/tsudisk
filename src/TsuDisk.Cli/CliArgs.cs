@@ -33,7 +33,6 @@ internal sealed class CliArgs
         ["kiem-tra-mbr2gpt"] = "kiem-tra-mbr2gpt", ["check-mbr2gpt"] = "kiem-tra-mbr2gpt",
         ["sao-luu"] = "sao-luu", ["backup"] = "sao-luu",
         ["xuat-du-lieu"] = "xuat-du-lieu", ["export"] = "xuat-du-lieu",
-        ["kich-hoat"] = "kich-hoat", ["activate"] = "kich-hoat",
         ["phien-ban"] = "phien-ban", ["version"] = "phien-ban", ["--version"] = "phien-ban", ["-v"] = "phien-ban",
         ["tro-giup"] = "tro-giup", ["help"] = "tro-giup", ["--help"] = "tro-giup", ["-h"] = "tro-giup", ["/?"] = "tro-giup",
     };
@@ -56,7 +55,6 @@ internal sealed class CliArgs
         ["--xac-nhan"] = "xac-nhan", ["--confirm"] = "xac-nhan",
         ["--thu-muc-nhat-ky"] = "thu-muc-nhat-ky", ["--log-dir"] = "thu-muc-nhat-ky",
         ["--thu-muc"] = "thu-muc", ["--folder"] = "thu-muc",
-        ["--go"] = "go", ["--remove"] = "go",
         ["--xac-nhan-o-day"] = "xac-nhan-o-day", ["--confirm-low-space"] = "xac-nhan-o-day",
         ["--da-xu-ly"] = "da-xu-ly", ["--resolved"] = "da-xu-ly",
         ["--gia-lap-wsl"] = "gia-lap-wsl",
@@ -82,8 +80,8 @@ internal sealed class CliArgs
     {
         if (args.Length == 0)
             return new CliArgs();
-        if (CommandGate.RetiredAccountCommands.Contains(args[0].ToLowerInvariant()))   // ADR-0014 muc 2.1
-            throw new UsageException(CommandGate.RetiredAccountMessage);
+        if (CommandGate.RetiredCommands.Contains(args[0].ToLowerInvariant()))   // ADR-0014 muc 2.1, HD-0097
+            throw new UsageException(CommandGate.RetiredMessage);
         if (!CommandAliases.TryGetValue(args[0], out var command))
             throw new UsageException($"Lệnh không hợp lệ: {args[0]}. Chạy `tsudisk tro-giup`.");
         if (!CommandGate.KnownCommands.Contains(command))   // lenh moi PHAI dang ky o Core de cong phien ban biet (ADR-0012)
