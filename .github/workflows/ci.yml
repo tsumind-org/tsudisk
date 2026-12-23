@@ -53,6 +53,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
+      - name: Test ghi nhat ky khi tep bi giu (LO-0069, chi Windows moi lap lai duoc)
+        run: dotnet test tests/TsuDisk.Core.Tests -c Release --filter FullyQualifiedName~JournalFailureTests
       - name: Dong goi tsudisk.exe
         run: dotnet publish src/TsuDisk.Cli -c Release -r win-x64 -o publish
       - name: Thong tin phien ban trong exe (DISTRIBUTION_TRUST 1.1.4)

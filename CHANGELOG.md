@@ -10,6 +10,11 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
   `tsumind.com`; nút cập nhật của bản tải tay mở trang tải trên `disk.tsumind.com`.
 - **Sửa lỗi**: lần chạy không còn dừng giữa chừng khi phần mềm khác (diệt virus, trình lập chỉ mục) đang mở tệp nhật ký; TsuDisk chờ
   và thử lại trong vài giây (LO-0069).
+- **Sửa lỗi**: không ghi được nhật ký thì TsuDisk không bắt đầu bước thay đổi ổ. Nhật ký hỏng sau khi ổ đã đổi thì bước đã xong được giữ, và việc
+  hoàn tác khi có lỗi vẫn chạy đủ (LO-0069).
+- **Sửa lỗi**: lệnh đổi ổ chạy xong rồi mới báo lỗi thì TsuDisk hoàn tác thật, hoặc báo cần xử lý; trước đây có thể báo "đã hoàn tác" khi ổ chưa
+  trở về như cũ.
+- Nhật ký được ghi hẳn xuống ổ trước mỗi bước thay đổi, để mất điện không làm mất dấu lần chạy.
 
 ## [26.12.1701] - 17/12/2026
 
