@@ -43,7 +43,7 @@ theo RFC 9116.
 | `/huong-dan/thu-cong/` | `docs/HUONG-DAN-MO-RONG-O-C.md` |
 | `/quyen-rieng-tu/`, `/dieu-khoan/` | `PRIVACY.md`, `docs/DIEU-KHOAN.md` |
 | `/nhat-ky/`, `/ban-quyen/` | `CHANGELOG.md`, `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` |
-| `/tai-ve/` | GitHub Releases (phiên bản, liên kết, SHA-256 từ `SHA256SUMS.txt`) lúc build |
+| `/tai-ve/` | Bản phát hành (phiên bản, SHA-256 từ `SHA256SUMS.txt`) đọc lúc build; nút tải dẫn `/tai/<thẻ>/<tệp>`, chuyển tiếp ở `public/_redirects` |
 
 Đổi tên một mục `##` của README thì sửa danh sách `MUC` ở trang tương ứng (build báo lỗi nếu lệch).
 

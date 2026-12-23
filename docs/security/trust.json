@@ -27,22 +27,6 @@
       "ghi_chu": "Hồ sơ tự khai của dự án, mỗi tiêu chí kèm liên kết bằng chứng; bestpractices.dev kiểm một phần tự động."
     },
     {
-      "ma": "E2",
-      "ten": "OpenSSF Scorecard",
-      "ket_qua": "6.9/10",
-      "lien_ket": "https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsudisk",
-      "ngay_do": "2026-11-24",
-      "ghi_chu": "Chấm tự động thực hành bảo mật của repo. Điểm thấp: Code-Review 0 (một người bảo trì, không có người duyệt thứ hai), Maintained 0 (repo tạo chưa đủ 90 ngày), Fuzzing 0 (bộ fuzz bảng GPT chạy trong bộ test, chưa phải OSS-Fuzz/ClusterFuzzLite mà Scorecard nhận), Contributors 0, Branch-Protection 4, Pinned-Dependencies 7 (đã ghim gói NuGet bằng lock file ngày 26/11/2026, chờ lượt chấm sau)."
-    },
-    {
-      "ma": "E3",
-      "ten": "Bản phát hành 26.11.2401: SHA-256 ký Sigstore, chứng thực build, SBOM",
-      "ket_qua": "SHA256SUMS.txt ký Sigstore (không khóa riêng), chứng thực nguồn gốc build của GitHub Actions cho hai tệp exe và SBOM SPDX",
-      "lien_ket": "https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2401",
-      "ngay_do": "2026-11-24",
-      "ghi_chu": "Cách tự kiểm ở mục \"Tự kiểm bản tải về\" bên dưới."
-    },
-    {
       "ma": "E3",
       "ten": "VirusTotal - tsudisk.exe (dòng lệnh) 26.11.2401",
       "ket_qua": "0/73 engine gắn cờ",
@@ -55,13 +39,6 @@
       "ket_qua": "0/73 engine gắn cờ",
       "lien_ket": "https://www.virustotal.com/gui/file/cb6aa78babced8f50def9ef8fc71311f822bed93655b81f53075317198d535cc",
       "ngay_do": "2026-11-24"
-    },
-    {
-      "ma": "E10",
-      "ten": "Báo lỗ hổng riêng tư trên GitHub",
-      "ket_qua": "Đang bật; có chính sách SECURITY.md",
-      "lien_ket": "https://github.com/tsumind-org/tsudisk/security",
-      "ngay_do": "2026-11-26"
     }
   ],
   "chua_co": [

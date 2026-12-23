@@ -27,6 +27,11 @@ function kiemTra(tep, html) {
   // Chỉ tiếng Việt (PRODUCT_POLICY 5.1 + ADR-0021 bộ quy ước 13.37.0): lang="vi", không hreflang.
   if (!/<html lang="vi"[ >]/.test(html)) loi.push(`${ten}: thiếu <html lang="vi">`);
   if (/hreflang=/i.test(html)) loi.push(`${ten}: còn hreflang (ADR-0021: chỉ tiếng Việt)`);
+  // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
+  // Trang bản quyền giữ nguyên văn địa chỉ của thành phần bên thứ ba; nhật ký giữ nguyên văn lịch sử.
+  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html)) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);
+  if (!/^\/(ban-quyen|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -68,7 +73,11 @@ const scriptSrc = csp.split(';').map((x) => x.trim()).find((x) => x.startsWith('
 if (!scriptSrc.split(/\s+/).includes("'self'")) loi.push(`_headers: CSP thiếu script-src 'self' (theme.js sẽ bị chặn): ${csp}`);
 if (/'unsafe-(inline|eval)'/.test(csp)) loi.push(`_headers: CSP không được có 'unsafe-inline'/'unsafe-eval'`);
 if (!existsSync(join(dist, 'theme.js'))) loi.push('thiếu dist/theme.js');
+// Lớp chuyển tiếp nút tải (ADR-0046): phải có đúng dòng này, nếu không mọi nút Tải về ra 404.
+const DONG_TAI = '/tai/:the/:tep https://github.com/tsumind-org/tsudisk/releases/download/:the/:tep 302';   // GHLINK-MAY: so khớp dòng chuyển tiếp của _redirects
+if (!readFileSync(join(dist, '_redirects'), 'utf8').split(/\r?\n/).includes(DONG_TAI)) loi.push('_redirects: thiếu dòng chuyển tiếp /tai/:the/:tep');
 for (const [ten, duong] of lienKet) {
+  if (/^\/tai\/v[0-9][0-9A-Za-z.-]*\/[0-9A-Za-z._-]+$/.test(duong)) continue;   // chuyển tiếp qua _redirects
   const dich = join(dist, decodeURI(duong));
   if (!existsSync(dich) && !existsSync(join(dich, 'index.html'))) loi.push(`${ten}: liên kết nội bộ gãy: ${duong}`);
 }

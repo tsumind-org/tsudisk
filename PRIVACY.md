@@ -35,7 +35,7 @@ hệ thống như `reagentc`, `bcdedit`, `diskpart`, `mbr2gpt`); mã mạng duy 
 
 ## TsuMIND Pro - mã kích hoạt ngoại tuyến
 
-Pro là tuỳ chọn để ủng hộ tác giả. Bạn nhập **mã kích hoạt** (tệp `.tsulic`) bằng `tsudisk kich-hoat <tệp>` hoặc nút
+Bạn nhập **mã kích hoạt** (tệp `.tsulic`) bằng `tsudisk kich-hoat <tệp>` hoặc nút
 **Mã kích hoạt** của giao diện. TsuDisk kiểm chữ ký mã **ngay trên máy**, không kết nối mạng, rồi lưu mã vào
 `%LOCALAPPDATA%\tsumind\tsudisk`. Mã không chứa tên, email hay thông tin thiết bị. Gỡ: `tsudisk kich-hoat --go`.
 
