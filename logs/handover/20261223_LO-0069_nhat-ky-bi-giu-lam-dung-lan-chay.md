@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0069
 - **Từ**: tsumind-standards - **Đến**: tsudisk
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (bản sửa nằm cùng PR với phiếu này)
+- **Trạng thái**: ĐÃ XỬ LÝ 24/12/2026 (#145, #147); chưa phát hành, việc phát hành theo dõi ở `logs/STATE.md`
 - **Ưu tiên / hạn**: cao - sản phẩm chạm phân vùng
 - **AKB**: không
 
@@ -29,7 +29,7 @@ E2E nhiều khả năng là vòng đọc nhật ký của bài thử (suy luận
 - [x] **Ưu tiên cao, xong trước bản phát hành kế**: `PlanRunner` khi ghi nhật ký vẫn hỏng sau khi hết lượt. Lệnh ghi "Xong" nằm cùng `try` với lệnh đổi ổ, nên có
   thể hoàn tác một bước đã thành công. Lệnh ghi "Đang chạy" nằm ngoài `try`, hỏng thì thoát mà không chạy bước bù. Kèm test tiêm lỗi (ADR-0002).
 - [x] Test trên Windows: mở `journal.json` không cho xoá 1-2 giây rồi gọi `FileJournalStore.Save` (test hiện tại không bắt được nếu ai đổi lại `File.Move`).
-- [ ] Phiên tsudisk quyết thời điểm phát hành bản vá.
+- [x] Phiên tsudisk quyết thời điểm phát hành bản vá: chuyển sang hàng đợi `logs/STATE.md`.
 
 ## 5. Kết quả (phiên nhận điền)
 

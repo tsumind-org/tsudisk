@@ -14,6 +14,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phát hành bản vá LO-0069** (mã đã gộp 24/12/2026: nhật ký hoàn tác, gỡ Pro, gỡ liên kết GitHub). Trước đó: HD-0211 (`app-integrity.json`), đồng bộ bộ quy ước, 👤 thử thật trên Windows.
+- [ ] `RecoveryAdvisor` chưa có hướng dẫn riêng khi nới Recovery hỏng; GUI chưa hiện cảnh báo "chưa lưu được nhật ký" khi lần chạy thành công (LO-0069).
+- [ ] Website: bản trên `disk.tsumind.com` còn là bản cũ. Bật deploy qua CI (PR #149, HD-0253) khi 👤 đã đặt secret ở Environment `production`.
 - [ ] 👤 Cấp `.tsulic` (ký bằng khoá riêng `tsu-lic-2026` trên máy chủ dự án) cho người đã mua Pro theo tài khoản.
 - [ ] Phiếu `tsumind` XD-0005 (MỞ, 05/12): máy chủ ngừng client OIDC `tsudisk`, thông báo + xoá dữ liệu tài khoản (không có phiên repo
       `tsumind` đang chạy để nhắn - phiếu là nguồn sự thật).
