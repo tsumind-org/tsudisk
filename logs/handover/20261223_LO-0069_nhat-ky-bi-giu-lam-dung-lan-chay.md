@@ -1,0 +1,36 @@
+# PHIẾU LO-0069 - Tệp nhật ký bị chương trình khác giữ làm dừng cả lần chạy
+
+- **Mã phiếu**: LO-0069
+- **Từ**: tsumind-standards - **Đến**: tsudisk
+- **Thời điểm**: 23/12/2026
+- **Trạng thái**: ĐANG XỬ LÝ (bản sửa nằm cùng PR với phiếu này)
+- **Ưu tiên / hạn**: cao - sản phẩm chạm phân vùng
+- **AKB**: không
+
+## 1. Triệu chứng
+
+E2E giao diện ca G10 (mở rộng ổ) trượt `Het 240s cho: nhat ky mo rong ket thuc` ở ba lượt CI 50047717120, 50713301486, 51347066173. Các PR đó không đổi
+mã mở rộng ổ. Ảnh màn hình lượt cuối: `UnauthorizedAccessException: Access to the path is denied`, mọi bước còn "Chờ"; `journal.json` kẹt ở trạng thái
+chưa xong và còn sót `journal.json.tmp`.
+
+## 2. Nguyên nhân
+
+`FileJournalStore.Save` đổi tên tệp tạm đè lên `journal.json` đúng một lần. Trên Windows, lệnh này bị từ chối khi tiến trình khác đang mở tệp đích. Trong
+E2E là vòng đọc nhật ký của bài thử; trên máy người dùng có thể là diệt virus hay trình lập chỉ mục. Hai lượt CI đầu chỉ khớp thông báo, chưa xem ảnh.
+
+## 3. Ảnh hưởng
+
+- Lượt 51347066173: lỗi xảy ra trước bước đổi phân vùng, ổ không đổi.
+- Theo mã, `PlanRunner` cũng ghi nhật ký giữa các bước, nên lỗi có thể rơi vào sau bước đã đổi ổ: bước bị coi là hỏng, hoặc lần chạy dừng mà chưa chạy bước bù.
+
+## 4. Việc cụ thể
+
+- [x] `AtomicReplace`: thử lại tối đa 20 lượt, khoảng 6 giây, rồi mới ném lỗi; có test đơn vị.
+- [ ] Phiên tsudisk xét: ghi nhật ký vẫn hỏng sau khi hết lượt thì `PlanRunner` nên xử lý thế nào (bước đã đổi ổ thành công không nên bị coi là hỏng).
+- [ ] Phiên tsudisk quyết thời điểm phát hành bản vá.
+
+## 5. Kết quả (phiên nhận điền)
+
+- **Đã làm**:
+- **Ngày**:
+- **Ghi chú cho phiên gửi**:

@@ -167,6 +167,6 @@ public sealed class FileJournalStore(string runDirectory) : IJournalStore
         Directory.CreateDirectory(runDirectory);
         var temp = JournalPath + ".tmp";
         File.WriteAllText(temp, TsuDiskJson.Serialize(journal), Encoding.UTF8);
-        File.Move(temp, JournalPath, overwrite: true);
+        AtomicReplace.Move(temp, JournalPath);
     }
 }

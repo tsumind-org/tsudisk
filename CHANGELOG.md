@@ -4,6 +4,9 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+- **Sửa lỗi**: lần chạy không còn dừng giữa chừng khi phần mềm khác (diệt virus, trình lập chỉ mục) đang mở tệp nhật ký; TsuDisk chờ
+  và thử lại trong vài giây (LO-0069).
+
 ## [26.12.1701] - 17/12/2026
 
 - **Bảo mật**: bỏ khoá ký bản kê phiên bản cũ `tsu-versions-2026` (đã coi là lộ) khỏi danh sách tin cậy; chỉ còn nhận bản kê ký bằng
