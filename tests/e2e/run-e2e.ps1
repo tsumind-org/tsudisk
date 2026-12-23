@@ -379,7 +379,7 @@ try {
     finally { $env:HTTPS_PROXY = $savedProxy }
     foreach ($old in @('dang-nhap', 'tai-khoan', 'login', 'kich-hoat')) {
         $r = Invoke-TsuDisk @($old)
-        Assert-True ($r.Code -eq 2 -and $r.Output -match 'miễn phí') "$old da go: bao mot dong + exit 2"
+        Assert-True ($r.Code -eq 2 -and $r.Output -match 'TsuDisk kh') "$old da go: bao mot dong + exit 2"
     }
 
     Write-Host "`n=== Ca 17: tien kiem D1/D2 + lan chay bi ngat D4.2 (ADR-0015, phieu WR1-DISK) ==="
