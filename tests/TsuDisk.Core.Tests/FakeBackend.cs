@@ -19,6 +19,15 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
     public HashSet<string> FailOn { get; } = [];
     public List<string> Calls { get; } = [];
 
+    /// <summary>Lenh doi o XONG roi moi bao loi (vd. reagentc tat duoc nhung chep anh hong). Moi muc chi bao loi mot lan.</summary>
+    public HashSet<string> FailAfter { get; } = [];
+
+    private void Leave(string operation)
+    {
+        if (FailAfter.Remove(operation))
+            throw new IOException($"Lỗi tiêm vào sau khi đổi: {operation}");
+    }
+
     private void Enter(string operation)
     {
         Calls.Add(operation);
@@ -80,6 +89,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
         Enter("disable-winre");
         WinRe = WinReStatus.Disabled;
         WinReImageOnC = !ImageMissingAfterDisable;
+        Leave("disable-winre");
     }
 
     public void EnableWinRe()
@@ -105,6 +115,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
     {
         Enter("delete");
         Layout = Layout with { Partitions = [.. Layout.Partitions.Where(p => p.PartitionNumber != partitionNumber)] };
+        Leave("delete");
     }
 
     /// <summary>Gia lap volume con tep dang mo: khoa doc quyen that bai.</summary>
@@ -120,6 +131,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
             throw new DiskOperationException($"Ổ {driveLetter}: đang được dùng.");
         Layout = Layout with { Partitions = [.. Layout.Partitions.Where(p => p.PartitionNumber != partitionNumber)] };
         AfterDeleteData?.Invoke(this);
+        Leave("delete-data");
     }
 
     /// <summary>Gia lap mot thay doi ngoai y muon xay ra cung luc (de buoc doi chieu that bai va kich hoat buoc bu).</summary>
@@ -139,11 +151,15 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
         {
             Partitions = [.. Layout.Partitions.Select(p => p.PartitionNumber == partitionNumber ? p with { Size = newSize } : p)],
         };
+        Leave(Calls[^1]);
     }
 
     public long MinSize { get; set; } = Units.GiB;
 
     public long GetMinPartitionSize(int diskNumber, int partitionNumber) => MinSize;
+
+    /// <summary>diskpart tao duoc phan vung nhung khong dat duoc loai Recovery.</summary>
+    public bool RecoveryGetsWrongType { get; set; }
 
     public void CreateRecoveryPartition(int diskNumber, long offset, long? size, PartitionStyle style)
     {
@@ -154,9 +170,10 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
             throw new DiskOperationException("Vùng đích không trống.");
         var used = Layout.Partitions.Select(p => p.PartitionNumber).ToHashSet();
         var number = Enumerable.Range(1, 128).First(n => !used.Contains(n));
-        var created = new PartitionInfo(diskNumber, number, offset, end - offset, PartitionTypes.Recovery, null, null,
+        var created = new PartitionInfo(diskNumber, number, offset, end - offset, RecoveryGetsWrongType ? PartitionTypes.BasicData : PartitionTypes.Recovery, null, null,
             false, false, "NTFS", "Recovery", null);
         Layout = Layout with { Partitions = [.. Layout.Partitions, created] };
+        Leave("create-recovery");
     }
 
     /// <summary>Chu cai dang dung ngoai dia nay (o mang, subst, dia khac).</summary>
@@ -182,6 +199,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
         {
             Partitions = [.. Layout.Partitions.Select(p => p.PartitionNumber == partitionNumber ? p with { DriveLetter = assigned } : p)],
         };
+        Leave("set-letter");
     }
 
     /// <summary>Lenh tao tao xong phan vung roi moi bao loi (gia lap loi giua chung).</summary>
@@ -223,6 +241,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
         {
             Partitions = [.. Layout.Partitions.Select(p => p.PartitionNumber == partitionNumber ? p with { Label = label.Length == 0 ? null : label } : p)],
         };
+        Leave("set-label");
     }
 }
 
