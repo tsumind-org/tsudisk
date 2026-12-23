@@ -14,5 +14,5 @@ internal sealed partial class AboutWindow : Window
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
 
-    private void OnLink(object sender, RequestNavigateEventArgs e) => TsuDisk.Gui.MainWindow.OpenLink(e);
+    private void OnLink(object sender, RequestNavigateEventArgs e) => TsuDisk.Gui.MainWindow.OpenLink(this, e);
 }

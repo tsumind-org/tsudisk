@@ -16,8 +16,7 @@ TsuDisk dùng được không cần tài khoản, không cần trả phí. Dữ 
 thông tin đĩa, nhật ký, bản sao lưu lên internet.
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): chạy trọn vẹn không cần
-Internet, không tài khoản, không gửi dữ liệu đi đâu. Mạng chỉ để kiểm phiên bản (bản kê đã ký); TsuMIND Pro dùng mã
-kích hoạt ngoại tuyến `.tsulic` (`tsudisk kich-hoat` hoặc nút **Mã kích hoạt**), kiểm ngay trên máy.
+Internet, không tài khoản, không gửi dữ liệu đi đâu. Mạng chỉ để kiểm phiên bản (bản kê đã ký).
 
 ## Vì sao có TsuDisk
 
@@ -69,7 +68,6 @@ tsudisk kiem-tra-gpt              # Kiểm tra toàn vẹn bảng GPT trên đĩ
 tsudisk kiem-tra-mbr2gpt          # Đĩa Windows MBR chuyển sang GPT được không (mbr2gpt /validate, chỉ đọc, Admin)
 tsudisk sao-luu                   # Sao lưu sector GPT thô + bố cục + SHA-256 (Admin)
 tsudisk xuat-du-lieu D:\sao-luu   # Xuất nhật ký, bản sao lưu GPT, cài đặt ra một tệp .zip kèm manifest SHA-256
-tsudisk kich-hoat D:\pro.tsulic   # Nhập mã kích hoạt TsuMIND Pro (tuỳ chọn, kiểm ngoại tuyến); --go để gỡ
 ```
 
 Tùy chọn của `ke-hoach` / `mo-rong` / `doi-ten` / `thu-nho` / `tao-phan-vung` / `xoa-phan-vung`:

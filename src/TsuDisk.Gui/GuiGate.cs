@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Threading;
 using TsuDisk.Core.Integrity;
-using TsuDisk.Core.Pro;
 using TsuDisk.Windows;
 
 namespace TsuDisk.Gui;
@@ -23,7 +22,7 @@ internal sealed class GuiGate
     private readonly string? _logRoot;
     private readonly GuiGateSchedule _schedule = new(() => DateTimeOffset.UtcNow);
     private readonly DispatcherTimer _timer;
-    private readonly string _channel = ProContract.DetectChannel(Environment.ProcessPath);
+    private readonly string _channel = ProductIdentity.DetectChannel(Environment.ProcessPath);
 
     public GuiGate(Window owner, MainViewModel model, string? logRoot)
     {
@@ -93,6 +92,6 @@ internal sealed class GuiGate
     {
         var current = AppVersion.TryParse(App.Version) ?? AppVersion.TryParse("26.11.2601")!;
         var latest = AppVersion.TryParse($"{current.Major}.{current.Minor}.{current.Patch + 1}");
-        return new GateDecision(GateStatus.UpdateRequired, current, latest, UpdateAction.ReleasesPage, null, FromCache: false);
+        return new GateDecision(GateStatus.UpdateRequired, current, latest, UpdateAction.DownloadPage, null, FromCache: false);
     }
 }

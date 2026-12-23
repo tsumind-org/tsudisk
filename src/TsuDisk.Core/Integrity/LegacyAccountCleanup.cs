@@ -1,4 +1,4 @@
-namespace TsuDisk.Core.Pro;
+namespace TsuDisk.Core.Integrity;
 
 /// <summary>
 /// Don MOT LAN dau vet cua ban co tai khoan (26.11.2202 - 26.11.2702) trong <c>%LOCALAPPDATA%\tsudev\tsudisk\</c> (ADR-0014 muc 2.2):
@@ -14,6 +14,19 @@ public static class LegacyAccountCleanup
         "refresh-token.dpapi", "entitlement.jws", "jwks.json", "account.json", "session.lock",
         "installation-id", "state.json", "server-lock.json",
     ];
+
+    /// <summary>Bao mot lan khi <see cref="Run"/> co don (ADR-0014 muc 2.6).</summary>
+    public const string Notice =
+        "Tài khoản TsuMIND không còn dùng trong TsuDisk: đã xóa phiên đăng nhập cũ trên máy này. Dữ liệu chỉ ở máy bạn - xem https://disk.tsumind.com/quyen-rieng-tu/";
+
+    /// <summary>Ma kich hoat va moc nhac gia han cua ban 26.12.x tro ve truoc (HD-0097: go Pro). Cung thu muc voi dem ban ke nen chi xoa dung hai tep.</summary>
+    public static readonly IReadOnlyList<string> RetiredLicenseFiles = ["license.tsulic", "state.json"];
+
+    /// <summary>Xoa im lang <see cref="RetiredLicenseFiles"/>; khong con gi doc chung.</summary>
+    public static void RemoveRetiredLicense(string stateDirectory)
+    {
+        foreach (var name in RetiredLicenseFiles) TryDelete(Path.Combine(stateDirectory, name));
+    }
 
     /// <returns>So tep da xoa (0 khi khong co gi - lan chay thu hai tro di).</returns>
     public static int Run(string legacyDirectory)

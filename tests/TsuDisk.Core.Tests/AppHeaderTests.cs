@@ -1,19 +1,18 @@
-using TsuDisk.Core.Pro;
+using TsuDisk.Core.Integrity;
 
 namespace TsuDisk.Core.Tests;
 
 /// <summary>
-/// <c>X-Tsu-App</c> (APP_INTEGRITY 2.1, phieu SEC3 muc 2.3): khuon giong cong cua tsumind.com, kenh suy tu noi dat exe,
-/// va header di kem luot lay quyen loi.
+/// <c>X-Tsu-App</c> (APP_INTEGRITY 2.1, phieu SEC3 muc 2.3): khuon giong cong cua tsumind.com, kenh suy tu noi dat exe.
 /// </summary>
-public class ProAppHeaderTests
+public class AppHeaderTests
 {
     [Theory]
     [InlineData("26.11.2401", "github", "tsudisk/26.11.2401/github")]
     [InlineData("26.11.2401-beta.1", "winget", "tsudisk/26.11.2401-beta.1/winget")]
     [InlineData("26.11.2401", "scoop", "tsudisk/26.11.2401/scoop")]
     public void Gia_tri_dung_khuon(string version, string channel, string expected)
-        => Assert.Equal(expected, ProContract.AppHeaderValue(version, channel));
+        => Assert.Equal(expected, ProductIdentity.AppHeaderValue(version, channel));
 
     [Theory]
     [InlineData("0", "github")]                 // ban tu build khong co VersionPrefix day du
@@ -22,7 +21,7 @@ public class ProAppHeaderTests
     [InlineData("26.11.2401 ", "github")]
     [InlineData("26.11.2401", "git/hub")]
     public void Sai_khuon_thi_khong_gui(string version, string channel)
-        => Assert.Null(ProContract.AppHeaderValue(version, channel));
+        => Assert.Null(ProductIdentity.AppHeaderValue(version, channel));
 
     [Theory]
     [InlineData(@"C:\Users\a\scoop\apps\tsudisk\current\tsudisk.exe", "scoop")]
@@ -31,5 +30,5 @@ public class ProAppHeaderTests
     [InlineData(@"D:\Tools\tsudisk_26.11.2401_windows-x64-portable.exe", "github")]
     [InlineData(null, "github")]
     public void Suy_kenh_tu_noi_dat_exe(string? path, string expected)
-        => Assert.Equal(expected, ProContract.DetectChannel(path));
+        => Assert.Equal(expected, ProductIdentity.DetectChannel(path));
 }

@@ -89,8 +89,8 @@ jobs:
             if ($n -ne 2) { throw "$($run.Dir): can 2 anh (Sang/Toi), co $n" }
             $k = (Get-ChildItem $out -Filter 'tsudisk-gui-khoa_*.png').Count   # modal khoa Sang/Toi (ADR-0012; chi tieng Viet, ADR-0021)
             if ($k -ne 2) { throw "$($run.Dir): can 2 anh modal khoa, co $k" }
-            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-ma-kich-hoat_*.png').Count   # cua so Ma kich hoat Sang/Toi (ADR-0014)
-            if ($t -ne 2) { throw "$($run.Dir): can 2 anh cua so Ma kich hoat, co $t" }
+            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-mo-ngoai_*.png').Count   # modal mo ra ngoai app Sang/Toi (PRODUCT_POLICY 3.9)
+            if ($t -ne 2) { throw "$($run.Dir): can 2 anh modal mo ra ngoai app, co $t" }
           }
       - name: E2E lai giao dien doi ten tren o ao VHDX (UI Automation, ADR-0009)
         shell: powershell
