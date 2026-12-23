@@ -80,9 +80,11 @@ internal sealed partial class MainWindow : Window
     internal static void OpenLink(Window owner, RequestNavigateEventArgs e)
     {
         // Moi loi ra ngoai app: danh sach trang + modal xac nhan (PRODUCT_POLICY 3.9); app khong tu goi mang.
-        ExternalExit.Request(e.Uri.OriginalString,
+        // BeginInvoke: Hyperlink xu ly Invoke cua UI Automation DONG BO - mo modal ngay trong do lam trinh doc man hinh treo toi het gio cho.
+        var raw = e.Uri.OriginalString;
+        owner.Dispatcher.BeginInvoke(() => ExternalExit.Request(raw,
             uri => new ExternalLinkWindow(uri) { Owner = owner }.ShowDialog() == true,
-            url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose());
+            url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose()));
         e.Handled = true;
     }
 
