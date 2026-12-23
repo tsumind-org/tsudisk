@@ -3,13 +3,13 @@ import Trang from '../layouts/Trang.astro';
 import { Picture } from 'astro:assets';
 import CaiLenh from '../components/CaiLenh.astro';
 import JsonLd from '../components/JsonLd.astro';
-import { banMoiNhat, jsonLdUngDung, mb, RELEASES_URL, REPO, REPO_URL, SCOOP_LENH, WINGET_DA_DUYET, WINGET_LENH } from '../lib/noi-dung';
+import { banMoiNhat, jsonLdUngDung, mb, SCOOP_LENH, WINGET_DA_DUYET, WINGET_LENH } from '../lib/noi-dung';
 // Ảnh giao diện lấy thẳng từ nguồn trong repo lúc build (CI Windows chụp bằng `tsudisk-gui.exe --chup-man-hinh`).
 import guiSang from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_sang.png';
 import guiToi from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_toi.png';
 
 const ban = await banMoiNhat();
-const moTa = 'Tải TsuDisk cho Windows 10, 11: một tệp tsudisk.exe chạy thẳng, mã SHA-256 từng gói, chứng thực nguồn gốc build và cách tự build từ mã nguồn.';
+const moTa = 'Tải TsuDisk cho Windows 10, 11: một tệp tsudisk.exe chạy thẳng, mã SHA-256 từng gói, cách kiểm tra tệp trước khi chạy và các bước bắt đầu.';
 const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe';
 ---
 <Trang tieuDe="Tải về" moTa={moTa} duongDan="/tai-ve/">
@@ -24,19 +24,18 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
         <li><a href="#yeu-cau">Yêu cầu</a></li>
         <li><a href="#kiem-tra">Kiểm tra tệp</a></li>
         <li><a href="#bat-dau">Bắt đầu</a></li>
-        <li><a href="#tu-build">Tự build</a></li>
       </ul>
     </nav>
     <article class="van-ban">
       {ban ? (
         <>
           <h1>Tải TsuDisk {ban.phienBan}</h1>
-          <p>Phát hành ngày {ban.ngay}. Mọi gói được GitHub Actions build từ mã nguồn công khai; trang này chỉ dẫn tới <a href={ban.url} target="_blank" rel="noopener noreferrer">trang phát hành trên GitHub</a>, không lưu bản sao.</p>
+          <p>Phát hành ngày {ban.ngay}. Mỗi gói kèm mã SHA-256 để bạn đối chiếu trước khi chạy.</p>
         </>
       ) : (
         <>
           <h1>Tải TsuDisk</h1>
-          <div class="chu-y"><p><strong>Bản phát hành đầu tiên đang được chuẩn bị.</strong> Khi có, danh sách gói kèm SHA-256 hiện ngay tại đây và ở <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">trang phát hành trên GitHub</a>. Trong lúc chờ, bạn có thể <a href="#tu-build">tự build từ mã nguồn</a>.</p></div>
+          <div class="chu-y"><p><strong>Bản phát hành đầu tiên đang được chuẩn bị.</strong> Khi có, danh sách gói kèm SHA-256 hiện ngay tại đây.</p></div>
         </>
       )}
 
@@ -46,7 +45,7 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
       <div class="cai-lenh">
         {WINGET_DA_DUYET && <CaiLenh ten="winget" lenh={WINGET_LENH} id="lenh-winget" />}
         <CaiLenh ten="Scoop" lenh={SCOOP_LENH} id="lenh-scoop" />
-        <p class="cai-lenh__chu-thich">{!WINGET_DA_DUYET && <>winget: gói đang chờ kho winget của Microsoft duyệt; lệnh <code>winget install</code> sẽ có ở đây khi được duyệt. </>}Linux, macOS: tạm dừng phát triển.</p>
+        {!WINGET_DA_DUYET && <p class="cai-lenh__chu-thich">winget: gói đang chờ kho winget của Microsoft duyệt; lệnh <code>winget install</code> sẽ có ở đây khi được duyệt.</p>}
       </div>
 
       <h2 id="chon-goi">Chọn gói</h2>
@@ -93,16 +92,11 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
       </ul>
 
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
-      <p>Mỗi bản phát hành có tệp <code>SHA256SUMS.txt</code> và chứng thực nguồn gốc build của GitHub. PowerShell:</p>
-      <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256
-gh attestation verify .\\${vd} --repo ${REPO}`}</code></pre>
-      <p>Từ bản 26.11.1801, <code>SHA256SUMS.txt</code> còn được ký bằng Sigstore (không khóa riêng, danh tính là quy trình phát hành công khai của repo) và mỗi bản kèm danh mục thành phần phần mềm (SBOM, định dạng SPDX). Kiểm chữ ký bằng <a href="https://docs.sigstore.dev/cosign/system_config/installation/" target="_blank" rel="noopener noreferrer">cosign</a>:</p>
-      <pre tabindex="0"><code>cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
-  --certificate-identity-regexp '^https://github.com/{REPO}/\.github/workflows/release\.yml@refs/tags/v' `
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
-      <p>Bản phát hành trước ngày 30/11/2026 (tới 26.11.2702, khi tổ chức GitHub còn tên <code>tsudev-org</code>) mang danh tính ký cũ: dùng <code>--repo tsudev-org/tsudisk</code> và thay <code>{REPO}</code> trong biểu thức danh tính bằng <code>tsudev-org/tsudisk</code>, neo đúng thẻ bản đó.</p>
+      <p>So mã băm của tệp đã tải với mã SHA-256 ghi ở mục <a href="#chon-goi">Chọn gói</a>; lệch thì đừng chạy. PowerShell:</p>
+      <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256`}</code></pre>
+      <p>Tệp <code>SHA256SUMS.txt</code> của mỗi bản được ký bằng Sigstore, và mỗi bản kèm danh mục thành phần phần mềm (SBOM, định dạng SPDX).</p>
       <div class="chu-y">
-        <p><strong>Chỉ tải từ trang này hoặc từ <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">github.com/{REPO}</a>.</strong> Một công cụ ghi bảng phân vùng chạy với quyền quản trị là mục tiêu hấp dẫn để giả mạo.</p>
+        <p><strong>Chỉ tải từ trang này hoặc cài bằng lệnh ở trên.</strong> Một công cụ ghi bảng phân vùng chạy với quyền quản trị là mục tiêu hấp dẫn để giả mạo.</p>
         <p>Bản Windows chưa có chứng thư Authenticode (đang chờ duyệt chương trình ký mã miễn phí) nên SmartScreen có thể cảnh báo ở lần chạy đầu: chọn <em>Thông tin thêm</em>, rồi <em>Vẫn chạy</em> sau khi đã kiểm SHA-256.</p>
       </div>
 
@@ -112,13 +106,6 @@ tsudisk ke-hoach C:
 tsudisk mo-rong C: --chay-thu
 tsudisk mo-rong C:</code></pre>
       <p>Chi tiết từng lệnh: <a href="/huong-dan/">Hướng dẫn sử dụng</a>. Luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.</p>
-
-      <h2 id="tu-build">Tự build từ mã nguồn</h2>
-      <p>Cần .NET SDK 10. Phần lõi (lập kế hoạch, bất biến an toàn, hoàn tác) build và chạy test được cả trên Linux, macOS.</p>
-      <pre tabindex="0"><code>git clone {REPO_URL}.git
-cd tsudisk
-dotnet test tests/TsuDisk.Core.Tests
-dotnet publish src/TsuDisk.Cli -c Release -o artifacts/publish</code></pre>
     </article>
   </div>
 </Trang>

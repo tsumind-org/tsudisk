@@ -1,10 +1,9 @@
 ---
 // Khung trang tài liệu: menu bên trái + nội dung (HTML sinh từ Markdown của repo, hoặc slot).
 import Trang from '../layouts/Trang.astro';
-import { REPO_URL } from '../lib/noi-dung';
 
-interface Props { tieuDe: string; moTa: string; duongDan: string; html?: string; nguon?: string; mucLuc?: { id: string; ten: string }[] }
-const { tieuDe, moTa, duongDan, html, nguon, mucLuc } = Astro.props;
+interface Props { tieuDe: string; moTa: string; duongDan: string; html?: string; mucLuc?: { id: string; ten: string }[] }
+const { tieuDe, moTa, duongDan, html, mucLuc } = Astro.props;
 const MENU = [
   { href: '/huong-dan/', ten: 'Hướng dẫn sử dụng' },
   { href: '/huong-dan/thu-cong/', ten: 'Làm bằng tay từng lệnh' },
@@ -35,7 +34,6 @@ const MENU = [
     <article class="van-ban">
       {html && <Fragment set:html={html} />}
       <slot />
-      {nguon && <p class="goi__ten">Nguồn trang: <a href={`${REPO_URL}/blob/main/${nguon}`} target="_blank" rel="noopener noreferrer">{nguon}</a> trên GitHub.</p>}
     </article>
   </div>
 </Trang>

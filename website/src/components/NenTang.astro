@@ -1,16 +1,14 @@
 ---
-// Khối "Nền tảng" (PRODUCT_POLICY 5.1 điểm 4, ADR-0009 bộ quy ước): trạng thái đúng từng nền tảng + cách cài trên Windows.
+// Khối "Nền tảng" (PRODUCT_POLICY 5.1 điểm 4a): chỉ nền tảng đang phát triển + cách cài trên Windows.
 // Nguồn trạng thái: docs/ARCHITECTURE.md mục "Nền tảng". winget: hiện lệnh khi goi-cai.mjs WINGET_DA_DUYET = true.
 import CaiLenh from './CaiLenh.astro';
-import { RELEASES_URL, SCOOP_LENH, WINGET_DA_DUYET, WINGET_LENH } from '../lib/noi-dung';
+import { SCOOP_LENH, WINGET_DA_DUYET, WINGET_LENH } from '../lib/noi-dung';
 
 interface Props { phienBan?: string | undefined; ngay?: string | undefined }
 const { phienBan, ngay } = Astro.props;
 
 const nenTang = [
   { ten: 'Windows 10, 11 (x64)', trangThai: 'Có trên Windows', lop: 'co', ghiChu: `${phienBan ? `Bản ${phienBan}: tệp` : 'Tệp'} .exe chạy thẳng hoặc cài bằng ${WINGET_DA_DUYET ? 'winget, Scoop' : 'Scoop'}.` },
-  { ten: 'Linux, macOS', trangThai: 'Tạm dừng phát triển', lop: 'dung', ghiChu: 'Phần lõi build và chạy test được, nhưng chưa có bản phát hành.' },
-  { ten: 'Android, iOS', trangThai: 'Không áp dụng', lop: 'khong', ghiChu: 'Điện thoại không cho ứng dụng quản lý phân vùng ổ đĩa.' },
 ];
 ---
 <section class="muc" aria-labelledby="nen-tang">
@@ -34,7 +32,7 @@ const nenTang = [
     <div class="mo-dau__nut">
       <a class="nut nut--chinh" href="/tai-ve/">Tải tsudisk.exe{phienBan ? ` ${phienBan}` : ''}</a>
       <a class="nut nut--phu" href="/huong-dan/thu-cong/">Làm bằng tay từng lệnh</a>
-      <a class="nut nut--phu" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">Trang phát hành trên GitHub</a>
+      <a class="nut nut--phu" href="/nhat-ky/">Nhật ký thay đổi</a>
     </div>
   </div>
 </section>
