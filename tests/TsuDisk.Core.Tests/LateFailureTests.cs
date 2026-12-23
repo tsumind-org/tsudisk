@@ -93,6 +93,32 @@ public class LateFailureTests
     }
 
     [Fact]
+    public void Refused_delete_does_not_claim_the_volume_is_gone()
+    {
+        var plan = DeletePartitionPlanner.Plan(Machine(), new DeletePartitionRequest('E')).Plan!;
+        var backend = new FakeBackend(plan.Before, WinReOnPartition4) { VolumeInUse = true };
+
+        var journal = new PlanRunner(backend, new MemoryJournalStore()).Run(plan, Real);
+
+        Assert.Equal(RunState.RolledBack, journal.State);
+        Assert.Equal(Shape(plan.Before), Shape(backend.Layout));
+        Assert.DoesNotContain(journal.Messages, m => m.Contains("đã xóa", StringComparison.Ordinal) || m.StartsWith("Đã hoàn tác", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Recovery_of_the_wrong_type_asks_for_attention()
+    {
+        var plan = Extend();
+        var backend = new FakeBackend(plan.Before, WinReOnPartition4) { RecoveryGetsWrongType = true };
+
+        var journal = new PlanRunner(backend, new MemoryJournalStore()).Run(plan, Real);
+
+        Assert.Equal(RunState.NeedsAttention, journal.State);
+        Assert.True(InterruptedRuns.NeedsResolution(journal));
+        Assert.True(backend.WinRe.Enabled);
+    }
+
+    [Fact]
     public void Deleted_volume_is_never_reported_as_rolled_back()
     {
         var plan = DeletePartitionPlanner.Plan(Machine(), new DeletePartitionRequest('E')).Plan!;

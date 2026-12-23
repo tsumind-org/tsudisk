@@ -158,6 +158,9 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
 
     public long GetMinPartitionSize(int diskNumber, int partitionNumber) => MinSize;
 
+    /// <summary>diskpart tao duoc phan vung nhung khong dat duoc loai Recovery.</summary>
+    public bool RecoveryGetsWrongType { get; set; }
+
     public void CreateRecoveryPartition(int diskNumber, long offset, long? size, PartitionStyle style)
     {
         Enter("create-recovery");
@@ -167,7 +170,7 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
             throw new DiskOperationException("Vùng đích không trống.");
         var used = Layout.Partitions.Select(p => p.PartitionNumber).ToHashSet();
         var number = Enumerable.Range(1, 128).First(n => !used.Contains(n));
-        var created = new PartitionInfo(diskNumber, number, offset, end - offset, PartitionTypes.Recovery, null, null,
+        var created = new PartitionInfo(diskNumber, number, offset, end - offset, RecoveryGetsWrongType ? PartitionTypes.BasicData : PartitionTypes.Recovery, null, null,
             false, false, "NTFS", "Recovery", null);
         Layout = Layout with { Partitions = [.. Layout.Partitions, created] };
         Leave("create-recovery");

@@ -39,4 +39,4 @@ E2E nhiều khả năng là vòng đọc nhật ký của bài thử (suy luận
   và tự xem ổ thật (`LateFailureTests`). (2) Nhật ký chưa được đẩy hẳn xuống ổ, mất điện đúng lúc có thể mất dấu "Đang chạy"; nay ghi bằng `Flush(true)` và
   `MoveFileEx` có `WRITE_THROUGH` (chưa thử mất điện thật).
 - **Ngày**: 24/12/2026
-- **Ghi chú cho phiên gửi**: còn việc quyết thời điểm phát hành.
+- **Ghi chú cho phiên gửi**: còn việc quyết thời điểm phát hành. Để sau: `RecoveryAdvisor` chưa có hướng dẫn riêng khi nới Recovery hỏng (vẫn khuyên chạy `mo-rong C:`).

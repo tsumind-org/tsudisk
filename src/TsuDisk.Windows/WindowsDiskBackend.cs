@@ -76,6 +76,8 @@ public sealed class WindowsDiskBackend : IDiskBackend
 
     public void DeletePartition(int diskNumber, int partitionNumber)
     {
+        var target = StorageApi.ReadLayout(diskNumber).Partitions.FirstOrDefault(p => p.PartitionNumber == partitionNumber)
+            ?? throw new DiskOperationException($"Không còn phân vùng {partitionNumber} trên đĩa {diskNumber}.");
         try
         {
             StorageApi.Delete(diskNumber, partitionNumber);
@@ -83,7 +85,12 @@ public sealed class WindowsDiskBackend : IDiskBackend
         catch (DiskOperationException)
         {
             // Mot so Recovery mang thuoc tinh "platform required" bi Storage API tu choi xoa: dung duong diskpart
-            // `delete partition override` - van tren DUNG so dia/phan vung da kiem lai ngay truoc do (PlanRunner).
+            // `delete partition override`. diskpart chon theo SO phan vung, nen doc lai: lenh truoc co the da xoa roi moi bao loi.
+            var now = StorageApi.ReadLayout(diskNumber);
+            if (now.FindByOffset(target.Offset) is null)
+                return;
+            if (now.Partitions.FirstOrDefault(p => p.PartitionNumber == partitionNumber) is not { } same || same.Offset != target.Offset || same.Size != target.Size)
+                throw new DiskOperationException($"Số phân vùng trên đĩa {diskNumber} đã đổi trong lúc xoá - dừng, không xoá theo số cũ.");
             RunDiskpart([$"select disk {diskNumber}", $"select partition {partitionNumber}", "delete partition override"]);
         }
     }
