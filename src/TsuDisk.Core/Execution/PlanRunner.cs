@@ -16,6 +16,8 @@ public sealed record RunOptions(bool DryRun, string RunDirectory, string ToolVer
 /// <item>Truoc MOI buoc doi o: kiem lai dieu kien tien quyet tren bo cuc doc moi (dung phan vung, dung offset, dung loai).</item>
 /// <item>Sau moi buoc: kiem chung hau qua (vd. kich thuoc that sau khi mo rong).</item>
 /// <item>Loi giua chung: chay cac buoc bu (compensation) theo thu tu nguoc de tro ve trang thai an toan.</item>
+/// <item>Nhat ky (LO-0069): PHAI ghi duoc "Dang chay" truoc buoc doi o, khong thi khong chay buoc do. Khi o da doi, loi ghi nhat ky
+/// khong lam hong buoc da xong va khong chan hoan tac; nhat ky tren dia con "Dang chay" nen lan chay sau se dung lai hoi (InterruptedRuns).</item>
 /// <item>Cuoi cung: SafetyGuard.CheckActual doi chieu bo cuc that voi bo cuc du kien.</item>
 /// </list>
 /// </summary>
@@ -50,11 +52,11 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 continue;
             }
 
-            session.Mark(step, StepStatus.Running, null);
+            string? message;
             try
             {
-                var message = Execute(step, plan, options, compensations);
-                session.Mark(step, StepStatus.Done, message);
+                session.Begin(step, required: step.ChangesDisk || step.Kind == StepKind.DisableWinRe);
+                message = Execute(step, plan, options, compensations);
             }
             catch (Exception ex)
             {
@@ -63,6 +65,8 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 session.Mark(step, StepStatus.Failed, ex.Message);
                 return session.Finish(Rollback(compensations, session), $"Bước {step.Index} thất bại: {ex.Message}");
             }
+            // Ngoai try: buoc da xong that, ghi nhat ky hong khong duoc bien no thanh "that bai" roi hoan tac.
+            session.Mark(step, StepStatus.Done, message);
         }
 
         return session.Finish(options.DryRun ? RunState.DryRunCompleted : RunState.Succeeded,
@@ -330,14 +334,15 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
             try
             {
                 undo();
-                session.Note($"Đã hoàn tác: {title}");
             }
             catch (Exception ex)
             {
                 // Bat rong co chu dich: mot buoc bu hong khong duoc chan cac buoc bu con lai.
                 clean = false;
                 session.Note($"KHÔNG hoàn tác được: {title} - {ex.Message}");
+                continue;
             }
+            session.Note($"Đã hoàn tác: {title}");
         }
         return clean ? RunState.RolledBack : RunState.NeedsAttention;
     }
@@ -348,8 +353,24 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
             new StepRecord(s.Index, s.Kind, s.Title, StepStatus.Pending, null, null, null))];
         private readonly List<string> _messages = [];
         private readonly string _runId = Path.GetFileName(options.RunDirectory);
+        private bool _saveFailureNoted;
 
+        /// <summary>Ghi "Dang chay". <paramref name="required"/>: khong ghi duoc thi nem loi, buoc doi o chua chay.</summary>
+        public void Begin(PlanStep step, bool required)
+        {
+            Set(step, StepStatus.Running, null);
+            if (TrySave(RunState.Running) is { } error && required)
+                throw new DiskOperationException($"Không ghi được nhật ký ({error}) - bước này chưa chạy.");
+        }
+
+        /// <summary>Ghi ket qua buoc. Khong bao gio nem loi: o da o trang thai moi, nhat ky chi la ban ghi lai.</summary>
         public void Mark(PlanStep step, StepStatus status, string? message)
+        {
+            Set(step, status, message);
+            TrySave(RunState.Running);
+        }
+
+        private void Set(PlanStep step, StepStatus status, string? message)
         {
             var i = step.Index - 1;
             var now = clock.GetLocalNow();
@@ -360,26 +381,40 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
                 FinishedAt = status == StepStatus.Running ? null : now,
                 Message = message,
             };
-            Save(RunState.Running);
         }
 
         public void Note(string message)
         {
             _messages.Add(message);
-            Save(RunState.Running);
+            TrySave(RunState.Running);
         }
 
         public RunJournal Finish(RunState state, string message)
         {
             _messages.Add(message);
-            return Save(state);
+            if (TrySave(state) is not null)
+                _messages.Add("Kết quả trên chưa lưu được vào nhật ký trên đĩa. Lần chạy sau có thể yêu cầu ghi nhận lần chạy này trước.");
+            return Snapshot(state);
         }
 
-        private RunJournal Save(RunState state)
+        private RunJournal Snapshot(RunState state) => new(_runId, plan, state, [.. _steps], [.. _messages], options.ToolVersion);
+
+        /// <summary>Luu nhat ky; tra ve loi thay vi nem.</summary>
+        private string? TrySave(RunState state)
         {
-            var journal = new RunJournal(_runId, plan, state, [.. _steps], [.. _messages], options.ToolVersion);
-            store.Save(journal);
-            return journal;
+            try
+            {
+                store.Save(Snapshot(state));
+                return null;
+            }
+            catch (Exception ex)
+            {
+                // Bat rong co chu dich: loi kho nhat ky khong duoc lot ra giua luc doi o hay hoan tac.
+                if (!_saveFailureNoted)
+                    _messages.Add($"Có lúc không ghi được nhật ký: {ex.Message}");
+                _saveFailureNoted = true;
+                return ex.Message;
+            }
         }
     }
 }

@@ -26,13 +26,14 @@ E2E nhiều khả năng là vòng đọc nhật ký của bài thử (suy luận
 ## 4. Việc cụ thể
 
 - [x] `AtomicReplace`: thử lại tối đa 20 lượt, khoảng 6 giây, rồi mới ném lỗi; có test đơn vị.
-- [ ] **Ưu tiên cao, xong trước bản phát hành kế**: `PlanRunner` khi ghi nhật ký vẫn hỏng sau khi hết lượt. Lệnh ghi "Xong" nằm cùng `try` với lệnh đổi ổ, nên có
+- [x] **Ưu tiên cao, xong trước bản phát hành kế**: `PlanRunner` khi ghi nhật ký vẫn hỏng sau khi hết lượt. Lệnh ghi "Xong" nằm cùng `try` với lệnh đổi ổ, nên có
   thể hoàn tác một bước đã thành công. Lệnh ghi "Đang chạy" nằm ngoài `try`, hỏng thì thoát mà không chạy bước bù. Kèm test tiêm lỗi (ADR-0002).
-- [ ] Test trên Windows: mở `journal.json` không cho xoá 1-2 giây rồi gọi `FileJournalStore.Save` (test hiện tại không bắt được nếu ai đổi lại `File.Move`).
+- [x] Test trên Windows: mở `journal.json` không cho xoá 1-2 giây rồi gọi `FileJournalStore.Save` (test hiện tại không bắt được nếu ai đổi lại `File.Move`).
 - [ ] Phiên tsudisk quyết thời điểm phát hành bản vá.
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `PlanRunner` tách lệnh ghi nhật ký khỏi `try` của bước. Phải ghi được "Đang chạy" thì bước đổi ổ mới chạy; các lần ghi sau không ném lỗi nên hoàn tác luôn chạy đủ.
+  `JournalFailureTests` có 12 ca, 11 ca đỏ với mã cũ. Ca giữ tệp chỉ có nghĩa trên Windows nên job Windows chạy riêng lớp này.
+- **Ngày**: 24/12/2026
+- **Ghi chú cho phiên gửi**: còn việc quyết thời điểm phát hành.
