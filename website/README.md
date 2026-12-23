@@ -69,4 +69,4 @@ npm run deploy        # --kiem + test:worker + build + wrangler deploy + thẻ d
 Deploy production chạy trong CI: `.github/workflows/deploy-website.yml`, khi gộp `main` hoặc chạy tay (`gh workflow run deploy-website.yml`). Workflow
 chỉ bật khi biến repo `WEBSITE_DEPLOY` là `1` và Environment `production` đã có hai secret (HD-0253). Khi CI đã deploy đạt một lần thì không deploy từ máy nữa.
 
-Sau mỗi lần phát hành bản mới, chạy lại `npm run deploy` để trang Tải về cập nhật phiên bản và SHA-256.
+Sau mỗi lần phát hành bản mới, chạy `gh workflow run deploy-website.yml` (CI chưa bật thì `npm run deploy`) để trang Tải về cập nhật phiên bản và SHA-256.

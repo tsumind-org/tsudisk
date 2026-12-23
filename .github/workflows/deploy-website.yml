@@ -2,13 +2,13 @@
 # Chỉ chạy trên main và khi biến repo WEBSITE_DEPLOY = 1. Chủ dự án bật biến SAU khi tạo Environment `production` (chỉ nhánh main) có
 # hai secret CLOUDFLARE_API_TOKEN (Workers Scripts:Edit, Workers Routes:Edit, hạn <= 30 ngày) và CLOUDFLARE_ACCOUNT_ID, để job không tự
 # tạo ra một Environment trống không có bảo vệ. Mỗi lần deploy được GitHub ghi ở mục Deployments kèm SHA.
+# Không lọc theo đường dẫn: trang đọc cả README, PRIVACY, docs, packaging, tokens; lọc thiếu một nguồn thì trang cũ đi mà không ai biết.
 # Phát hành bản app mới xong thì chạy tay (workflow_dispatch) để trang Tải về lấy phiên bản mới.
 name: Deploy website
 
 on:
   push:
     branches: [main]
-    paths: ["website/**", ".standards/tokens/**", "docs/ui/gui-chi-doc/**", ".github/workflows/deploy-website.yml"]
   workflow_dispatch:
 
 permissions:
