@@ -21,10 +21,9 @@
 ^[^:]*:[0-9]*:.*tsudev\.TsuDisk
 ^[^:]*:[0-9]*:.*manifests/t/tsudev/TsuDisk
 
-# Hợp đồng chung còn mang tên cũ: bản kê phiên bản (APP_INTEGRITY 2.1), giao diện (ECOSYSTEM_IDENTITY), số bản ghi (DATA_TABLE)
+# Hợp đồng chung còn mang tên cũ: bản kê phiên bản (APP_INTEGRITY 2.1), giao diện (ECOSYSTEM_IDENTITY)
 ^[^:]*:[0-9]*:.*\.well-known/tsudev/versions
 ^[^:]*:[0-9]*:.*tsudev-theme
-^[^:]*:[0-9]*:.*tsudev\.pagesize
 
 # Host cũ disk.tsudev.com còn chuyển hướng tới TM11
 ^website/\(site.mjs\|wrangler.jsonc\|worker/[a-z.-]*\|scripts/deploy.sh\):[0-9]*:.*disk\.tsudev\.com
