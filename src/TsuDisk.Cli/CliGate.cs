@@ -1,6 +1,5 @@
 using System.Runtime.Versioning;
 using TsuDisk.Core.Integrity;
-using TsuDisk.Core.Pro;
 using TsuDisk.Windows;
 
 namespace TsuDisk.Cli;
@@ -18,7 +17,7 @@ internal static class CliGate
     {
         if (CommandGate.IsAllowedWhenLocked(cli.Command))
             return null;   // khong mang
-        var channel = ProContract.DetectChannel(Environment.ProcessPath);
+        var channel = ProductIdentity.DetectChannel(Environment.ProcessPath);
         GateDecision? decision;
         HttpClient? http = null;
         try

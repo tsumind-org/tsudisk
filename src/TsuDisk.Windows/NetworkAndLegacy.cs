@@ -4,7 +4,6 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Security.Cryptography;
 using TsuDisk.Core.Integrity;
-using TsuDisk.Core.Pro;
 
 namespace TsuDisk.Windows;
 
@@ -115,14 +114,14 @@ public static class SystemBrowser
 
 /// <summary>
 /// Cong phien ban cho CLI va GUI (mot cho duy nhat, ADR-0014 muc 2.4): HttpClient KHONG theo chuyen huong, User-Agent chung
-/// <c>TsuMIND/tsudisk</c>, header <c>X-Tsu-App</c> theo kenh, dem ban ke trong <see cref="ProContract.DefaultStateDirectory"/>.
+/// <c>TsuMIND/tsudisk</c>, header <c>X-Tsu-App</c> theo kenh, dem ban ke trong <see cref="ProductIdentity.DefaultStateDirectory"/>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public static class VersionGateFactory
 {
     public const string UserAgent = "TsuMIND/tsudisk";
 
-    public static string VersionsDirectory => Path.Combine(ProContract.DefaultStateDirectory(), "versions");
+    public static string VersionsDirectory => Path.Combine(ProductIdentity.DefaultStateDirectory(), "versions");
 
     public static HttpClient NewHttpClient(TimeSpan timeout)
     {
@@ -134,7 +133,7 @@ public static class VersionGateFactory
     }
 
     public static VersionGate Create(HttpClient http, string version, string channel)
-        => new(new HttpVersionSource(http, ProContract.AppHeaderValue(version, channel)),
+        => new(new HttpVersionSource(http, ProductIdentity.AppHeaderValue(version, channel)),
                new VersionManifestCache(VersionsDirectory), () => DateTimeOffset.UtcNow);
 }
 
@@ -153,7 +152,8 @@ public static class LegacyAccountCleanupWindows
     /// <returns>So muc da don (tep + khoa); 0 = khong co gi.</returns>
     public static int Run()
     {
-        var removed = LegacyAccountCleanup.Run(ProContract.LegacyStateDirectory());
+        LegacyAccountCleanup.RemoveRetiredLicense(ProductIdentity.DefaultStateDirectory());
+        var removed = LegacyAccountCleanup.Run(ProductIdentity.LegacyStateDirectory());
         foreach (var p in Providers)
         {
             try

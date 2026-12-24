@@ -33,12 +33,6 @@ Bạn tự kiểm chứng được: mọi lệnh gọi ra ngoài tiến trình n
 hệ thống như `reagentc`, `bcdedit`, `diskpart`, `mbr2gpt`); mã mạng duy nhất là `HttpVersionSource` trong
 `src/TsuDisk.Core/Integrity/`; đường mạng được khai trong `network-egress.json` và cổng kiểm tự động chạy trong CI.
 
-## TsuMIND Pro - mã kích hoạt ngoại tuyến
-
-Pro là tuỳ chọn để ủng hộ tác giả. Bạn nhập **mã kích hoạt** (tệp `.tsulic`) bằng `tsudisk kich-hoat <tệp>` hoặc nút
-**Mã kích hoạt** của giao diện. TsuDisk kiểm chữ ký mã **ngay trên máy**, không kết nối mạng, rồi lưu mã vào
-`%LOCALAPPDATA%\tsumind\tsudisk`. Mã không chứa tên, email hay thông tin thiết bị. Gỡ: `tsudisk kich-hoat --go`.
-
 ## Bạn từng đăng nhập ở bản cũ
 
 Bản 26.11.2202 - 26.11.2702 có đăng nhập tài khoản TsuMIND tuỳ chọn. Từ bản này TsuDisk bỏ hẳn tài khoản: lần chạy đầu

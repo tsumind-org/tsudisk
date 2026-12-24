@@ -14,7 +14,7 @@
     <TextBlock Text="{g:T AboutDescription}" Margin="0,0,0,12" />
     <TextBlock Text="{g:T Publisher}" Style="{StaticResource Muted}" />
     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0">
-      <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsumind-32.png" Width="16" Height="16" Margin="0,0,6,0" AutomationProperties.Name="TsuMIND" /></InlineUIContainer><Hyperlink NavigateUri="https://tsumind.com" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">https://tsumind.com</Hyperlink>
+      <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsumind-32.png" Width="16" Height="16" Margin="0,0,6,0" AutomationProperties.Name="TsuMIND" /></InlineUIContainer><Hyperlink NavigateUri="https://tsumind.com" AutomationProperties.AutomationId="AboutHomeLink" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">https://tsumind.com</Hyperlink>
     </TextBlock>
     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0">
       <Hyperlink NavigateUri="{x:Static core:ProductLinks.WebsiteUri}" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}"><Run Text="{x:Static core:ProductLinks.Website}" /></Hyperlink>

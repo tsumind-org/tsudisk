@@ -11,6 +11,14 @@ updates:
     groups:
       test:
         patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet*"]
+  # global.json ghim đúng một SDK (tệp khoá NuGet phụ thuộc bản SDK). PR nâng SDK phải chạy kèm:
+  # dotnet restore TsuDisk.slnx --force-evaluate -p:EnableWindowsTargeting=true
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -31,3 +39,7 @@ updates:
     groups:
       website:
         patterns: ["*"]
+    ignore:
+      # @astrojs/check 0.9.x chỉ nhận TypeScript 5-6; gỡ dòng này khi nó hỗ trợ 7.
+      - dependency-name: typescript
+        versions: [">=7"]

@@ -145,27 +145,11 @@ TsuDisk sẽ đóng lại. Mở PowerShell, dán lệnh (Ctrl+V) rồi nhấn En
   <data name="LockExporting" xml:space="preserve"><value>Đang xuất dữ liệu...</value></data>
   <data name="LockExported" xml:space="preserve"><value>Đã xuất {0} tệp vào: {1}</value></data>
   <data name="LockExportFailed" xml:space="preserve"><value>Không xuất được dữ liệu: {0}</value></data>
-  <data name="License" xml:space="preserve"><value>Mã kích hoạt</value></data>
-  <data name="LicenseTitle" xml:space="preserve"><value>Mã kích hoạt TsuMIND Pro</value></data>
-  <data name="LicenseIntro" xml:space="preserve"><value>TsuDisk dùng đủ mọi chức năng, không cần tài khoản. Mã kích hoạt Pro (tệp .tsulic) chỉ kiểm trên máy này, không gửi đi đâu.</value></data>
-  <data name="LicenseStateFree" xml:space="preserve"><value>Gói: Miễn phí</value></data>
-  <data name="LicenseStatePro" xml:space="preserve"><value>Gói: TsuMIND Pro - còn hạn đến {0}</value></data>
-  <data name="LicenseStateExpired" xml:space="preserve"><value>TsuMIND Pro đã hết hạn ngày {0} - TsuDisk vẫn dùng đủ mọi chức năng.</value></data>
-  <data name="LicenseStateDonor" xml:space="preserve"><value>Huy hiệu: Ủng hộ - cảm ơn bạn!</value></data>
-  <data name="LicensePickFile" xml:space="preserve"><value>Chọn tệp .tsulic…</value></data>
-  <data name="LicensePasteLabel" xml:space="preserve"><value>Hoặc dán mã kích hoạt:</value></data>
-  <data name="LicenseImport" xml:space="preserve"><value>Nhập mã</value></data>
-  <data name="LicenseRemove" xml:space="preserve"><value>Gỡ mã kích hoạt</value></data>
-  <data name="LicenseImported" xml:space="preserve"><value>Đã nhập mã kích hoạt.</value></data>
-  <data name="LicenseRemoved" xml:space="preserve"><value>Đã gỡ mã kích hoạt khỏi máy này.</value></data>
-  <data name="LicenseBuy" xml:space="preserve"><value>Ủng hộ tác giả bằng TsuMIND Pro</value></data>
-  <data name="LicenseErr_Malformed" xml:space="preserve"><value>Đây không phải mã kích hoạt TsuMIND hợp lệ.</value></data>
-  <data name="LicenseErr_InvalidPayload" xml:space="preserve"><value>Đây không phải mã kích hoạt TsuMIND hợp lệ.</value></data>
-  <data name="LicenseErr_UnknownKey" xml:space="preserve"><value>Mã được ký bằng khóa mà bản TsuDisk này chưa biết. Hãy cập nhật TsuDisk rồi thử lại.</value></data>
-  <data name="LicenseErr_BadSignature" xml:space="preserve"><value>Mã kích hoạt không đúng chữ ký (bị sửa hoặc chép thiếu).</value></data>
-  <data name="LicenseErr_UnsupportedVersion" xml:space="preserve"><value>Mã dùng định dạng mới hơn bản TsuDisk này. Hãy cập nhật TsuDisk.</value></data>
-  <data name="LicenseErr_WrongProduct" xml:space="preserve"><value>Mã kích hoạt này dành cho sản phẩm TsuMIND khác.</value></data>
-  <data name="LicenseErr_Revoked" xml:space="preserve"><value>Mã kích hoạt này đã bị thu hồi.</value></data>
-  <data name="LicenseErr_Read" xml:space="preserve"><value>Không đọc được tệp đã chọn.</value></data>
+  <data name="ExitTitle" xml:space="preserve"><value>Mở {0} trên {1}?</value></data>
+  <data name="ExitBody" xml:space="preserve"><value>TsuDisk sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại TsuDisk bất cứ lúc nào.</value></data>
+  <data name="ExitOpen" xml:space="preserve"><value>Mở {0}</value></data>
+  <data name="ExitCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="ExitHome" xml:space="preserve"><value>trang chủ</value></data>
+  <data name="ExitProduct" xml:space="preserve"><value>trang sản phẩm</value></data>
   <data name="LegacyAccountNotice" xml:space="preserve"><value>Tài khoản TsuMIND không còn dùng trong TsuDisk: đã xóa phiên đăng nhập cũ trên máy này. TsuDisk vẫn dùng đủ mọi chức năng, dữ liệu chỉ ở máy bạn.</value></data>
 </root>

@@ -56,7 +56,7 @@ internal sealed partial class App : Application
             if (sample && args.Contains("--xem-khoa-mau"))
             {
                 await model.LoadAsync().ConfigureAwait(true);
-                GuiGate.Show(window, GuiGate.SampleDecision(), UpdateAction.For("github", UpdateAction.ReleasesPage), Value("--thu-muc-nhat-ky"));
+                GuiGate.Show(window, GuiGate.SampleDecision(), UpdateAction.For("github", UpdateAction.DownloadPage), Value("--thu-muc-nhat-ky"));
                 return;
             }
             new GuiGate(window, model, Value("--thu-muc-nhat-ky")).Start();
@@ -110,13 +110,13 @@ internal sealed partial class App : Application
             await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
         }
         await CaptureLockAsync(window, directory).ConfigureAwait(true);
-        await CaptureLicenseAsync(window, directory).ConfigureAwait(true);
+        await CaptureExternalLinkAsync(window, directory).ConfigureAwait(true);
     }
 
-    /// <summary>Cua so Ma kich hoat (ADR-0014) Sang/Toi o trang thai MAU "mien phi" - khong doc tep nao.</summary>
-    private static async Task CaptureLicenseAsync(Window owner, string directory)
+    /// <summary>Modal xac nhan mo trinh duyet Sang/Toi (PRODUCT_POLICY 3.9) - khong mo gi.</summary>
+    private static async Task CaptureExternalLinkAsync(Window owner, string directory)
     {
-        var dialog = new LicenseWindow(sample: true) { Owner = owner };
+        var dialog = new ExternalLinkWindow(Core.ProductLinks.WebsiteUri) { Owner = owner };
         dialog.PrepareForCapture();
         dialog.Show();
         try
@@ -126,7 +126,7 @@ internal sealed partial class App : Application
                 ThemeManager.Apply(ThemeChoice.System, mode);
                 await dialog.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 var path = Path.Combine(directory,
-                    $"tsudisk-gui-ma-kich-hoat_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+                    $"tsudisk-gui-mo-ngoai_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
                 SaveElement(dialog, path);
                 await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
             }
@@ -140,7 +140,7 @@ internal sealed partial class App : Application
     /// <summary>Modal khoa Sang/Toi voi quyet dinh MAU (khong di qua cong, khong mang) - ADR-0012 muc 10.</summary>
     private static async Task CaptureLockAsync(Window owner, string directory)
     {
-        var modal = new UpdateRequiredWindow(GuiGate.SampleDecision(), UpdateAction.For("github", UpdateAction.ReleasesPage), null)
+        var modal = new UpdateRequiredWindow(GuiGate.SampleDecision(), UpdateAction.For("github", UpdateAction.DownloadPage), null)
         {
             Owner = owner,
             ShowInTaskbar = false,

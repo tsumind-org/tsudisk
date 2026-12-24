@@ -53,6 +53,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: global.json
+      - name: Test ghi nhat ky khi tep bi giu (LO-0069, chi Windows moi lap lai duoc)
+        run: dotnet test tests/TsuDisk.Core.Tests -c Release --filter FullyQualifiedName~JournalFailureTests
       - name: Dong goi tsudisk.exe
         run: dotnet publish src/TsuDisk.Cli -c Release -r win-x64 -o publish
       - name: Thong tin phien ban trong exe (DISTRIBUTION_TRUST 1.1.4)
@@ -87,8 +89,8 @@ jobs:
             if ($n -ne 2) { throw "$($run.Dir): can 2 anh (Sang/Toi), co $n" }
             $k = (Get-ChildItem $out -Filter 'tsudisk-gui-khoa_*.png').Count   # modal khoa Sang/Toi (ADR-0012; chi tieng Viet, ADR-0021)
             if ($k -ne 2) { throw "$($run.Dir): can 2 anh modal khoa, co $k" }
-            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-ma-kich-hoat_*.png').Count   # cua so Ma kich hoat Sang/Toi (ADR-0014)
-            if ($t -ne 2) { throw "$($run.Dir): can 2 anh cua so Ma kich hoat, co $t" }
+            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-mo-ngoai_*.png').Count   # modal mo ra ngoai app Sang/Toi (PRODUCT_POLICY 3.9)
+            if ($t -ne 2) { throw "$($run.Dir): can 2 anh modal mo ra ngoai app, co $t" }
           }
       - name: E2E lai giao dien doi ten tren o ao VHDX (UI Automation, ADR-0009)
         shell: powershell
@@ -123,9 +125,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: '26.15.1'
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci

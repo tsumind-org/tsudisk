@@ -76,6 +76,8 @@ public sealed class WindowsDiskBackend : IDiskBackend
 
     public void DeletePartition(int diskNumber, int partitionNumber)
     {
+        var target = StorageApi.ReadLayout(diskNumber).Partitions.FirstOrDefault(p => p.PartitionNumber == partitionNumber)
+            ?? throw new DiskOperationException($"Không còn phân vùng {partitionNumber} trên đĩa {diskNumber}.");
         try
         {
             StorageApi.Delete(diskNumber, partitionNumber);
@@ -83,7 +85,12 @@ public sealed class WindowsDiskBackend : IDiskBackend
         catch (DiskOperationException)
         {
             // Mot so Recovery mang thuoc tinh "platform required" bi Storage API tu choi xoa: dung duong diskpart
-            // `delete partition override` - van tren DUNG so dia/phan vung da kiem lai ngay truoc do (PlanRunner).
+            // `delete partition override`. diskpart chon theo SO phan vung, nen doc lai: lenh truoc co the da xoa roi moi bao loi.
+            var now = StorageApi.ReadLayout(diskNumber);
+            if (now.FindByOffset(target.Offset) is null)
+                return;
+            if (now.Partitions.FirstOrDefault(p => p.PartitionNumber == partitionNumber) is not { } same || same.Offset != target.Offset || same.Size != target.Size)
+                throw new DiskOperationException($"Số phân vùng trên đĩa {diskNumber} đã đổi trong lúc xoá - dừng, không xoá theo số cũ.");
             RunDiskpart([$"select disk {diskNumber}", $"select partition {partitionNumber}", "delete partition override"]);
         }
     }
@@ -151,22 +158,18 @@ public sealed class WindowsDiskBackend : IDiskBackend
         var script = Path.Combine(directory, $"diskpart-{DateTime.Now:HHmmssfff}.txt");
         File.WriteAllLines(script, lines, Encoding.ASCII);
         var result = SystemTools.Run("diskpart.exe", ["/s", script]);
-        File.WriteAllText(Path.ChangeExtension(script, ".log"), result.Output, Encoding.UTF8);
+        var log = Path.ChangeExtension(script, ".log");
+        var saved = true;
+        try
+        {
+            File.WriteAllText(log, result.Output, Encoding.UTF8);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Phan vung co the DA doi: khong ghi duoc ban ghi cua diskpart khong phai loi cua buoc (LO-0069).
+            saved = false;
+        }
         if (result.ExitCode != 0)
-            throw new DiskOperationException($"diskpart thất bại (mã {result.ExitCode}), xem {Path.ChangeExtension(script, ".log")}");
-    }
-}
-
-/// <summary>Ghi nhat ky JSON nguyen tu: ghi tep tam roi doi ten de, de mat dien giua chung khong de lai tep hong.</summary>
-public sealed class FileJournalStore(string runDirectory) : IJournalStore
-{
-    public string JournalPath => Path.Combine(runDirectory, "journal.json");
-
-    public void Save(RunJournal journal)
-    {
-        Directory.CreateDirectory(runDirectory);
-        var temp = JournalPath + ".tmp";
-        File.WriteAllText(temp, TsuDiskJson.Serialize(journal), Encoding.UTF8);
-        File.Move(temp, JournalPath, overwrite: true);
+            throw new DiskOperationException($"diskpart thất bại (mã {result.ExitCode}){(saved ? $", xem {log}" : $": {result.Output.Trim()}")}");
     }
 }

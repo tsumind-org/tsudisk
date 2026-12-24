@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using TsuDisk.Core.Pro;
 using Ed25519 = Org.BouncyCastle.Math.EC.Rfc8032.Ed25519;
 
 namespace TsuDisk.Core.Integrity;

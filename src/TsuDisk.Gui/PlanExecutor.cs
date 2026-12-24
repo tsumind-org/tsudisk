@@ -52,7 +52,7 @@ internal sealed class WindowsPlanExecutor(string? logRoot = null) : IPlanExecuto
             throw new InvalidOperationException($"Giao diện chưa được phép áp dụng thao tác {plan.Operation}.");
         if (!IsAdministrator)
             throw new InvalidOperationException("Cần quyền quản trị.");
-        return PlanExecution.Run(_backend, dir => new FileJournalStore(dir), plan, LogRoot, dryRun: false, App.Version, DateTime.Now, progress);
+        return PlanExecution.Run(_backend, dir => DurableJournal.In(dir), plan, LogRoot, dryRun: false, App.Version, DateTime.Now, progress);
     }
 
     public bool RelaunchAsAdministrator()

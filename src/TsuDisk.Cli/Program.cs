@@ -4,6 +4,7 @@ using System.Text;
 using TsuDisk.Cli;
 using TsuDisk.Core;
 using TsuDisk.Core.Execution;
+using TsuDisk.Core.Integrity;
 using TsuDisk.Core.Model;
 using TsuDisk.Core.Planning;
 using TsuDisk.Core.Safety;
@@ -17,11 +18,10 @@ try
 {
     // ADR-0014 muc 2.2: don MOT LAN token/khoa thiet bi cua ban co tai khoan; co don thi bao mot dong (stderr, khong doi ma thoat).
     if (LegacyAccountCleanupWindows.Run() > 0)
-        Console.Error.WriteLine(ProHook.LegacyNotice);
+        Console.Error.WriteLine(LegacyAccountCleanup.Notice);
     var cli = CliArgs.Parse(args);
     if (CliGate.Check(cli) is { } locked)   // ADR-0012/0014: cong phien ban TRUOC moi lenh, moi ban da cai, khong can dang nhap
         return locked;
-    ProHook.Run(cli);   // ADR-0007/0014: chi nhac gia han 7.6 theo .tsulic tren may - khong mang
     return cli.Command switch
     {
         "danh-sach" => Commands.List(cli),
@@ -46,7 +46,6 @@ try
         "kiem-tra-mbr2gpt" => Commands.CheckMbr2Gpt(cli),
         "sao-luu" => Commands.Backup(cli),
         "xuat-du-lieu" => Commands.Export(cli),
-        "kich-hoat" => ProHook.Activate(cli),
         "phien-ban" => Commands.Version(),
         _ => Commands.Help(),
     };
@@ -271,7 +270,7 @@ internal static partial class Commands
 
         // Duong chay chung voi giao dien (ADR-0009): thu muc lan chay + plan.json + PlanRunner.
         var root = cli.Value("thu-muc-nhat-ky") ?? DefaultLogRoot;
-        var (journal, runDirectory) = PlanExecution.Run(Backend, dir => new ProgressJournalStore(new FileJournalStore(dir)), plan, root,
+        var (journal, runDirectory) = PlanExecution.Run(Backend, dir => new ProgressJournalStore(DurableJournal.In(dir)), plan, root,
             dryRun, ToolVersion, DateTime.Now, confirmedLowSpace: confirmedLowSpace);
         Console.WriteLine();
         Render.Journal(journal);
@@ -369,7 +368,6 @@ internal static partial class Commands
               tsudisk kiem-tra-mbr2gpt [--dia N] [--json] Chuyển đĩa MBR sang GPT được không (mbr2gpt /validate, chỉ đọc) - quản trị
               tsudisk sao-luu [--dia N] [--thu-muc-nhat-ky DIR]  Sao lưu sector GPT thô + bố cục + SHA-256 - quản trị
               tsudisk xuat-du-lieu <thư mục> [--thu-muc-nhat-ky DIR] [--json]  Xuất nhật ký, bản sao lưu GPT, cài đặt ra một tệp .zip kèm SHA-256
-              tsudisk kich-hoat [<tệp .tsulic | mã>] [--go]  Xem / nhập / gỡ mã kích hoạt TsuMIND Pro (kiểm ngoại tuyến, không mạng)
               tsudisk phien-ban | tro-giup
 
             Tùy chọn cho ke-hoach / mo-rong / doi-ten / thu-nho / tao-phan-vung:
@@ -526,6 +524,18 @@ internal sealed class ProgressJournalStore(IJournalStore inner) : IJournalStore
     public void Save(RunJournal journal)
     {
         inner.Save(journal);
+        try
+        {
+            Report(journal);
+        }
+        catch (IOException)
+        {
+            // Man hinh/ong dan dong giua chung khong phai loi nhat ky: khong duoc lam dung buoc doi o.
+        }
+    }
+
+    private void Report(RunJournal journal)
+    {
         foreach (var step in journal.Steps)
         {
             if (_last.TryGetValue(step.Index, out var previous) && previous == step.Status || step.Status == StepStatus.Pending)

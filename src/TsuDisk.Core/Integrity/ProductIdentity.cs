@@ -1,11 +1,11 @@
-namespace TsuDisk.Core.Pro;
+namespace TsuDisk.Core.Integrity;
 
 /// <summary>
-/// Dinh danh san pham TsuDisk dung chung cho cong phien ban (E1) va Pro ngoai tuyen (ADR-0014). Khong con hang so OIDC/tai khoan.
+/// Dinh danh san pham TsuDisk cho cong phien ban (E1). Khong co hang so tai khoan, khong co gi de mua (ADR-0030 bo quy uoc).
 /// </summary>
-public static class ProContract
+public static class ProductIdentity
 {
-    /// <summary>Ma san pham: <c>product</c> trong ban ke phien ban, <c>product</c> cua <c>.tsulic</c>, tham so <c>app</c> trang Pro.</summary>
+    /// <summary>Ma san pham: khoa <c>products</c> trong ban ke phien ban.</summary>
     public const string ClientId = "tsudisk";
 
     /// <summary>APP_INTEGRITY I5 / ADR-0008 E1: GET ban ke CHI gui <c>X-Tsu-App: &lt;ma-san-pham&gt;/&lt;phien ban&gt;/&lt;kenh&gt;</c>.</summary>
@@ -37,14 +37,11 @@ public static class ProContract
         return "github";
     }
 
-    /// <summary>Thu muc du lieu cuc bo (ADR-0014 muc 2.3, HD-0007 B8): <c>%LOCALAPPDATA%\tsumind\tsudisk\</c> - dem ban ke + giay phep.</summary>
+    /// <summary>Thu muc du lieu cuc bo (ADR-0014 muc 2.3, HD-0007 B8): <c>%LOCALAPPDATA%\tsumind\tsudisk\</c> - dem ban ke.</summary>
     public static string DefaultStateDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "tsumind", "tsudisk");
 
     /// <summary>Thu muc cua ban co tai khoan (26.11.2202 - 26.11.2702) - chi de <see cref="LegacyAccountCleanup"/> don.</summary>
     public static string LegacyStateDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "tsudev", "tsudisk");
-
-    /// <summary>Trang Pro cho ban ngoai cua hang (muc 7.3 "Kenh").</summary>
-    public static string ProUrl(string clientId) => "https://tsumind.com/pro?app=" + Uri.EscapeDataString(clientId);
 }

@@ -16,7 +16,7 @@ public interface IVersionSource
 /// GET ban ke tu host co dinh <c>tsumind.com</c> qua https (<see cref="VersionKeys"/>). Chi nhan 200 (3xx ⇒ loi - ben goi
 /// tao HttpClient KHONG theo chuyen huong), gioi han byte. Duong mang E1 (ADR-0008, ADR-0014 muc 2.4): KHONG gui gi ngoai
 /// User-Agent chung cua HttpClient va <c>X-Tsu-App</c> (<paramref name="appHeader"/>, da qua khuon
-/// <see cref="Pro.ProContract.AppHeaderValue"/>; null ⇒ khong gui). Khong cookie, token, ma cai dat, ngon ngu.
+/// <see cref="ProductIdentity.AppHeaderValue"/>; null ⇒ khong gui). Khong cookie, token, ma cai dat, ngon ngu.
 /// </summary>
 public sealed class HttpVersionSource(HttpClient http, string? appHeader = null) : IVersionSource
 {
@@ -33,7 +33,7 @@ public sealed class HttpVersionSource(HttpClient http, string? appHeader = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, uri);
         if (appHeader is not null)
-            req.Headers.TryAddWithoutValidation(Pro.ProContract.AppHeader, appHeader);
+            req.Headers.TryAddWithoutValidation(ProductIdentity.AppHeader, appHeader);
         using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
         if (res.StatusCode != HttpStatusCode.OK)
             throw new HttpRequestException("Ban ke tra ma " + ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture), null, res.StatusCode);

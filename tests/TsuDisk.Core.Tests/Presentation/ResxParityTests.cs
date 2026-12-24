@@ -26,7 +26,7 @@ public class ResxParityTests
         // Tep trung lap la tieng Viet: chuoi tieu bieu, va co dau tieng Viet o phan lon gia tri.
         var strings = Load("Strings.resx");
         Assert.Equal("Thử lại", strings["Retry"]);
-        var viet = new System.Text.RegularExpressions.Regex("[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var viet = new System.Text.RegularExpressions.Regex("[ăâđêôơưàáãèéìíĩòóõùúũý\u1EA0-\u1EF9]", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         Assert.True(strings.Values.Count(v => viet.IsMatch(v)) * 10 >= strings.Count * 8, "Strings.resx phai la tieng Viet");
     }
 
@@ -78,14 +78,11 @@ public class ResxParityTests
         Assert.Empty(used.Except(keys));
     }
 
-    [Fact]
-    public void Moi_loi_ma_kich_hoat_co_chuoi()
-    {
-        // LicenseWindow ghep khoa "LicenseErr_" + TsuLicenseError - KeysUsedInGui_Exist khong thay khoa ghep dong.
-        var keys = Load("Strings.resx").Keys.ToHashSet();
-        foreach (var e in Enum.GetValues<TsuDisk.Core.Pro.License.TsuLicenseError>())
-            Assert.Contains("LicenseErr_" + e, keys);
-    }
+    [Theory]
+    [InlineData("https://tsumind.com/", "trang chủ")]
+    [InlineData("https://disk.tsumind.com/tai-ve/", "trang sản phẩm")]
+    public void Dich_mo_ngoai_co_chuoi(string url, string expected)
+        => Assert.Equal(expected, Load("Strings.resx")[TsuDisk.Core.Integrity.ExternalExit.DestinationKey(new Uri(url))]);
 
     [Fact]
     public void NoEmDash_InStrings()

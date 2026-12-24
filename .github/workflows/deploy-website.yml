@@ -1,0 +1,75 @@
+# Deploy production website disk.tsumind.com qua CI (ADR-0003 bộ quy ước mục 4.1, ADR-0048 mục 2.1 điểm 11, phiếu HD-0253).
+# Chỉ chạy trên main và khi biến repo WEBSITE_DEPLOY = 1. Chủ dự án bật biến SAU khi tạo Environment `production` (chỉ nhánh main) có
+# hai secret CLOUDFLARE_API_TOKEN (Workers Scripts:Edit, Workers Routes:Edit, hạn <= 30 ngày) và CLOUDFLARE_ACCOUNT_ID, để job không tự
+# tạo ra một Environment trống không có bảo vệ. Mỗi lần deploy được GitHub ghi ở mục Deployments kèm SHA.
+# Không lọc theo đường dẫn: trang đọc cả README, PRIVACY, docs, packaging, tokens; lọc thiếu một nguồn thì trang cũ đi mà không ai biết.
+# Phát hành bản app mới xong thì chạy tay (workflow_dispatch) để trang Tải về lấy phiên bản mới.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-deploy-production
+  cancel-in-progress: false
+
+env:
+  # Tài khoản Cloudflare TsuMIND, cùng giá trị ghi trong website/wrangler.jsonc (không phải bí mật).
+  GHIM_ACCOUNT_ID: 9541f44e84433a32b013ec31bae14848
+
+jobs:
+  deploy:
+    name: Deploy production
+    if: github.ref == 'refs/heads/main' && vars.WEBSITE_DEPLOY == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://disk.tsumind.com/
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Kiểm secret thuộc đúng tài khoản ghim
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Chưa có CLOUDFLARE_API_TOKEN ở Environment production"; exit 1; }
+          [ "$CLOUDFLARE_ACCOUNT_ID" = "$GHIM_ACCOUNT_ID" ] || { echo "::error::Secret thuộc tài khoản khác tài khoản ghim."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:worker --if-present
+      # Dựng khi chưa có token Cloudflare trong môi trường; check-dist chặn trang lỗi trước khi lên production.
+      - name: Dựng + check-dist
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy
+      - name: Kiểm trang trả 200
+        working-directory: .
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            ma=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "https://disk.tsumind.com/" || true)
+            echo "https://disk.tsumind.com/ -> $ma"
+            [ "$ma" = 200 ] && exit 0
+            sleep 10
+          done
+          echo "::error::Trang không trả 200 sau khi deploy"; exit 1

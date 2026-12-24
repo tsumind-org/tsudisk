@@ -4,23 +4,19 @@ import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
 
 export const SAN_PHAM = 'TsuDisk';
-export const REPO = 'tsumind-org/tsudisk';
-export const REPO_URL = `https://github.com/${REPO}`;
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+// Chỉ để đọc bản phát hành lúc build. MUST NOT đưa ra trang (PRODUCT_POLICY 3.10, ADR-0046 bộ quy ước).
+const REPO = 'tsumind-org/tsudisk'; // GHLINK-MAY: gọi API đọc bản phát hành lúc build
 // Lệnh cài qua Scoop (PACKAGING 8.1): tên kho gói cục bộ tự đặt nên dùng `tsumind` ngay; người đã thêm kho tên khác vẫn cập nhật bình thường.
-export const SCOOP_LENH = 'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket\nscoop install tsumind/tsudisk';
+export const SCOOP_LENH = 'scoop bucket add tsumind https://tsumind.com/git/scoop-bucket\nscoop install tsumind/tsudisk';
 import { HOST_CUA_SITE, SITE } from '../../site.mjs';
 export { WINGET_DA_DUYET, WINGET_LENH } from '../../goi-cai.mjs';
 
 export { SITE };
-// Ủng hộ: một trang trung tâm của hệ sinh thái (phiếu 20261112-01/-02). Site này chỉ liên kết tới, KHÔNG chép số tài
-// khoản hay ảnh QR - sửa thông tin ủng hộ ở repo tsumind, mọi sản phẩm tự đúng theo.
-export const UNG_HO_URL = 'https://tsumind.com/ung-ho';
 
 // Gốc repo: build chạy trong thư mục website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));
 
-/** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo trỏ về GitHub. */
+/** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo không có trang: chỉ hiện chữ, không liên kết. */
 const TRANG_MD: Record<string, string> = {
   'README.md': '/huong-dan/',
   'PRIVACY.md': '/quyen-rieng-tu/',
@@ -47,14 +43,17 @@ function slug(text: string): string {
   return s.replace(/&[a-z#0-9]+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
 
-function viTriLienKet(href: string, tepMd: string): string {
-  if (/^(https?:|mailto:|#)/.test(href)) return href;
+// Địa chỉ mã nguồn của hệ trên GitHub, kể cả nhúng trong tham số (vd. scorecard.dev): website không dẫn tới (PRODUCT_POLICY 3.10).
+const LA_GITHUB_HE = /(github\.com|githubusercontent\.com)(\/|%2F)(tsumind-org|tsudev-org|tsudev-tsudev|tsumind-dev|tsumind-tsudev)\b/i;   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
+
+// Đích của liên kết trong tệp .md; null = không có trang tương ứng, bỏ liên kết.
+function viTriLienKet(href: string, tepMd: string): string | null {
+  if (/^(https?:|mailto:|#)/.test(href)) return LA_GITHUB_HE.test(href) ? null : href;
   const [duong, neo] = href.split('#', 2);
   const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong ?? ''))).replace(/\\/g, '/').replace(/\/$/, '');
   const trang = TRANG_MD[tuyetDoi];
   if (trang) return neo ? `${trang.split('#')[0]}#${neo}` : trang;
-  const loai = /\.[A-Za-z0-9_-]+$/.test(tuyetDoi) ? 'blob' : 'tree';
-  return `${REPO_URL}/${loai}/main/${encodeURI(tuyetDoi)}${neo ? '#' + neo : ''}`;
+  return null;
 }
 
 /** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "disk.tsumind.com.evil.example" là ngoài). */
@@ -95,11 +94,13 @@ export function renderMd(tepMd: string, opts: { boTieuDeDau?: boolean; md?: stri
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
         const dich = viTriLienKet(href, tepMd);
+        if (dich === null) return text;
         const ngoai = laNgoai(dich) ? ' target="_blank" rel="noopener noreferrer"' : '';
         return `<a href="${thoat(dich)}"${title ? ` title="${thoat(title)}"` : ''}${ngoai}>${text}</a>`;
       },
       image({ href, title, text }) {
-        return `<img src="${thoat(viTriLienKet(href, tepMd))}" alt="${thoat(text)}"${title ? ` title="${thoat(title)}"` : ''} loading="lazy">`;
+        const nguon = viTriLienKet(href, tepMd);
+        return nguon === null ? thoat(text) : `<img src="${thoat(nguon)}" alt="${thoat(text)}"${title ? ` title="${thoat(title)}"` : ''} loading="lazy">`;
       },
     },
   });
@@ -133,7 +134,7 @@ export function changelogMoiNhat(soMuc: number): string {
 // Bản phát hành
 
 interface GoiTai { ma: string; tieuDe: string; moTa: string; ten: string; url: string; sha256: string; kichThuoc: number }
-export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[]; phu: GoiTai[]; tepSums: { ten: string; url: string }[] }
+export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; goi: GoiTai[]; phu: GoiTai[]; tepSums: { ten: string; url: string }[] }
 
 /** Các gói giao chương trình theo docs/VERSIONING.md (`tsudisk_26.11.1705_windows-x64-portable.exe`; bản <= 26.11.1704 dùng `tsudisk_26.11.1704_x64-portable.exe`). Thứ tự = thứ tự hiển thị. */
 const LOAI_GOI: { ma: string; tieuDe: string; moTa: string; mau: RegExp }[] = [
@@ -178,7 +179,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
     const res = await taiCoThuLai(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const r = await res.json() as { tag_name: string; published_at: string; html_url: string; assets: { name: string; browser_download_url: string; size: number }[] };
+    const r = await res.json() as { tag_name: string; published_at: string; assets: { name: string; browser_download_url: string; size: number }[] };
     const bang = new Map<string, string>();
     const tepSums = r.assets.filter((a) => a.name.endsWith('SHA256SUMS.txt'));
     for (const s of tepSums) {
@@ -189,18 +190,19 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
         if (m?.[1] && m[2]) bang.set(m[2].trim(), m[1].toLowerCase());
       }
     }
+    // Nút tải đi qua chính website: public/_redirects chuyển tiếp /tai/<thẻ>/<tệp>, trang không ghi địa chỉ GitHub (ADR-0046 mục 2.1).
+    const duongTai = (ten: string) => `/tai/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(ten)}`;
     const tao = (a: { name: string; browser_download_url: string; size: number }, ma: string, tieuDe: string, moTa: string): GoiTai =>
-      ({ ma, tieuDe, moTa, ten: a.name, url: a.browser_download_url, sha256: bang.get(a.name) ?? '', kichThuoc: a.size });
+      ({ ma, tieuDe, moTa, ten: a.name, url: duongTai(a.name), sha256: bang.get(a.name) ?? '', kichThuoc: a.size });
     const goi = LOAI_GOI.flatMap((l) => r.assets.filter((a) => l.mau.test(a.name)).map((a) => tao(a, l.ma, l.tieuDe, l.moTa)));
     const phu = PHU.flatMap((l) => r.assets.filter((a) => l.mau.test(a.name)).map((a) => tao(a, 'phu', l.tieuDe, l.moTa)));
     return {
       tag: r.tag_name,
       phienBan: r.tag_name.replace(/^v/, ''),
       ngay: r.published_at.slice(0, 10).split('-').reverse().join('/'),
-      url: r.html_url,
       goi,
       phu,
-      tepSums: tepSums.map((s) => ({ ten: s.name, url: s.browser_download_url })),
+      tepSums: tepSums.map((s) => ({ ten: s.name, url: duongTai(s.name) })),
     };
   })();
   return boNho;
@@ -255,7 +257,6 @@ export function jsonLdUngDung(ban: BanPhatHanh | null, moTa: string): Record<str
     inLanguage: 'vi',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
     publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
-    sameAs: [REPO_URL],
   };
   if (ban) {
     d['softwareVersion'] = ban.phienBan;
