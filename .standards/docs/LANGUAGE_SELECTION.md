@@ -1,10 +1,18 @@
-# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.2.0)
+# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.7.0)
 
 > **Bắt buộc** với mọi project/tool/phần mềm trong hệ sinh thái TsuMIND, áp dụng
 > cho cả lập trình viên và agent AI. Muốn đi ra ngoài bảng này thì theo quy trình
 > ngoại lệ ở mục 7, không tự quyết.
 >
 > Ký hiệu mức độ: `MUST` = bắt buộc, `SHOULD` = nên, `MAY` = tùy chọn.
+>
+> **v4.6.0** (15/12/2026, bộ quy ước v13.96.0, phiếu KN-0062 từ lotus-share): mục 5.5 điểm 1a - rustls có cả hai provider thì panic lúc chạy.
+>
+> **v4.5.0** (15/12/2026, bộ quy ước v13.95.0, phiếu KN-0059 từ tsuguard): mục 5.5 MỚI - provider mật mã của rustls (`ring` lỗi thời
+> từ 0.23.48) chọn theo dữ liệu đi qua kênh; PowerShell 5 cần UTF-8 có BOM.
+>
+> **v4.3.0** (10/12/2026, bộ quy ước v13.79.0, phiếu `HD-0151`): mục 5.3 điểm 2 - giao diện không hiện nền tảng đã dừng (thay câu
+> "website ghi 'Tạm dừng phát triển'"), `PRODUCT_POLICY.md` 5.1 điểm 4a.
 >
 > **v4.2.0** (03/12/2026, bộ quy ước v13.10.0, phiếu `KN5`): mục 5.3 điểm 7 - Windows một target `x64`, kiến trúc phụ chỉ chạy tay,
 > vòng lập trình Debug x64 (ADR-0009 mục 2.2.1, `TESTING_QUALITY.md` mục 9).
@@ -253,7 +261,7 @@ Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android �
 
 | Định hướng sản phẩm | Thứ tự bắt buộc |
 | --- | --- |
-| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** trước/cùng bản đầu: chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, bố cục và khối tính năng không trùng sản phẩm khác (`PRODUCT_POLICY.md` 5.1) |
+| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** trước/cùng bản đầu: chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, được dùng giao diện website chung của hệ (`PRODUCT_POLICY.md` 5.1) |
 | Chỉ Windows | Website → phần mềm Windows **hoàn thiện**: tệp cài `.exe` (theo người dùng, ký) + lệnh cài qua terminal (`winget install --id <id> -e`, `scoop install tsumind/<app>`) + cập nhật một chạm + đủ quy ước hệ |
 | Windows + Android | Website → Windows (hoàn thiện, qua cổng) → Android |
 | Windows + Android + iOS/macOS/Linux | Website → Windows → Android → **DỪNG, hỏi chủ dự án** ngày bắt đầu từng nền tảng còn lại |
@@ -267,7 +275,8 @@ Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android �
    hay phát hành; gỡ/tắt job CI macOS/iOS/đóng gói Linux (cổng `check-standards.sh` 5g). Job CI chạy test/lint trên runner Linux mặc
    định KHÔNG phải nền tảng - giữ.
 2. **Không gỡ bản đã phát hành**: Release/gói APT/RPM/Homebrew giữ; bản kê phiên bản đặt `paused: true` cho nền tảng đang dừng
-   (`APP_INTEGRITY.md` 2.1.1); website ghi "Tạm dừng phát triển". Lỗi bảo mật mức cao ở bản đó ⇒ báo chủ dự án quyết.
+   (`APP_INTEGRITY.md` 2.1.1); website, app, README **không hiện** nền tảng đã dừng (`PRODUCT_POLICY.md` 5.1 điểm 4a, ADR-0009 mục 2.4
+   điểm 2a). Lỗi bảo mật mức cao ở bản đó ⇒ báo chủ dự án quyết.
 3. **Cổng Windows → Android**: bản Windows phát hành ổn định trên winget hoặc Microsoft Store + Release GitHub, 0 lỗi mức cao, đạt
    `APP_INTEGRITY.md` 8.1 + cổng egress (ADR-0008); ghi ngày đạt vào `docs/ARCHITECTURE.md` mục "Nền tảng". Sản phẩm đã có Android
    phát hành: giữ bảo trì/vá, tính năng mới làm Windows trước tới khi qua cổng.
@@ -303,6 +312,40 @@ lõi Rust gọi qua `flutter_rust_bridge` (mục 5.1, 5.2) khi tới bước And
    `FOREGROUND_SERVICE*`) - quyền thừa làm hỏng nguyên tắc quyền tối thiểu (mục 5.2 điểm 5) và gây câu hỏi khai báo trên Play Console.
    Kiểm manifest đã gộp (`build/app/intermediates/merged_manifests/` hoặc `aapt dump permissions` trên APK) trước phát hành; quyền không
    dùng ⇒ gỡ bằng `<uses-permission android:name="..." tools:node="remove" />` (khai `xmlns:tools`), ghi lý do trong `docs/ARCHITECTURE.md`.
+5. **Sinh trắc `local_auth` trên Android 8/9** (`MUST` khi minSdk < 29, v4.4.0, phiếu KN-0057 từ tsuscan): `local_auth_android` 2.3.x kéo
+   `androidx.biometric:biometric:1.1.0`, trên API <= 28 thư viện này hỏi `FingerprintManagerCompat` của `androidx.core`; từ core **1.18.0**
+   lớp đó là bản rỗng (luôn `false`) ⇒ plugin nào kéo core >= 1.18 làm app báo "chưa cài sinh trắc" dù đã đăng ký vân tay, không log nào
+   (`isDeviceSupported()` đúng, `getAvailableBiometrics()` rỗng). Ép `implementation("androidx.biometric:biometric:1.4.0")` trong
+   `android/app/build.gradle.kts` (có `FingerprintManagerCompat` nội bộ, kèm quy tắc R8) tới khi `local_auth_android` tự kéo >= 1.4.0; thử thật
+   trên giả lập API 28 (điểm 2). Luôn truyền `AndroidAuthMessages(signInTitle, signInHint, cancelButton)` tiếng Việt - không truyền thì
+   plugin hiện chữ tiếng Anh, trái ADR-0021.
+
+## 5.5. Rust: provider mật mã của rustls, script Windows (v4.5.0, phiếu KN-0059 từ tsuguard)
+
+1. **`rustls::crypto::ring::default_provider` lỗi thời từ rustls 0.23.48** ("no support for post-quantum algorithms") ⇒ `clippy -D warnings`
+   đỏ ở mọi repo đặt provider `ring` tường minh (thường lộ ra ở PR Dependabot nhóm cargo-minor). Chọn theo **dữ liệu thật đi qua kênh**, không
+   đổi thư viện theo phản xạ:
+   - Client chỉ tải dữ liệu CÔNG KHAI đã ký (bản kê phiên bản + gói có chữ ký/sha256, ADR-0008 E1-E2) **được giữ** `ring` với
+     `#[expect(deprecated, reason = "...")]` tại đúng chỗ gọi + ghi ADR repo. Lý do: trao đổi khoá hậu lượng tử chỉ bảo vệ tính BÍ MẬT
+     ("thu trước, giải mã sau"); dữ liệu công khai đã ký không có gì để giữ bí mật, tính toàn vẹn do chữ ký lo. Mẫu: tsuguard
+     `crates/tsuguard-cli/src/update_cmd.rs`, `docs/adr/0013-*.md` (mục 4.1) của repo tsuguard.
+   - Client mang dữ liệu bí mật (đồng bộ nội bộ có nội dung người dùng, khoá, mã ghép đôi) `MUST` chuyển `aws-lc-rs` với
+     `prefer-post-quantum`.
+   - `MUST NOT` dùng `#[allow(deprecated)]` phủ cả crate/mô-đun: `#[expect]` đặt hẹp sẽ tự báo khi cảnh báo hết (rustls bỏ hẳn `ring`).
+   **1a. Đổi sang `aws-lc-rs` mà cây phụ thuộc còn `ring` ⇒ panic lúc chạy** (`MUST` kiểm, v4.6.0, phiếu KN-0062 từ lotus-share): rustls có
+   HAI provider thì không tự chọn; `ClientConfig::builder()`, `ServerConfig::builder()`, `WebPki*Verifier::builder()` gọi khi chưa có provider
+   mặc định của tiến trình sẽ panic. Dựng và test xanh không chứng minh được vì đường đó có thể chưa chạy trong test.
+   - Sau khi đổi: `cargo tree -e features -i rustls --target all` (thiếu `--target all` chỉ xét máy đang chạy, sót Windows/Android). Còn feature `ring` (kéo gián tiếp) ⇒ làm cả hai: kênh mang dữ liệu bí mật ghim provider
+     tường minh (`builder_with_provider(Arc::new(aws_lc_rs::default_provider()))` + `with_safe_default_protocol_versions()`, cả
+     `WebPki*Verifier::builder_with_provider`); và gọi `aws_lc_rs::default_provider().install_default()` ở MỌI lối vào (app, CLI, FFI, test)
+     cho thư viện tự dựng config.
+   - `install_default()` phải chạy TRƯỚC mọi lần dựng config, và trả `Err` khi tiến trình đã có provider: kiểm đúng provider rồi mới bỏ qua.
+   - Test: `provider.kx_groups[0].name() == NamedGroup::X25519MLKEM768`, và ít nhất một test đi qua từng thư viện tự mở TLS.
+   - Dựng: Windows x64 cần NASM hoặc `AWS_LC_SYS_PREBUILT_NASM=1`; Windows ARM64 cần clang-cl. Mẫu: lotus-share PR #181, ADR-0005 repo đó.
+2. **PowerShell 5 (`powershell.exe`) đọc `.ps1` UTF-8 KHÔNG BOM theo mã trang cũ** ⇒ chuỗi tiếng Việt vỡ hoặc lỗi cú pháp. Script `.ps1` có
+   tiếng Việt `MUST` lưu UTF-8 có BOM (PowerShell 7 `pwsh` không cần, nhưng máy người dùng có thể chỉ có bản 5).
+3. **Gọi `cmd.exe` từ WSL** khi thư mục hiện tại là đường dẫn WSL (UNC `\\wsl$\...`): `cmd` không vào được thư mục hiện tại, biến như
+   `%TEMP%` trả rỗng ⇒ `cd /mnt/c` trước khi gọi.
 
 ## 6. Quy trình trước khi khởi tạo project
 
@@ -319,8 +362,8 @@ Mọi project mới `MUST` đi hết 8 bước sau **trước khi** viết dòng
    nhắc phương án nào khác.
 6. **Khởi tạo cấu trúc chuẩn** theo [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
    và checklist khởi tạo tại [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 10.1.
-7. **Viết `docs/THREAT_MODEL.md`** bản đầu (mục 5.2 điểm 5) và đăng ký website sản phẩm `<ten>.tsumind.com` với
-   bố cục riêng (`PRODUCT_POLICY.md` mục 5.1).
+7. **Viết `docs/THREAT_MODEL.md`** bản đầu (mục 5.2 điểm 5) và đăng ký website sản phẩm `<ten>.tsumind.com` 
+   (giao diện: `PRODUCT_POLICY.md` mục 5.1).
 8. **Rà soát bởi ít nhất một người hoặc agent khác** trước khi merge cấu trúc
    khởi tạo vào nhánh chính.
 
@@ -341,6 +384,26 @@ Khi project cần ngôn ngữ/framework nằm ngoài bảng (mức ⛔ hoặc ch
 3. Nếu cùng một ngoại lệ được chấp nhận từ **3 lần trở lên** cho cùng một loại
    nhu cầu, `MUST` mở đề xuất cập nhật chính thức bảng ở mục 2. Ngoại lệ lặp lại
    ba lần không còn là ngoại lệ - đó là quy ước đang thiếu.
+
+### 7.1. Mức chuẩn công cụ chung (ADR-0041, từ v4.7.0)
+
+Chọn xong ngôn ngữ thì phiên bản công cụ **không** tự chọn: mọi repo `MUST` ghim chính xác bản trong
+[`toolchains.json`](toolchains.json) (bản chuẩn N hoặc bản liền trước N-1) bằng tệp gốc của công cụ
+(`rust-toolchain.toml`, `.nvmrc`, `flutter-version`/`FLUTTER_VERSION`, `java-version`). `MUST NOT` ghim trôi (`stable`,
+`lts/*`, chỉ bản lớn). Lệch thì có 30 ngày từ ngày trung tâm nâng, `TRƯỢT` từ ngày thứ 30; dưới `toi_thieu_bao_mat` thì cổng đỏ ngay. Ngoại lệ có hạn:
+`.tsu/toolchain-ngoai-le.json`. Chỉ phiên điều phối bộ quy ước nâng mức chuẩn (mỗi tháng + ngay khi có vá bảo mật, bản thường
+chờ 7 ngày, thử 1-2 repo trước). Thư viện của dự án không bị ép cùng bản (lockfile + Dependabot, ADR-0004). Cổng: mục 5p của
+`check-standards.sh`.
+
+**Nâng lên Flutter 3.50** (đã gặp ở 5 repo, 24/12/2026):
+
+- Android đòi AGP từ 9.1.1, Kotlin từ 2.4.10, Gradle từ 9.3.1; bộ đang dùng chung là AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0. App còn khối `kotlinOptions` thì đổi sang
+  `kotlin { compilerOptions { ... } }`; plugin cũ cần `android.newDsl=false` và `android.builtInKotlin=false`.
+- Gradle 9 gỡ `Project.exec` và `jcenter()`: cargokit nằm trong repo phải dùng `ExecOperations`. `compileSdk` từ 36.1 có số phụ (`android-37.0`), cargokit phải cắt phần sau dấu chấm.
+- Dựng bản release bằng JDK 21: lint của AGP 9.3 gọi `List.removeLast()`, JDK 17 (mặc định của `ubuntu-24.04`) thì lỗi. Bản debug không lộ lỗi này.
+- `tray_manager` dưới 0.9 không biên dịch được với Dart 3.14.
+- Sinh lại chuỗi và mã cầu nối bằng đúng bản công cụ repo ghim, khác bản là CI đỏ. `flutter/material.dart` bị báo lỗi thời: bỏ qua theo từng dòng, không tắt luật cho cả repo.
+- `MUST` dựng thử APK **release** (không chỉ debug) trước khi gộp nếu CI của repo không dựng: ba lỗi trên chỉ lộ khi dựng.
 
 ---
 

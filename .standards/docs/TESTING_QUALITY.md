@@ -1,4 +1,18 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.4.0)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.10.0)
+
+> **v2.10.0** (24/12/2026, bộ quy ước v13.136.0, phiếu KN-0067, Phase UB4): mục 6.2 kiểm deploy website theo nội dung, không theo mã 200.
+
+> **v2.8.0** (17/12/2026, bộ quy ước v13.103.0, phiếu KN-0065 từ tsutmylink): mục 5 mã chạy trên Cloudflare Workers phải có lượt kiểm trên
+> workerd hoặc staging; điều kiện dùng `redirect: 'error'`.
+>
+> **v2.7.0** (15/12/2026, bộ quy ước v13.95.0, phiếu KN-0058, KN-0059 từ tsuguard, KN-0060 từ tsuscan): mục 5 đo màu ở trạng thái tĩnh,
+> axe `setLegacyMode(true)` chống treo, test e2e chập chờn đo bằng `--repeat-each` trước khi sửa, Flutter 3.47 `SnackBar.persist`,
+> `BlendMode` nâng cao trên Impeller/Mali.
+>
+> **v2.6.0** (09/12/2026, bộ quy ước v13.68.0, phiếu KN-0043 từ tsuscan): mục 6.1 cache Gradle cho job build Android/Flutter (tránh 429
+> Maven Central), không cache ở job ký phát hành, dọn cache PR đã đóng.
+
+> **v2.5.0** (08/12/2026, bộ quy ước v13.56.0, phiếu KN-0035 từ tsufiles): mục 7 công cụ sửa hàng loạt mặc định chỉ kiểm, cờ lạ thoát khác 0.
 
 > **v2.4.0** (04/12/2026, bộ quy ước v13.31.0, phiếu KN-0021 từ tsulink): mục 5 bẫy `panic = "abort"` ở biên FFI của Rust.
 
@@ -59,6 +73,8 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
 - Một test khẳng định **một hành vi**.
 - `MUST NOT` có test phụ thuộc thứ tự chạy, phụ thuộc thời gian thật, hay phụ
   thuộc mạng. Cố định đồng hồ, giả lập mạng.
+- **Giá trị giả trong test** (XD-0018): `MUST NOT` gán chuỗi literal cho biến tên `password`, `passwd`, `pwd`, `secret`, `token`. Dùng tên trung tính và giá trị rõ
+  là giả (`test-only-not-real-01`), vì bộ quét bí mật bên ngoài chặn PR và agent không tự đóng cảnh báo đó được.
 - `MUST NOT` có `sleep` cố định trong E2E. Chờ theo điều kiện.
 - **Bẫy `ETXTBSY` ("Text file busy")**: test ghi một tệp thực thi giả (script giả lập lệnh) bằng `fs::write`/`open` trong chính tiến trình
   test rồi `exec` ngay sẽ chập chờn khi bộ chạy test đa luồng: luồng test khác đang `fork` thừa hưởng fd ghi còn mở ⇒ Linux từ chối chạy
@@ -72,7 +88,38 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
   `cargo test --release` vẫn xanh. `MUST`: (1) profile phát hành dùng `panic = "unwind"`, đặt ở gốc workspace (Cargo không cho đặt riêng
   từng gói); (2) crate có `#[cfg(panic = "abort")] compile_error!("...");`; (3) CI chạy một example gây panic qua biên FFI bằng
   `cargo run --release --example <tên>`.
+- **Test e2e chập chờn** (phiếu KN-0059, tsuguard): đo tỉ lệ TRƯỚC khi sửa (`npx playwright test --repeat-each=40 <tệp>`); thời gian chia
+  hai cụm (vd. 7-8 giây và > 30 giây) là **treo**, không phải chậm ⇒ tìm chỗ treo, `MUST NOT` tăng timeout cho qua.
+- **axe trong Playwright** (`MUST` khi trang không có iframe khác nguồn, KN-0059): chế độ mặc định của `@axe-core/playwright` (`runPartial` +
+  `finishRun`) mở `context.newPage()` rồi quay lại `evaluate` trên trang gốc đã bị đẩy xuống nền - thỉnh thoảng treo 30 giây (tsuguard đo
+  8/40 lượt). Gọi `new AxeBuilder({ page }).withTags(WCAG).setLegacyMode(true).analyze()` qua MỘT helper `e2e/axe.ts` mỗi repo (mẫu:
+  tsuguard `apps/tray/e2e/axe.ts`). Trang có iframe khác nguồn giữ chế độ mặc định + `timeout` riêng cho lời gọi axe.
+- **Đo màu bằng `getComputedStyle` ở trạng thái tĩnh** (KN-0058): app áp chế độ màu bằng JS sau khi tải hoặc có `transition` màu ⇒ đo giữa
+  lúc chuyển, dương tính giả theo tốc độ máy CI. Chờ dấu hiệu chế độ đã áp (vd. `html[data-theme]`), chèn
+  `*, *::before, *::after { transition: none !important; animation: none !important; }`, chờ 2 khung hình rồi mới đo (mẫu
+  `templates/app-ui/web/tuong-phan-dieu-huong.spec.ts`).
+- **Flutter `SnackBar` có nút** (`MUST`, KN-0060, tsuscan): từ Flutter 3.47 `persist` mặc định bằng `action != null` ⇒ SnackBar có
+  `SnackBarAction` ("Hoàn tác") KHÔNG tự ẩn, bám qua mọi màn. Mọi `SnackBar` có `action` đặt `persist` tường minh (gợi ý
+  `persist: MediaQuery.accessibleNavigationOf(context)` - người dùng trình đọc màn hình cần thời gian bấm) + `duration`, kèm widget test
+  "tự ẩn sau N giây". Cổng `check-giao-dien-app.py` luật C1 cảnh báo. Nâng Flutter ⇒ đọc thay đổi MẶC ĐỊNH của widget Material, không chỉ
+  lỗi biên dịch.
+- **`BlendMode` nâng cao trên GPU thật** (KN-0060): `Paint.blendMode = BlendMode.multiply` (và `screen`, `overlay`...) trong `CustomPaint` phủ
+  lên ảnh vẽ RỖNG trên Impeller + Mali-G52 (Galaxy M32, bản release) dù widget test đạt (test chạy phần mềm). Tính năng cốt lõi dùng phủ
+  alpha thường; dùng BlendMode nâng cao thì `MUST` thử máy thật GPU Mali và Adreno trước phát hành.
+- **Thử trên máy thật của chủ dự án** (KN-0060): dùng tài liệu/ảnh THỬ riêng, kiểm lại từng lựa chọn trong bộ chọn tệp hệ thống (thứ tự có
+  thể đổi khi có ảnh mới) - không nhập nhầm dữ liệu cá nhân vào app thử; xong thì gỡ app thử.
+- **Mã chạy trên Cloudflare Workers** (`MUST`, KN-0065, tsutmylink): test chạy `environment: 'node'` không chứng minh mã chạy được trên workerd.
+  Trước khi lên production phải có một lượt kiểm trên workerd (`@cloudflare/vitest-pool-workers`) hoặc gọi THẬT trên staging qua đường xác
+  thực. Ca đã gặp: `fetch` với `redirect: 'error'` khi Worker có `compatibility_date` trước 2026-12-22 và không bật cờ `fetch_redirect_error`
+  ⇒ workerd ném `TypeError` trước khi gửi; Worker kiểm JWT Access đóng khi lỗi nên trả 403 cho mọi request dù test Node đạt. Worker như vậy
+  `MUST` bật cờ, hoặc dùng `redirect: 'manual'` và coi 3xx là lỗi. Có cờ hoặc từ ngày đó trở đi thì dùng được `'error'`
+  ([cờ tương thích](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)). Rà repo: `grep -rnE "redirect: *['\"]error"`.
 - Dữ liệu test `MUST` là dữ liệu giả. Không bao giờ dùng dữ liệu người dùng thật.
+
+### 5.1. Fuzz bộ đọc dữ liệu không tin cậy (KN-0014)
+
+Repo Rust có bộ đọc tệp, QR hay gói mạng `SHOULD` chạy `cargo-fuzz` theo mẫu đang dùng ở `TsuScan` (`.github/workflows/fuzz.yml` + `scripts/fuzz.sh`): hằng tuần 10 phút mỗi
+đích, PR chạm `fuzz/` 20 giây, trước phát hành ít nhất 20 phút; ghim nightly theo ngày và SHA-256 của `cargo-fuzz`; ngữ liệu tích lũy qua cache.
 
 ## 6. Cổng kiểm tự động
 
@@ -95,6 +142,44 @@ bash hay gặp: `{ kiem_a; kiem_b; } | tee bao-cao.md` hoặc `... | while read`
 trong không về shell cha ⇒ màn hình báo trượt mà cổng thoát 0. Ghi ra tệp rồi `cat`, hoặc dùng `< <(...)`. Tiêu chí đo "phải có" (vd.
 ≥ 1 yêu cầu E1) cần ngưỡng DƯỚI, không chỉ ngưỡng trên.
 
+### 6.1. Cache phụ thuộc trong CI: build Android/Flutter (v2.6.0, phiếu KN-0043 từ tsuscan)
+
+Runner GitHub dùng chung IP; job tải lại toàn bộ plugin Gradle mỗi lượt dễ bị Maven Central trả `429 Too Many Requests`, lộ ra thành lỗi
+khó hiểu `Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader']`. Gặp lỗi này chỉ ở CI ⇒ đọc `Caused by` tìm `429`/`Could not GET`,
+KHÔNG sửa mã.
+
+- Job build/test Android (kể cả `flutter build apk` kiểm thử) `SHOULD` bật cache Gradle có sẵn của `actions/setup-java` (giữ SHA ghim, không
+  thêm action mới):
+  ```yaml
+  - uses: actions/setup-java@<SHA> # vX
+    with:
+      distribution: temurin
+      java-version: '17'
+      cache: gradle
+      cache-dependency-path: |
+        android/**/*.gradle*
+        android/gradle.properties
+        android/gradle/wrapper/gradle-wrapper.properties
+        pubspec.lock
+  ```
+  Cache do lượt chạy PR ghi chỉ PR đó đọc được; chỉ lượt chạy trên nhánh mặc định ghi cache dùng chung.
+- Job dựng bản **KÝ PHÁT HÀNH** `SHOULD NOT` dùng cache Gradle (tải sạch, tránh cache bị đầu độc đi vào bản ký); cân nhắc
+  `gradle/verification-metadata.xml` để ghim checksum phụ thuộc.
+- Repo gần hạn mức cache 10 GB: dọn cache `refs/pull/<n>/merge` của PR đã đóng (`gh cache list` rồi `gh cache delete <id>`, hoặc API
+  `DELETE /repos/<o>/<r>/actions/caches/<id>`) để cache của nhánh mặc định không bị đẩy ra.
+
+### 6.2. Kiểm sau deploy theo nội dung (v2.10.0, KN-0067)
+
+Mã 200 hay trang theo dõi "còn sống" chỉ chứng minh có MỘT bản đang chạy, có thể vẫn là bản cũ.
+
+- Workflow deploy website tĩnh `SHOULD` chạy `python3 -I .standards/scripts/kiem-deploy.py --dist <thư mục vừa deploy> --url https://<tên miền> --bat-buoc-dau` ngay sau bước deploy: so mọi tệp với bản vừa dựng,
+  thử lại trong 90 giây chờ mạng phân phối, tệp nào khác thì đỏ.
+- Trước bước deploy, ghi `{"commit":"<SHA>"}` vào `version.json` của thư mục dựng. Đổi header bảo mật (`_headers`), `_redirects` hay mã Worker không làm đổi tệp nào tải về được, chỉ dấu này cho biết bản cũ còn chạy.
+- Website dựng HTML lúc có yêu cầu (máy chủ, nonce CSP theo lượt) không so từng byte được: chỉ so `version.json`.
+- Script báo LƯU Ý khi Cloudflare che địa chỉ email (Email Address Obfuscation). Người tắt JavaScript sẽ không đọc được email liên hệ, nên zone phải tắt tính năng này.
+
+---
+
 ## 7. Chất lượng mã
 
 - Một file **một trách nhiệm**. File vượt **400 dòng** `MUST` được cân nhắc tách.
@@ -106,6 +191,10 @@ trong không về shell cha ⇒ màn hình báo trượt mà cổng thoát 0. Gh
 - Comment giải thích **vì sao**, không giải thích **cái gì**. Mã đã nói cái gì rồi.
 - `MUST NOT` để lại mã chết, mã bị comment, hay `console.log` gỡ lỗi trong PR.
 - `MUST NOT` nuốt lỗi: `catch {}` rỗng bị cấm. Hoặc xử lý, hoặc ném lại kèm ngữ cảnh.
+- **Công cụ sửa hàng loạt** (đổi tên, thay chuỗi, `git mv`, sửa nhiều tệp một lượt; phiếu KN-0035, tsufiles) `MUST`: (1) mặc định chỉ kiểm
+  (dry-run, in việc sẽ làm), sửa thật chỉ khi có cờ rõ (`--ghi`); (2) cờ hoặc đối số không biết (kể cả `--help` khi công cụ không cài) ⇒ in
+  cách dùng ra stderr và thoát khác 0, không bao giờ rơi vào chế độ sửa; Python dùng `argparse` (tự làm việc này), shell có nhánh `*)` thoát 2;
+  (3) có test cho ca cờ lạ. Người chạy: đọc docstring (`sed -n 1,30p`) trước khi gọi công cụ chưa quen, và xem `git diff` trước commit.
 
 ## 8. Hiệu năng
 

@@ -1,4 +1,6 @@
-# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.7.0)
+# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.9.0)
+
+> **v2.8.0** (11/12/2026, bộ quy ước v13.84.0, phiếu KN-0053): mục 4.8 workflow dữ liệu định kỳ chỉ kiểm + mở issue; mẫu `templates/workflow-chi-kiem/`.
 
 > **v2.7.0** (03/12/2026, bộ quy ước v13.18.0, sự cố #239): mục 4.5 PR xếp chồng luôn đặt base `main`.
 
@@ -196,6 +198,9 @@ cấp quyền** - đây là bước dễ quên nhất khi mở rộng đội.
   và in `LƯU Ý` khi xanh mà PR còn `blocked`; cách đúng là chờ (tiến trình nền có trần) rồi gộp thường, không `--admin`.
 - Nhận dạng: PR 0 run sau 10 phút; run `queued` lâu; run `cancelled` do `concurrency` (đẩy commit mới huỷ run cũ); runner chập chờn; lỗi
   thật. Bốn loại đầu là phía GitHub - xem `https://www.githubstatus.com/api/v2/components.json` TRƯỚC khi đụng workflow.
+- **Lượt phát hành treo vì lượt cũ chờ duyệt** (KN-0025): lượt `waiting` giữ nhóm `concurrency`, lượt mới xếp hàng mãi. Tìm bằng
+  `gh api "repos/<repo>/actions/runs?status=waiting"`; `head_sha` của nó là tổ tiên của `main` (`git merge-base --is-ancestor`) thì đã bị lượt mới bao trùm. Huỷ lượt cũ là
+  việc 👤 khi bộ phân loại chặn agent.
 - "Đường nhanh" (khuyến nghị): repo có thể cho PR chỉ sửa tài liệu/`.standards/` vẫn thoả check bắt buộc bằng job nhẹ (lọc `paths` trong
   job, không `paths-ignore` ở `on:` - check bắt buộc bị bỏ qua sẽ treo PR) để hàng đợi sau sự cố tan nhanh.
 
@@ -215,6 +220,20 @@ không chạm quyền/bí mật/action mới.
 5. **`format`/lint tách job song song** với build, không nối đuôi.
 6. **`concurrency: { group: <workflow>-${{ github.ref }}, cancel-in-progress: true }`** cho PR (không đặt cho workflow phát hành/deploy).
 7. `timeout-minutes` cho mọi job (mặc định 360 phút giữ runner treo); đo trước/sau bằng `gh run view --json jobs` ghi vào mô tả PR.
+
+### 4.8. Workflow dữ liệu định kỳ: CHỈ KIỂM + mở issue, không để bot commit + mở PR (`MUST`, v2.8.0 - phiếu KN-0053)
+
+Áp cho mọi job định kỳ hay thủ công có thể đổi tệp trong repo (chụp số liệu GitHub của trang bản quyền BQ1, bản kê, danh sách phụ thuộc...).
+
+1. **`MUST NOT`** để job tự commit bằng `github-actions[bot]` rồi đẩy nhánh/mở PR: commit đó không qua cổng "chỉ duyệt PR của tài khoản máy"
+   (`duyet-pr.py` trả `NGOÀI-MÁY`, ADR-0004/0005), và repo thường tắt "Allow GitHub Actions to create and approve pull requests" - PR
+   tuần nào cũng kẹt, cách duy nhất để gộp là nới cổng ⇒ hạ bảo mật.
+2. **Khuôn đúng**: job chạy lệnh `--check` chỉ đọc (mã 0 khớp, **3 lệch**, khác = lỗi mạng/API ⇒ job đỏ, KHÔNG mở issue nhầm); lệch ⇒ mở hoặc
+   cập nhật issue có nhãn riêng. Quyền job chỉ `contents: read` + `issues: write`; không token trong URL push.
+3. Agent thấy issue mở ⇒ chạy lệnh cập nhật trên máy, commit bằng danh tính máy, PR qua `duyet-pr.py`; gộp xong đóng issue.
+4. Thân issue chỉ gồm số liệu + login đã lọc (`[A-Za-z0-9-]`), không chứa tên hiển thị người khác đặt (tránh @mention hàng loạt).
+5. Chạy `workflow_dispatch` NGAY sau khi gộp workflow mới và thử cả nhánh lệch: lỗi thiết kế loại này chỉ lộ ở lần đổi dữ liệu đầu tiên.
+6. Mẫu: [`templates/workflow-chi-kiem/chi-kiem-mo-issue.yml`](../templates/workflow-chi-kiem/chi-kiem-mo-issue.yml) (gốc: lotus-share #169).
 
 ## 5. Phát hành
 

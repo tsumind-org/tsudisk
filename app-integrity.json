@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "product": "tsudisk",
+  "channels": [
+    "github",
+    "winget",
+    "scoop"
+  ],
+  "platforms": [
+    "windows"
+  ],
+  "update_gate": {
+    "test": "tests/TsuDisk.Core.Tests/GuiGateTests.cs",
+    "no_skip_test": {
+      "test": "tests/TsuDisk.Core.Tests/GuiGateTests.cs",
+      "case": "Co_ban_moi_chua_duoi_muc_toi_thieu_van_khoa_va_khong_co_nut_bo_qua"
+    },
+    "badge": {
+      "na": "Bản portable một tệp, có bản mới là khoá ngay khi mở nên không có lúc nào hiện huy hiệu bản cũ"
+    },
+    "unofficial_test": {
+      "na": "Bản Windows chưa ký Authenticode nên chưa có chứng thư để đối chiếu; thêm khi có ký mã"
+    },
+    "relaunch": {
+      "na": "Bản portable không tự thay tệp: nút Cập nhật mở trang tải hoặc đưa lệnh winget, scoop rồi tắt TsuDisk"
+    }
+  },
+  "legacy_mechanism": null,
+  "install_scope": "per-user",
+  "install_scope_ghi_chu": "Không có bộ cài: tệp portable, winget và scoop đặt trong thư mục người dùng. Quyền quản trị chỉ xin lúc chạy lệnh ghi đĩa.",
+  "silent_update": {
+    "na": "Bản portable không tự thay tệp đang chạy; winget và scoop cập nhật bằng lệnh của chính trình quản lý gói"
+  },
+  "version_raise": {
+    "repo": "tsumind-org/tsudisk",
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml",
+    "winget": "tsumind.TsuDisk",
+    "scoop": {
+      "manifest": "tsudisk",
+      "asset": "tsudisk_{version}_windows-x64-portable.exe"
+    }
+  }
+}
