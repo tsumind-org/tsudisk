@@ -42,7 +42,7 @@ done
 command -v python3 >/dev/null 2>&1 || { echo "LỖI: cần python3" >&2; exit 2; }
 
 STD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-exec python3 -I - "$ROOT" "$MANIFEST" "$STD_DIR" <<'PY'
+exec python3 -I -X utf8 - "$ROOT" "$MANIFEST" "$STD_DIR" <<'PY'
 import fnmatch, glob, json, os, re, subprocess, sys
 
 root, manifest_name, std_dir = sys.argv[1], sys.argv[2], sys.argv[3]

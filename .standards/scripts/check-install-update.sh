@@ -35,6 +35,8 @@
 #   I. (HD-0261) "update_gate.no_skip_test" = {"test": tệp test có thật, "case": tên ca} - ca "có bản mới, chưa dưới mức tối thiểu ⇒ khoá,
 #      không có nút bỏ qua" (APP_INTEGRITY.md I2, 2.2). Tên ca đầy đủ trong nháy hoặc tên hàm, ngoài chú thích, không bị tắt; hoặc {"na": lý do} khi không có giao diện.
 #      LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+#   J. "update_gate.test" (test "bản cũ thấy yêu cầu cập nhật") trỏ tệp có thật. Ở PR: LƯU Ý, để repo chưa làm cổng vẫn đồng bộ được.
+#      Khi chạy theo thẻ phát hành (GITHUB_REF = refs/tags/...): TRƯỢT ngay - app chưa có cổng cập nhật thì không phát hành (8.1).
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
@@ -50,7 +52,8 @@ while [[ $# -gt 0 ]]; do
 done
 cd "$ROOT"
 
-exec python3 -I - <<'PY'
+# -X utf8: máy Windows mặc định cp1252, in tiếng Việt là hỏng; `-I` bỏ qua PYTHONUTF8 nên phải truyền cờ.
+exec python3 -I -X utf8 - <<'PY'
 import json, os, re, subprocess, sys
 
 loi, ok, luu = [], [], []
@@ -273,6 +276,14 @@ if os.path.isfile("app-integrity.json"):
                 loi.append(f'app-integrity.json: "update_gate.relaunch.test" = {rl.get("test")!r} - phải là tệp test có thật trong repo')
             elif not (isinstance(rl.get("device_check"), str) and re.search(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", rl["device_check"])):
                 bao_han('app-integrity.json: "update_gate.relaunch.device_check" phải ghi ngày DD/MM/YYYY + máy đã thử thật cập nhật từ bản N-1 (APP_INTEGRITY.md 2.7.2)')
+        # J. chưa có cổng cập nhật thì không phát hành (8.1): PR chỉ nhắc, thẻ phát hành thì chặn.
+        ut = g.get("test")
+        if not (isinstance(ut, str) and ut and trong_repo(ut)):
+            m = f'app-integrity.json: "update_gate.test" = {ut!a} - phải là tệp test có thật "bản cũ thấy yêu cầu cập nhật" (APP_INTEGRITY.md mục 6, 8.1)'
+            if os.environ.get("GITHUB_REF", "").startswith("refs/tags/"):
+                loi.append(m + "; chưa có cổng cập nhật thì không phát hành")
+            else:
+                luu.append(m + " (thẻ phát hành sẽ bị chặn)")
         # I. có bản mới thì khoá, không có nút bỏ qua (HD-0261)
         ns = g.get("no_skip_test")
         if isinstance(ns, dict) and isinstance(ns.get("na"), str) and ns["na"].strip():

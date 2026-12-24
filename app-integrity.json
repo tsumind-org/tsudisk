@@ -15,11 +15,8 @@
       "test": "tests/TsuDisk.Core.Tests/GuiGateTests.cs",
       "case": "Co_ban_moi_chua_duoi_muc_toi_thieu_van_khoa_va_khong_co_nut_bo_qua"
     },
-    "badge": {
-      "na": "Bản portable một tệp, có bản mới là khoá ngay khi mở nên không có lúc nào hiện huy hiệu bản cũ"
-    },
     "unofficial_test": {
-      "na": "Bản Windows chưa ký Authenticode nên chưa có chứng thư để đối chiếu; thêm khi có ký mã"
+      "na": "Bản Windows chưa ký Authenticode nên chưa có chứng thư để đối chiếu; làm ở Phase CN2 (docs/PLAN.md)"
     },
     "relaunch": {
       "na": "Bản portable không tự thay tệp: nút Cập nhật mở trang tải hoặc đưa lệnh winget, scoop rồi tắt TsuDisk"
@@ -27,7 +24,7 @@
   },
   "legacy_mechanism": null,
   "install_scope": "per-user",
-  "install_scope_ghi_chu": "Không có bộ cài: tệp portable, winget và scoop đặt trong thư mục người dùng. Quyền quản trị chỉ xin lúc chạy lệnh ghi đĩa.",
+  "install_scope_ghi_chu": "Không có bộ cài: tệp portable, winget và scoop đặt trong thư mục người dùng. Khi cần ghi đĩa, app mở lại chính nó bằng quyền quản trị (runas); rủi ro nâng quyền tệp người dùng ghi được theo dõi ở phiếu LO-0038.",
   "silent_update": {
     "na": "Bản portable không tự thay tệp đang chạy; winget và scoop cập nhật bằng lệnh của chính trình quản lý gói"
   },
