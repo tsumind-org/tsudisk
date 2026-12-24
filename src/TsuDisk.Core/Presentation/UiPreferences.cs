@@ -37,8 +37,11 @@ public sealed record GuiSettings(ThemeChoice Theme, IReadOnlyDictionary<string, 
 {
     public static GuiSettings Default { get; } = new(ThemeChoice.System, new Dictionary<string, int>());
 
-    /// <summary>Khoa ghi nho so ban ghi theo tung bang: <c>tsudev.pagesize.&lt;ma-bang&gt;</c>.</summary>
-    public static string PageSizeKey(string tableId) => $"tsudev.pagesize.{tableId}";
+    /// <summary>Khoa ghi nho so ban ghi theo tung bang: <c>tsumind.pagesize.&lt;ma-bang&gt;</c>.</summary>
+    public static string PageSizeKey(string tableId) => KeyPrefix + tableId;
+
+    private const string KeyPrefix = "tsumind.pagesize.";
+    private const string LegacyKeyPrefix = "tsudev.pagesize."; // TMNC-EXCEPTION: doc khoa cu mot lan de chuyen, lan ghi ke chi con khoa moi
 
     public int PageSize(string tableId) =>
         PageWindow.Sanitize(PageSizes.TryGetValue(PageSizeKey(tableId), out var size) ? size : null);
@@ -58,15 +61,21 @@ public sealed record GuiSettings(ThemeChoice Theme, IReadOnlyDictionary<string, 
                 && Enum.TryParse<ThemeChoice>(root["theme"]!.GetValue<string>(), ignoreCase: true, out var t)
                 && Enum.IsDefined(t) ? t : ThemeChoice.System;
             var sizes = new Dictionary<string, int>();
+            var legacy = new Dictionary<string, int>();
             if (root["pageSizes"] is JsonObject map)
             {
                 foreach (var (key, value) in map)
                 {
-                    if (key.StartsWith("tsudev.pagesize.", StringComparison.Ordinal) && value?.GetValueKind() == JsonValueKind.Number
-                        && value.AsValue().TryGetValue<int>(out var size))
+                    if (value?.GetValueKind() != JsonValueKind.Number || !value.AsValue().TryGetValue<int>(out var size))
+                        continue;
+                    if (key.StartsWith(KeyPrefix, StringComparison.Ordinal))
                         sizes[key] = PageWindow.Sanitize(size);
+                    else if (key.StartsWith(LegacyKeyPrefix, StringComparison.Ordinal))
+                        legacy[KeyPrefix + key[LegacyKeyPrefix.Length..]] = PageWindow.Sanitize(size);
                 }
             }
+            foreach (var (key, size) in legacy)
+                sizes.TryAdd(key, size); // co ca hai khoa: khoa moi thang
             return new GuiSettings(theme, sizes);
         }
         catch (JsonException)

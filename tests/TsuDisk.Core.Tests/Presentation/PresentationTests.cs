@@ -32,7 +32,7 @@ public class UiPreferenceTests
     public void Settings_Cu_luu_ngon_ngu_en_van_doc_duoc_va_bo_khi_ghi()
     {
         // Ban truoc ADR-0021 luu "language":"en" ⇒ khong loi, khong hoi lai; giu giao dien/so ban ghi, bo khoa ngon ngu.
-        var s = GuiSettings.Parse("""{"language":"en","theme":"dark","pageSizes":{"tsudev.pagesize.phan-vung":50}}""");
+        var s = GuiSettings.Parse("""{"language":"en","theme":"dark","pageSizes":{"tsumind.pagesize.phan-vung":50}}""");
         Assert.Equal(ThemeChoice.Dark, s.Theme);
         Assert.Equal(50, s.PageSize("phan-vung"));
         Assert.DoesNotContain("language", s.ToJson(), StringComparison.Ordinal);
@@ -43,7 +43,7 @@ public class UiPreferenceTests
     {
         var s = GuiSettings.Default.WithPageSize("phan-vung", 50) with { Theme = ThemeChoice.Dark };
         var json = s.ToJson();
-        Assert.Contains("tsudev.pagesize.phan-vung", json, StringComparison.Ordinal);
+        Assert.Contains("tsumind.pagesize.phan-vung", json, StringComparison.Ordinal);
         var back = GuiSettings.Parse(json);
         Assert.Equal(ThemeChoice.Dark, back.Theme);
         Assert.Equal(50, back.PageSize("phan-vung"));
@@ -51,9 +51,21 @@ public class UiPreferenceTests
     }
 
     [Theory]
+    [InlineData("""{"pageSizes":{"tsudev.pagesize.phan-vung":50}}""", 50)] // TMNC-EXCEPTION: khoa cu
+    [InlineData("""{"pageSizes":{"tsumind.pagesize.phan-vung":20}}""", 20)]
+    [InlineData("""{"pageSizes":{"tsudev.pagesize.phan-vung":50,"tsumind.pagesize.phan-vung":20}}""", 20)] // TMNC-EXCEPTION: khoa cu
+    [InlineData("""{"pageSizes":{"tsumind.pagesize.phan-vung":20,"tsudev.pagesize.phan-vung":50}}""", 20)] // TMNC-EXCEPTION: khoa cu
+    public void Settings_KhoaCu_ChuyenSangKhoaMoi(string json, int expected)
+    {
+        var s = GuiSettings.Parse(json);
+        Assert.Equal(expected, s.PageSize("phan-vung"));
+        Assert.DoesNotContain("tsudev", s.ToJson(), StringComparison.Ordinal); // TMNC-EXCEPTION: khoa cu
+    }
+
+    [Theory]
     [InlineData("{ not json")]
     [InlineData("[]")]
-    [InlineData("""{"language":42,"theme":"tim","pageSizes":{"tsudev.pagesize.phan-vung":25}}""")]
+    [InlineData("""{"language":42,"theme":"tim","pageSizes":{"tsumind.pagesize.phan-vung":25}}""")]
     public void Settings_Garbage_FallsBackToDefaults(string json)
     {
         var s = GuiSettings.Parse(json);
