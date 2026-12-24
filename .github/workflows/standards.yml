@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   check:
+    permissions: { contents: read, pull-requests: read }
     name: Kiểm quy ước
     runs-on: ubuntu-latest
     steps:
@@ -20,6 +21,8 @@ jobs:
 
       - name: Cổng kiểm quy ước cục bộ
         run: ./scripts/check-standards.sh
+        env:
+          GH_TOKEN: ${{ github.token }} # đọc tiêu đề, mô tả PR (cổng dấu vết, HD-0017)
 
       - name: Một cổng đăng nhập (AUTH_AND_ACCOUNT 2.1, chế độ chặn)
         run: .standards/scripts/check-central-login.sh --strict
