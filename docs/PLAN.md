@@ -347,3 +347,9 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 - [ ] Workflow `deploy-website.yml` khi merge `main` chạm `website/`, action ghim SHA; ghi sổ hạn.
 
 **Nghiệm thu**: một lần deploy CI thành công, trang 200 ở hai host.
+
+## Phase CN2 - Phần còn thiếu của toàn vẹn ứng dụng (APP_INTEGRITY 2.2, 2.3, 2.6; HD-0202, HD-0261)
+
+- [ ] Huy hiệu bản cũ cho `tsudisk-gui`: modal khoá được hoãn khi đang ghi đĩa, lúc đó huy hiệu phải hiện. Khai `update_gate.badge`
+- [ ] Modal khoá không phóng to toàn màn, thu nhỏ được, không chặn đóng ứng dụng (HD-0202); sửa ca test đang đòi `Maximized`
+- [ ] Ký mã Authenticode, sau đó làm modal "Phiên bản không chính thức" và khai `update_gate.unofficial_test`

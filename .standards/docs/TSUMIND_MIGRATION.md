@@ -2,7 +2,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | 1.3 (bộ quy ước `v11.1.1`: mục 0.6.4 TM7U). 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
+| Phiên bản | 1.6 (bộ quy ước `v13.98.0`, HD-0217: mục 0.5 thêm điểm "mã gói `tsudev` đổi ở bản phát hành kế" theo `NAMING_CONVENTION.md` mục 21.4). 1.5 (bộ quy ước `v13.70.0`, KN-0049: mục 0.5.1 hàng Flutter Windows - bước chép theo nơi dữ liệu THẬT nằm). 1.4 (bộ quy ước `v13.65.0`: D-07/P5-T03 theo ADR-0029). 1.3 (bộ quy ước `v11.1.1`: mục 0.6.4 TM7U). 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
 | Ngày lập | 2026-11-27 |
 | Chủ sở hữu | Nguyễn Trang Tình Sử (An Giang, Việt Nam) |
 | Phạm vi | Tên miền `tsumind.com` (Cloudflare) + chuyển đổi toàn bộ hệ sinh thái TsuDEV → TsuMIND |
@@ -136,7 +136,7 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | D-16 | **Đổi định danh app/gói đã phát hành** (thay phần định danh ở D-11). Reverse-DNS chỉ thay đoạn `tsudev` bằng `tsumind`, giữ phần sau: `com.tsudev.tsuscan` → `com.tsumind.tsuscan`, `com.tsudev.cwico` → `com.tsumind.cwico`. Winget `tsudev.<X>` → `tsumind.<TênChuẩn>` (`tsumind.TsuCwico`, `tsumind.TsuTramon`); Scoop/APT/RPM/Homebrew `tsudev-*` → slug sản phẩm (`tsucontact`, `tsutramon`); npm `@tsudev/*` → `@tsumind/*`; Dart `tsudev_ui` → `tsumind_ui`; thư mục dữ liệu, registry, mutex, URL scheme, launchd label `TsuDEV`/`tsudev` → `TsuMIND`/`tsumind`. Cách chuyển ở mục 0.5. **Khoá không đổi**: keystore Android, khoá ký mã, khoá Ed25519 updater, khoá GPG kho gói giữ nguyên (khoá không mang tên thương hiệu; agent không bao giờ tự xoay khoá ký phát hành) |
 | D-17 | (**Thay bằng D-18**, cùng ngày) GitHub: chuyển từng repo, giữ `tsudev-org` |
 | D-18 | **Mọi tên `tsudev` đổi thành `tsumind`, kể cả org GitHub.** Org `tsudev-org` **đổi tên** thành `tsumind-org` (giữ nguyên repo, thành viên, secret, ruleset, lịch sử - tốt hơn chuyển từng repo vì chuyển làm mất cấu hình bảo mật). Repo đổi tên: `tsudev` → `tsumind`, `tsudev-standards` → `tsumind-standards`, `tsudev-ui-flutter` → `tsumind-ui-flutter`, `TsuGameLabs/tsudev-<x>` → `TsuGameLabs/tsumind-<x>`; repo dưới tài khoản cá nhân `tsudev-tsudev` thuộc hệ (`app-la-ban`) chuyển vào `tsumind-org`. Thư mục máy `~/projects/*`, `~/.config/tsudev` → `~/.config/tsumind`, slug AKB, hook: đổi theo (TM-L). Quy trình an toàn ở mục 0.6 |
-| D-19 | **Tài khoản cá nhân và tên người trên GitHub** (phiếu ACC1, 30/11/2026). Tài khoản cá nhân của chủ dự án (id `291851597`) đã mang tên `tsumind-tsudev`; tên `tsudev-tsudev` được **giữ bằng tài khoản thứ hai** (id `245447864`, trước là `b4djl1h`) và là tên **bất khả xâm phạm cấp TÀI KHOẢN**: tài khoản giữ tên `MUST NOT` chứa repo trùng tên cũ, `MUST NOT` đổi tên đi. Hệ `MUST NOT` phụ thuộc tên người: `CODEOWNERS`, ruleset bypass, URL updater/manifest/tài liệu chỉ dùng team/org (`@tsumind-org/maintainers`, trước TEN1 là `chu-so-huu`; `github.com/tsumind-org/...`). Đổi tên tài khoản/org chỉ sau danh mục kiểm kê và giữ tên cũ cùng lúc. Lộ trình ở mục 0.6.2 |
+| D-19 | **Tài khoản cá nhân và tên người trên GitHub** (phiếu ACC1, 30/11/2026). Tài khoản cá nhân của chủ dự án (id `291851597`) đã mang tên `tsumind-tsudev` (từ 23/12/2026: `tsumind-dev`, HD-0249); tên `tsudev-tsudev` được **giữ bằng tài khoản thứ hai** (id `245447864`, trước là `b4djl1h`) và là tên **bất khả xâm phạm cấp TÀI KHOẢN**: tài khoản giữ tên `MUST NOT` chứa repo trùng tên cũ, `MUST NOT` đổi tên đi. Hệ `MUST NOT` phụ thuộc tên người: `CODEOWNERS`, ruleset bypass, URL updater/manifest/tài liệu chỉ dùng team/org (`@tsumind-org/maintainers`, trước TEN1 là `chu-so-huu`; `github.com/tsumind-org/...`). Đổi tên tài khoản/org chỉ sau danh mục kiểm kê và giữ tên cũ cùng lúc. Lộ trình ở mục 0.6.2 |
 
 ### 0.5. Cách chuyển định danh theo nền tảng (D-16)
 
@@ -152,6 +152,11 @@ chỉ thêm việc chuyển đổi: `AGENTS.md`, `SECURITY_BASELINE.md` (Zero Se
 | npm/Dart nội bộ | Đổi tên gói; gói cũ chưa từng công khai thì đổi thẳng | - |
 | Web (localStorage, cookie) | Khoá `tsumind.*`; đọc khoá `tsudev.*` nếu khoá mới trống rồi ghi khoá mới. Cookie `__Host-` theo tên miền mới (TM5) | Đăng nhập lại một lần ở tên miền mới |
 
+**Thời điểm đổi (HD-0217, chủ dự án 15/12/2026)**: mã gói và định danh cài đặt `tsudev` (winget, Scoop, APT/RPM, Homebrew, lệnh cài, tên
+miền sản phẩm) `MUST` đổi sang `tsumind` ở **bản phát hành kế** của từng repo, không đợi Phase riêng - bảng đích và cách đổi an toàn:
+`NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027). Chưa có người dùng thật nên cột
+"Người dùng cũ" chỉ áp khi sản phẩm đã có người dùng (`NAMING_CONVENTION.md` mục 21.1).
+
 #### 0.5.1. Định danh ngầm quyết định thư mục dữ liệu (phiếu DL1, v10.11.0)
 
 Sự cố qulythuchi PR #100 (01/12/2026): đổi `CompanyName` trong `Runner.rc` tưởng là chữ hiển thị nhưng `path_provider_windows` lấy
@@ -160,7 +165,7 @@ nào bắt (test chạy trên thư mục tạm); bắt được trước phát h
 
 | Nền tảng | Định danh ngầm quyết định nơi lưu | Đổi được không |
 |---|---|---|
-| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được, `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`) |
+| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được. Đọc mã trước: app thật sự lưu ở `%APPDATA%\<CompanyName>\...` (qua path_provider...) ⇒ `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`). App tự dựng đường dẫn (vd. Lotus Share `%APPDATA%\Lotus Share`) ⇒ đổi `CompanyName` không mất dữ liệu, NHƯNG dữ liệu vẫn `MUST` chép sang `%APPDATA%\TsuMIND\<Sp>` theo `INSTALL_LOCATIONS.md` mục 6 (KN-0049: "không mất dữ liệu" chưa đủ, còn phải đúng vị trí chuẩn) |
 | Flutter Linux | `APPLICATION_ID` (CMake): `~/.local/share/<id>` + libsecret `account=<id>.secureStorage` biên dịch cứng | `SHOULD` GIỮ (chuyển khoá cần mã native) |
 | macOS (sandbox) | Bundle ID ⇒ container riêng | GIỮ, trừ khi có đường khôi phục (đồng bộ/xuất-nhập `.tsubak`) |
 | Android | `applicationId` | = app mới, không chuyển dữ liệu trên máy (theo bảng trên) |
@@ -183,7 +188,7 @@ chiếm được thì mọi URL cũ (updater, `sync-standards.sh`, winget, `git 
 | 2 | Đổi tên org `tsudev-org` → `tsumind-org` (Settings › Rename organization; API không hỗ trợ) | [OWNER] |
 | 3 | Cùng ngày: đổi tên repo `tsudev`, `tsudev-standards`, `tsudev-ui-flutter` và repo TsuGameLabs; phát bộ quy ước bản mặc định `tsumind-org/tsumind-standards`; mọi repo `git remote set-url`, sửa URL trong workflow, manifest, updater, tài liệu (phiếu TM7 bước B11) | điều phối + agent từng repo |
 | 4 | Bật lại và đối chiếu: secret scanning, push protection, CodeQL, ruleset, 2FA bắt buộc, Pages, webhook, OIDC subject của Cloudflare/khác có chứa tên org (`repo:tsudev-org/...` phải thêm `repo:tsumind-org/...`) | điều phối |
-| 5 | Khi `grep -r 'github.com/tsudev-org' ~/projects` (trừ log lịch sử) = 0 và CI mọi repo xanh: **tạo lại org trống `tsudev-org`** để chặn kẻ chiếm tên (chấp nhận chuyển hướng cũ ngừng - D-08: chưa có người dùng ngoài; bản app cũ của chủ dự án cài lại bản mới) | [OWNER] |
+| 5 | Khi `grep -r 'github.com/tsudev-org' ~/projects` (trừ log lịch sử) = 0 và CI mọi repo xanh: **tạo lại org trống `tsudev-org`** để chặn kẻ chiếm tên. **Đã tạo 23/12/2026** (HD-0249), không chờ điều kiện trên: đo sau khi tạo, `tsudev-org/<repo>` vẫn 301 về `tsumind-org`. `MUST NOT` tạo repo nào trong org này | [OWNER], xong |
 
 Tên repo cũ trong `tsumind-org` (`tsudev-files`, `tsudev-contact`, `tsudev-swico`, `tsudev-cwico`, `tsudev-trafficmonitor` và mọi
 tên `tsudev*` vừa đổi) **vẫn không bao giờ được tạo lại** - chuyển hướng cấp repo vẫn sống trong org mới.
@@ -207,7 +212,7 @@ từng dòng mã/test**. Bẫy đã gặp:
 6. Updater có danh sách tiền tố tin cậy (tsutramon `ForkConfig.h`): kiểm manifest ký đang ghi tiền tố nào trước khi đổi, thêm test âm.
 7. `NOTICE`/`LICENSE` và chính `scripts/bao-ve-ban-quyen.mjs` bị cổng bảo vệ bản quyền chặn (cần [OWNER] duyệt): `b11.py` bỏ qua, tách PR riêng.
 
-**Danh mục trước bước 5** (tạo org trống `tsudev-org` cắt MỌI chuyển hướng `tsudev-org/*`): (a) [OWNER] cài lại bản mới mọi
+**Danh mục dọn tên cũ** (đính chính 23/12/2026: org trống KHÔNG cắt chuyển hướng `tsudev-org/*`, chỉ repo cùng tên mới cắt; danh mục vẫn nên làm vì chuyển hướng không có cam kết vĩnh viễn): (a) [OWNER] cài lại bản mới mọi
 app trên máy mình - updater bản cũ gọi tên cũ (tsucwico `tsudev-org/tsudev-cwico/.../latest.json`, tsutramon
 `.../version_signed.xml`, AppImage lotus-share `gh-releases-zsync|tsudev-org|...`); (b) manifest Scoop/winget/Homebrew đang
 phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng cách `--bundle` ở điểm 5.
@@ -218,7 +223,7 @@ phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng
 
 | Tài khoản | id | Tên trước | Tên nay | Vai trò |
 |---|---|---|---|---|
-| Chủ dự án (admin org) | `291851597` | `tsudev-tsudev` | `tsumind-tsudev` (14:09 UTC, ngoài kế hoạch D-18) | Tài khoản làm việc; giữ `app-la-ban` tới khi chuyển vào org |
+| Chủ dự án (admin org) | `291851597` | `tsudev-tsudev` | `tsumind-tsudev` (14:09 UTC, ngoài kế hoạch D-18), từ 23/12/2026 `tsumind-dev` (HD-0249) | Tài khoản làm việc; giữ `app-la-ban` tới khi chuyển vào org |
 | Giữ tên | `245447864` | `b4djl1h` | `tsudev-tsudev` (22:55) | Giữ tên; chỉ còn repo riêng `b4djl1h-cmdb` (private, ngoài hệ) |
 
 Điểm phải biết (phiên `projects-ae` kiểm):
@@ -231,7 +236,7 @@ phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng
   Không có updater/URL công khai nào của hệ trỏ `b4djl1h` (kiểm bằng `gh-url-audit.sh --owner b4djl1h`).
 - (c) Nhãn `gh` trên máy **từng lệch tên thật** (tới 03/12/2026): nhãn `tsudev-tsudev` trả token tài khoản `tsumind-tsudev`. **Từ 03/12/2026**
   (chủ dự án đăng nhập lại) nhãn KHỚP tên thật: nhãn `tsudev-tsudev` = tài khoản giữ tên (vai trò `cam`), nhãn `tsumind-tsudev` = agent.
-  Mọi lệnh ghi `MUST` dùng `GH_TOKEN=$(gh auth token --user tsumind-tsudev)` (hoặc để trống - active là agent); lệnh mẫu cũ
+  Mọi lệnh ghi `MUST` dùng `GH_TOKEN=$(gh auth token --user tsumind-dev)` (nhãn đổi 23/12/2026, HD-0249) (hoặc để trống - active là agent); lệnh mẫu cũ
   `--user tsudev-tsudev` nay ghi bằng tài khoản `cam` (sự cố 03/12: PR tsudisk #110, #111, #113). Kiểm tên thật:
   `GH_TOKEN=$(gh auth token --user <nhãn>) gh api user -q .login`; `scripts/kiem-tai-khoan-may.sh` trước mọi lệnh ghi.
 - (d) `CODEOWNERS` ghi `@tsudev-tsudev` hết lỗi `codeowners/errors` nhưng nay trỏ **tài khoản giữ tên** (có quyền ghi) - sai chủ thể.
@@ -359,7 +364,7 @@ Hoàn thành Phase 0 khi chủ sở hữu xác nhận bản kiểm kê (cổng p
 | D-04 | Tên miền chính: `tsumind.com`. Tên miền `tsudev.com` giữ lại để redirect lâu dài |
 | D-05 | Chỉ dùng subdomain **một cấp** (để Universal SSL miễn phí bao phủ) |
 | D-06 | Không xoay khóa ký Ed25519 cùng thời điểm đổi tên. Dùng chiến lược liên tục khóa (key continuity), xem P7 |
-| D-07 | Không đổi tên tài nguyên nội bộ có trạng thái (D1, KV, R2, Durable Objects) nếu không có migration an toàn. Ưu tiên đổi tên hiển thị, route, domain trước |
+| D-07 | Không đổi tên tài nguyên nội bộ có trạng thái (D1, KV, R2, Durable Objects) nếu không có migration an toàn. Ưu tiên đổi tên hiển thị, route, domain trước. Đổi tên Worker/Pages/Render: theo [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) |
 
 ### 2.2. Bảng ánh xạ tên (Naming Map)
 
@@ -500,7 +505,7 @@ Quy ước môi trường: `-staging`, `-dev` là hậu tố cùng cấp, **khô
 ### Giai đoạn A6 - Email chuyên nghiệp (Phase P1, hoàn tất ở P9)
 
 - **P1-T29 [AGENT]** *Email → Email Routing*: bật cho `tsumind.com`, cho phép Cloudflare thêm MX/TXT.
-- **P1-T30 [OWNER + AGENT]** Tạo địa chỉ chuyển tiếp: `contact@`, `hello@`, `support@`, `security@`, `admin@`, `abuse@`, `postmaster@`; đích là hộp thư chủ sở hữu (đích phải được xác minh). Cân nhắc Catch-all (có thể tăng thư rác; quyết định ADR).
+- **P1-T30 [OWNER + AGENT]** Tạo địa chỉ chuyển tiếp: `contact@`, `security@`, `privacy@`, `admin@`, `abuse@`, `postmaster@`; đích là hộp thư chủ sở hữu (đích phải được xác minh). Cân nhắc Catch-all (có thể tăng thư rác; quyết định ADR).
 - **P1-T31 [AGENT]** **SPF/DKIM/DMARC:**
   - SPF: `v=spf1 include:_spf.mx.cloudflare.net ~all` (bổ sung `include:` của dịch vụ gửi thư khi dùng).
   - DKIM: thêm khi chọn dịch vụ gửi đi (mỗi dịch vụ cung cấp bản ghi riêng).
@@ -673,7 +678,7 @@ Thực hiện toàn bộ **Phần A (A1-A8)**. Mã task `P1-T01` … `P1-T40`.
 |---|---|---|---|
 | P5-T01 | Với mỗi Worker/Pages: thêm **custom domain** `*.tsumind.com` song song với domain cũ | Cấu hình | Gỡ domain mới |
 | P5-T02 | Cập nhật biến môi trường/binding chứa URL, origin, issuer | PR + deploy | Hoàn nguyên |
-| P5-T03 | Với Worker cần đổi tên (nếu có ADR cho phép): quy trình `deploy bản mới → chuyển custom domain/route/cron → sao chép secrets (qua quy trình an toàn của chủ sở hữu) → kiểm thử → gỡ bản cũ ở Phase 11`. Với Durable Objects dùng **migration** chính thức, không xóa lớp | ADR + runbook | Giữ Worker cũ phục vụ |
+| P5-T03 | Với Worker cần đổi tên (ADR cho phép: [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) mục 2.2 - sổ tay Worker/Pages/Render, kiểm kê + phiếu con mục 5): quy trình `deploy bản mới → chuyển custom domain/route/cron → đặt lại secrets từ nguồn qua tsu-kv/stdin, không đọc ra - loại được/không được xoay theo ADR-0029 mục 2.2 → kiểm thử → gỡ bản cũ ở Phase 11`. Với Durable Objects dùng **migration** chính thức, không xóa lớp | ADR + runbook | Giữ Worker cũ phục vụ |
 | P5-T04 | **R2:** thêm custom domain `cdn.tsumind.com`; giữ bucket và domain cũ; cập nhật URL tài nguyên trong ứng dụng; không đổi tên bucket (R2 không đổi tên trực tiếp, cần sao chép dữ liệu - chỉ làm nếu thật sự cần, ADR + G5) | Cấu hình | Giữ domain cũ |
 | P5-T05 | **D1/KV:** không đổi tên; cập nhật dữ liệu chứa URL cũ bằng script migration có thể đảo ngược (sao lưu trước) | Migration + bản sao lưu | Khôi phục từ bản sao lưu |
 | P5-T06 | **Cron Workers** (ví dụ `tsudev-newsroom-cron`): kiểm tra URL nguồn/đích trong code, thông báo, user-agent, nội dung bài viết chứa domain cũ | PR | Hoàn nguyên |
@@ -727,7 +732,7 @@ Thực hiện toàn bộ **Phần A (A1-A8)**. Mã task `P1-T01` … `P1-T40`.
 |---|---|---|---|
 | P8-T01 | Kiểm kê toàn bộ gói theo từng kênh và người dùng cuối thực tế (nếu có số liệu) | `inventory/package-managers.json` | - |
 | P8-T02 | **winget:** soạn manifest ID mới `tsumind.<tên>` (ví dụ `tsumind.cwico`) với siêu dữ liệu mới (Publisher, URL, mô tả). Kiểm tra bằng `winget validate` và thử cài trên máy sạch | Manifest | - |
-| P8-T03 | **winget - chuyển tiếp:** giữ **ID cũ còn cập nhật được** trong giai đoạn chuyển (bản cuối của ID cũ ghi chú rõ việc chuyển sang ID mới, installer cùng chuỗi tin cậy). Soạn hướng dẫn người dùng gỡ gói cũ/cài gói mới (`winget uninstall tsudev.cwico` → `winget install tsumind.cwico`) và kiểm tra chính sách winget về việc ngừng gói cũ trước khi đề nghị (G8) | Manifest + tài liệu | Giữ ID cũ |
+| P8-T03 | <!-- TMNC-EXCEPTION: dòng kế hoạch lịch sử, HD-0217 thay bằng NAMING_CONVENTION.md 21.4 --> **winget - chuyển tiếp:** giữ **ID cũ còn cập nhật được** trong giai đoạn chuyển (bản cuối của ID cũ ghi chú rõ việc chuyển sang ID mới, installer cùng chuỗi tin cậy). Soạn hướng dẫn người dùng gỡ gói cũ/cài gói mới (`winget uninstall tsudev.cwico` → `winget install tsumind.cwico`) và kiểm tra chính sách winget về việc ngừng gói cũ trước khi đề nghị (G8) | Manifest + tài liệu | Giữ ID cũ |
 | P8-T04 | **Scoop:** đổi/tạo bucket mới `tsumind-org/scoop-bucket`; giữ bucket cũ cập nhật cầu nối trong giai đoạn chuyển; hướng dẫn `scoop bucket rm/add` | Bucket | Giữ bucket cũ |
 | P8-T05 | **Homebrew:** tạo tap `tsumind-org/homebrew-tap`; giữ tap cũ với formula cầu nối (thông báo `caveats`) | Tap | Giữ tap cũ |
 | P8-T06 | **APT/DNF:** dựng kho mới `pkg.tsumind.com` (lưu trên R2 qua custom domain nếu trong hạn mức, hoặc GitHub Pages/Releases). Giữ **khóa GPG kho** nguyên vẹn. Phát hành **gói chuyển tiếp** trong kho cũ cập nhật tệp nguồn (`sources.list.d`/`.repo`) sang kho mới và thêm gói `tsumind-*` (dùng `Provides/Replaces/Obsoletes` để thay thế `tsudev-*` mượt) | Kho + gói | Giữ kho cũ |
@@ -835,7 +840,7 @@ Mọi repo thuộc `tsumind-org` phải đạt bộ tiêu chuẩn này (agent ki
 | RK-02 | Phiên/cookie không dùng chung giữa hai domain | Trung bình | P3-T04, thông báo, đăng nhập lại có hướng dẫn | P3 |
 | RK-03 | Đổi issuer làm token cũ không hợp lệ | Cao | Chấp nhận đa issuer (P3-T03) | P3 |
 | RK-04 | Ứng dụng cũ không nhận được bản cập nhật sau đổi domain | Cao | Bản bridge (P4-T06), giữ nguồn cập nhật cũ | P4 |
-| RK-05 | Đổi tên Worker làm mất secret/Durable Object | Cao | D-07, P5-T03 | P5 |
+| RK-05 | Đổi tên Worker làm mất secret/Durable Object | Cao | D-07, P5-T03, ADR-0029 | P5 |
 | RK-06 | Tên org GitHub cũ bị chiếm | Cao | P6-T05 | P6 |
 | RK-07 | Người dùng không tin bản phát hành mới (nghi giả mạo) | Cao | Key continuity (P7-T03), kênh công bố nhiều nơi | P7 |
 | RK-08 | Người dùng winget/APT/Brew không nhận cập nhật | Cao | P8-T03, P8-T06, P8-T07 | P8 |

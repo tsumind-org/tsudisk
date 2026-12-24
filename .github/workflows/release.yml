@@ -105,6 +105,12 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Cong cai dat va bat buoc cap nhat (APP_INTEGRITY 8.1)
+        run: bash .standards/scripts/check-install-update.sh --root .
+      - name: Cong da noi - ban ke that co muc san pham (APP_INTEGRITY 8.1, HD-0211)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$VERSION"
       - name: Khoi phuc goi NuGet (de SBOM doc project.assets.json)
         run: |
           dotnet restore src/TsuDisk.Cli -r win-x64 --locked-mode

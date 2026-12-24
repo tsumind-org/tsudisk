@@ -26,12 +26,9 @@ Một cổng đăng nhập duy nhất của hệ sinh thái. Bạn giữ bí m�
 Chúng tôi xác thực thông tin khi đăng ký tài khoản số và có thể cung cấp thông tin người dùng cho lực lượng chuyên trách bảo vệ an
 ninh mạng thuộc Bộ Công an khi có yêu cầu hợp pháp (Luật ANM Điều 25 khoản 2).
 
-## 5. Gói Pro và ủng hộ
+## 5. Miễn phí, không nhận tiền
 
-Gói Pro là lựa chọn tự nguyện, giúp ủng hộ nhà phát triển tiếp tục nghiên cứu và phát triển sản phẩm. Sản phẩm miễn phí vẫn dùng
-được đầy đủ chức năng cốt lõi. [OWNER: mô tả quyền lợi Pro; giá hiển thị bằng VNĐ, đã/chưa gồm VAT; kênh thanh toán; điều kiện gia
-hạn, huỷ; chính sách hoàn tiền theo trang `/chinh-sach-thanh-toan`; thời điểm kích hoạt]. Quyền lợi người tiêu dùng được bảo đảm
-theo pháp luật hiện hành.
+Mọi sản phẩm miễn phí. TsuMIND không bán gói hay quyền lợi nào và không nhận tiền ủng hộ dưới bất kỳ hình thức nào. Ai nhân danh TsuMIND để xin tiền là giả mạo.
 
 ## 6. Nội dung do người dùng tạo (nếu có)
 

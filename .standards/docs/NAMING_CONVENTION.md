@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Tên tài liệu | TsuMIND Naming Convention (TMNC) |
-| Phiên bản | 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
+| Phiên bản | 1.11.0 (mục 6.2 bố cục `<owner>/<repo>` - ADR-0049). 1.10.1 (bộ quy ước `v13.98.1`: mục 21.4 điểm 4 cổng quét thêm `packaging/package.json`, cấu hình Tauri, Homebrew, MSIX, `.desktop`; mã gói trong hằng/trường; miễn trừ theo chuỗi, có hạn - LO-0043). 1.10.0 (bộ quy ước `v13.98.0`: mục 21.4 mã gói và định danh cài đặt `tsudev` → `tsumind` ở bản phát hành kế + bảng theo kênh + cổng `check-ma-goi.py` - phiếu HD-0217). 1.9.2 (bộ quy ước `v13.93.0`: mục 21.2 thêm đường `/.well-known/tsudev/` - phiếu XD-0062). 1.9.1 (bộ quy ước `v13.66.0`: mục 21.3 cảnh báo khi `NAMING_OLD=` rỗng tắt `naming-old.txt` - phiếu KN-0041). 1.9.0 (bộ quy ước `v13.64.0`: mục 21.3 cảnh báo dương tính giả của `NAMING_OLD`, mẫu lookahead, tệp `naming-old.txt` - phiếu KN-0039). 1.8.2 (bộ quy ước `v13.56.0`: mục 21.3 kiểm cổng thật đỏ trước khi nghiệm thu, câu nguồn gốc kèm `<chủ>/<repo>` - phiếu KN-0035). 1.8.1 (bộ quy ước `v13.50.1`: mục 13 trình định dạng dời chú thích, `project.pbxproj` - qulythuchi). 1.8.0 (bộ quy ước `v13.49.0`: mục 13 miễn trừ hẹp nhất, `NAMING_MAX` - phiếu KN-0029). 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
 | Trạng thái | Bắt buộc áp dụng (Normative) |
 | Phạm vi | Mọi dự án, repo, website, ứng dụng, thư viện, script, pipeline thuộc hệ sinh thái TsuMIND |
 | Đối tượng | Lập trình viên, kỹ sư DevOps, người viết tài liệu, **và mọi AI agent/coding agent** |
@@ -229,9 +229,8 @@ Ví dụ đúng: `tsucwico`, `tsucwico-cli`, `tsucwico-docs`, `tsumind-web`.
 Ví dụ sai: `TsuCWICO`, `Tsu Cwico`, `tsu_cwico`, `tsuwico`, `Cwico-new`, `cwico-final-v2`.
 
 ### 6.2 Thư mục dự án (`~/projects/*`)
-- **Từ `v12.2.0` (ADR-0010)**: repo nằm ở `~/projects/<org>/<kind>-<slug>` - quy tắc đầy đủ, regex, tên chuẩn và ánh xạ tên remote ở
-  [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md). Thay quy tắc cũ "thư mục PHẢI trùng slug repo": repo đã có người dùng cài GIỮ tên remote,
-  ánh xạ ở `.tsu/project.json`. Repo mới đặt remote = `<kind>-<slug>` nên thư mục vẫn trùng remote.
+- **Từ 24/12/2026 (ADR-0049)**: repo nằm ở `~/projects/<owner>/<repo>`, trùng từng ký tự với tên trên GitHub. Tạo, đổi tên, dời, xoá theo
+  [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) mục 7. Repo mới đặt tên theo mục 6.1, không bắt buộc tiền tố loại dự án.
 - Cây BÊN TRONG repo: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md); ví dụ dưới đây chỉ minh hoạ phần trong repo.
 - Thư mục con dùng `kebab-case` (ngoại lệ: thư mục quy ước của ngôn ngữ, ví dụ Python package dùng `snake_case`, C# project dùng PascalCase theo namespace).
 
@@ -350,7 +349,7 @@ Ví dụ PowerShell cho cmdlet công khai: `Get-TsuCwicoLeftover`, `Invoke-TsuCw
 | Hạng mục | Quy tắc | Ví dụ |
 |---|---|---|
 | Nhánh chính | `main` | |
-| Nhánh làm việc | `<loại>/<mô-tả-kebab>` với loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `feat/deep-registry-scan` |
+| Nhánh làm việc | `<máy>/<loại>/<mô-tả-kebab>` với máy ∈ `dell`, `lm`, `vp` (ADR-0048; phiên cloud `claude/...`, nhánh mở trước 24/12/2026 giữ tên), loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `dell/feat/deep-registry-scan` |
 | Commit | Conventional Commits, tiếng Anh, thì hiện tại | `feat(scanner): add leftover folder detection` |
 | Scope commit | Tên module viết thường | `scanner`, `ui`, `installer` |
 | Tag phát hành | `v` + SemVer | `v1.2.0`, `v1.3.0-beta.1` |
@@ -461,6 +460,15 @@ gốc repo, mỗi dòng một mẫu đầu dòng khớp `<tệp>:<số dòng>:`:
 - Mẫu sai cú pháp BRE (vd. `\(` không đóng) làm `scripts/check-naming.sh` thoát **2** (fail-closed). Trước v10.10.0 cổng nuốt
   lỗi này và báo `OK` giả (phiếu TM7X) - repo có cổng chép từ bản cũ PHẢI đồng bộ lại `scripts/check-naming.sh`.
 - Cổng quét cả tệp mới chưa commit (`git grep --untracked`, vẫn tôn trọng `.gitignore`).
+- **Miễn trừ hẹp nhất có thể** (phiếu KN-0029): theo dòng (`TMNC-EXCEPTION`) > theo tệp (`allowlist-legacy.txt`) > theo mẫu nội
+  dung. Allowlist theo tệp CHỈ cho tài liệu lịch sử. `MUST NOT` viết mẫu allowlist "giữ mọi dòng chứa định danh vĩnh viễn" (vd.
+  `^[^:]*:[0-9]*:.*tsudev_pro` cho SKU cửa hàng): nó che luôn vi phạm thật trên CÙNG dòng (dòng có cả `tsudev_pro` và `<app>.tsudev.com`
+  vẫn qua). Định danh vĩnh viễn trong mã ⇒ `TMNC-EXCEPTION` tại từng dòng (chú thích cuối dòng). Trình định dạng hay tách dòng/dời
+  chú thích (`dart format`) ⇒ cách chắc nhất là gom chuỗi vào MỘT hằng có chú thích trên cùng dòng (qulythuchi). Tệp công cụ tự xoá chú
+  thích khi lưu (Xcode `project.pbxproj`) ⇒ allowlist theo `<tệp>:<số dòng>:`, không theo định danh.
+- Ô bảng Markdown có ký tự `|` nguyên văn: trong mẫu viết `.` thay `|` (BRE coi `|` là chữ thường nên cổng cảnh báo nhầm kiểu ERE; `.` khớp mọi ký tự - chấp nhận được vì mẫu
+  đã neo `<tệp>:<số dòng>:` ở đầu).
+- Cổng mặc định in 50 dòng vi phạm đầu, vượt thì in thêm số dòng theo tệp; `NAMING_MAX=0` in hết để dọn một lượt.
 
 ---
 
@@ -606,6 +614,8 @@ hiển thị ra ngoài hoặc mã/cấu hình tham chiếu: team, ruleset, GitHu
 - Định danh đã công bố mà đổi sẽ gãy người dùng (tên repo, tag, URL updater, khoá cấu hình đã phát hành, tên tệp script trong gói đồng
   bộ) giữ nguyên - quy tắc này chỉ áp cho định danh mới và các đợt đổi có kế hoạch như 20.2.
 
+- Đường dẫn URL của website sản phẩm và nhãn giao diện: [`URL_AND_UI_TERMS.md`](URL_AND_UI_TERMS.md) (ADR-0045).
+
 ### 20.1. Tên chuẩn
 
 | Loại | Tên chuẩn | Không dùng |
@@ -659,6 +669,7 @@ hay kho tệp trên máy chủ.
 | Mã sản phẩm mà cửa hàng không cho đổi | Muốn tên mới thì tạo sản phẩm mới trên cửa hàng, hỏi chủ dự án trước |
 | Lịch sử: CHANGELOG, nhật ký, phiếu, ADR cũ; thông báo bản quyền; vector mật mã đã phát hành | Là hồ sơ đúng tại thời điểm ghi |
 | Host chưa có bản `tsumind.com` | Tới khi host mới chạy; repo chủ dựng host mới trước |
+| Đường `/.well-known/tsudev/` (bản kê phiên bản, `site.json`) | Hợp đồng vĩnh viễn với app đã cài, không đổi, không phục vụ song song (`APP_INTEGRITY.md` mục 2.1, phiếu XD-0062). Mã đánh dấu `TMNC-EXCEPTION` |
 
 ### 21.3. Tên cũ của sản phẩm và tên dự án gốc (phiếu HD-0009)
 
@@ -684,6 +695,64 @@ phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
 
 **Kiểm**: `NAMING_OLD='Filee' .standards/scripts/check-naming.sh` (nhiều tên ngăn bằng `|`). Lệnh bỏ qua `LICENSE*`, `NOTICE*`,
 `THIRD-PARTY-NOTICES*` và dòng có chữ `Copyright`; phần còn lại được giữ theo điểm 2, 3 thì khai ở `allowlist-legacy.txt`.
+Thêm `NAMING_STRICT=1` để lệnh thoát 1 khi còn dòng vi phạm; trước khi lấy lệnh làm tiêu chí nghiệm thu, thử thêm một dòng chứa tên cũ - cổng
+`MUST` đỏ (phiếu KN-0035). Câu ghi nguồn gốc theo điểm 2 `SHOULD` kèm `<chủ>/<repo>` của dự án gốc (vd. "dựa trên `localsend/localsend`") để
+công cụ đổi tên hàng loạt nhận ra và bỏ qua.
+
+**Dương tính giả** (phiếu KN-0039): mẫu là PCRE bọc `(?i:...)` và khớp **chuỗi con**, nên tên cũ là tiền tố của từ tiếng Anh thường bắt nhầm
+định danh hợp lệ - `Filee` khớp `FileExists`, `AddFileEntry`, `MoveFileEx`, `RebuildProfileEditor` (khoảng 30/1199 dòng ở tsufiles).
+
+- Trước khi bật `NAMING_STRICT=1`, đếm các từ khớp: `git grep -ohiP '\w*filee\w*' | sort | uniq -c | sort -rn` - từ nào không phải tên cũ là
+  dương tính giả.
+- Loại bằng lookahead/lookbehind trong chính mẫu, ví dụ `NAMING_OLD='filee(?!x|ntr|rr|dit)'`; đo lại số dòng trước/sau và ghi cả hai vào PR.
+- `MUST NOT` thêm `\b` quanh tên cũ (bỏ sót vi phạm thật dính liền chữ khác như `fileeDir`, `CloseFilee`), `MUST NOT` dùng allowlist theo tệp
+  hay theo mẫu rộng để che dương tính giả - allowlist rộng che luôn vi phạm thật.
+- Mẫu dùng lâu dài ghi vào `naming-old.txt` ở gốc repo (mỗi dòng một mẫu, bỏ dòng trống và dòng `#`, ghép bằng `|`): không đặt `NAMING_OLD`
+  thì cổng đọc tệp này, CI và người chạy tay dùng cùng một mẫu. Đặt `NAMING_OLD` thì biến thắng tệp (`NAMING_OLD=` rỗng tắt cả
+  tệp và cổng in CẢNH BÁO ra stderr - biến rỗng thường do CI thiếu cấu hình, vd. `vars.X` chưa đặt); tệp không bị quét, được bỏ BOM/CRLF, tệp không còn mẫu nào thì cổng thoát 2.
+
+### 21.4. Mã gói và định danh cài đặt: `tsudev` → `tsumind` (`MUST`, chủ dự án 15/12/2026, phiếu HD-0217)
+
+Chủ dự án 15/12/2026: mọi lập trình viên/agent, khi xây dựng hay phát triển bất kỳ sản phẩm nào, **PHẢI** kiểm tra mã gói và lệnh cài rồi chuẩn
+hoá sang `tsumind`. Căn cứ: bản đã cài từ tên `tsudev` CHƯA có người dùng thật (mục 21.1) ⇒ đổi lúc này gần như không tốn gì; để lâu thì đổi
+về sau gãy thật. Quyết định này THAY lý do "giữ tên cũ vì đã có người cài" mà một số repo còn ghi.
+
+1. Mã gói và định danh **mới** `MUST` dùng `tsumind`. Định danh `tsudev` **hiện có** `MUST` đổi ở **bản phát hành kế** của repo (không đợi
+   Phase dọn tên riêng); ghi việc vào `docs/PLAN.md` của repo theo phiếu con `HD-0217.<repo>`.
+2. Bảng đối chiếu theo kênh:
+
+| Kênh | Đích | Cách đổi an toàn |
+|---|---|---|
+| winget | `tsumind.<SanPham>` (vd. `tsumind.TsuCwico`) | Nộp manifest MỚI; manifest ID cũ để nguyên tới khi gói mới được duyệt, rồi mới xin gỡ/đánh dấu thay thế. PR ID cũ còn chờ duyệt ⇒ đóng và nộp lại bằng ID mới |
+| Scoop | `tsu<ten>` hoặc `<ten>` theo slug (`tsucwico`, `lotus-share`) | Manifest mới; manifest cũ (nếu có) giữ, trỏ cùng bản, `notes` ghi đổi tên |
+| APT/RPM | `tsumind-<ten>` hoặc slug sản phẩm | Gói mới có `Provides`/`Replaces`/`Conflicts` (deb) hoặc `Obsoletes`/`Provides` (rpm) gói `tsudev-<ten>` ⇒ máy đã cài tự chuyển; gói cũ thành gói chuyển tiếp như `tsudev-lotus` ⇒ `lotus-share` |
+| Homebrew | formula/cask theo slug | `formula_renames.json`/`cask_renames.json` |
+| Lệnh cài | `https://tsumind.com/install.sh`, `https://tsumind.com/install.ps1`, `pkg.tsumind.com` | Đổi README/website khi kênh mới **đã có thật** (phiếu `WEB` cho website chính) |
+| Tên miền sản phẩm | `<x>.tsumind.com` | Dựng mới trả `200` trước, rồi `<x>.tsudev.com` chuyển 301 (mục 21 điểm 5) |
+| Repo dưới `tsudev-tsudev` | `tsumind-org/<ten>` | Quy trình chuyển repo (bật lại secret scanning, push protection, CodeQL; đối chiếu trước/sau), tên cũ bất khả xâm phạm |
+| Định danh app (`com.tsudev.*`), thư mục dữ liệu | `com.tsumind.*`, `TsuMIND\<Sp>` | `TSUMIND_MIGRATION.md` mục 0.5, 0.5.1 (định danh ngầm quyết định thư mục dữ liệu ⇒ bước chép + test) |
+
+3. **KHÔNG đổi** (giữ rào mục 21.2): khoá ký phát hành và updater; tên repo, tài khoản, org cũ; đường `/.well-known/tsudev/` (hợp đồng vĩnh viễn,
+   XD-0062 - HD-0217 đề xuất đường `tsumind` song song nhưng quyết định XD-0062 giữ nguyên: người dùng không thấy đường này, hai đường là hai nơi CI
+   phải ghi và có thể lệch chữ ký); định danh mật mã đang có dữ liệu (muối HKDF/scrypt `tsudev-*`, `typ` chữ ký, scope OIDC đã cấp - chỉ đổi kèm
+   phương án đọc cả cũ lẫn mới + ADR); migration đã áp dụng.
+4. **Cổng**: `check-standards.sh` mục 5m chạy `.standards/scripts/check-ma-goi.py` - `tsudev` trong manifest winget/Scoop, gói APT/RPM (trừ
+   dòng `Provides`/`Replaces`/`Conflicts`/`Breaks`/`Obsoletes`), `app-integrity.json`, `network-egress.json`, `packaging/package.json` (trừ khoá giữ tên cũ như
+   `formerNames`, `legacyTagPrefix`, `tagRegex`), cấu hình Tauri `tauri*.conf.json`,
+   Homebrew `Casks/`/`Formula/`, `AppxManifest.xml`, `*.desktop`, `packaging/deb|rpm/make_config.yaml`, lệnh cài và hằng/trường chứa mã gói
+   (`WINGET_ID`, `pkg`, `apt`... mang giá trị `tsudev.X`) ở README/tài liệu/website
+   ⇒ LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Ngoại lệ có lý do, hẹp nhất có thể:
+   - theo dòng: `TMNC-EXCEPTION: <lý do>` trên cùng dòng (README, mã, YAML);
+   - theo tệp, cho nơi không đặt được chú thích cùng dòng (JSON Scoop/`app-integrity.json`, tệp `control`): tệp `.standards-ma-goi-bo-qua` ở
+     gốc repo con, mỗi dòng `<glob>  # <lý do>` - thiếu lý do hoặc glob chỉ gồm ký tự đại diện (`*`, `**/*`) là VI PHẠM; cổng in LƯU Ý số tệp được miễn.
+     `SHOULD` dùng dạng hẹp `<glob> :: <chuỗi>  # <lý do>` (chỉ miễn đúng chuỗi đó, vd. `src-tauri/tauri.conf.json :: com.tsudev.x`) trước khi
+     miễn cả tệp.
+   - hạn: miễn trừ tạm (chờ kênh mới, chờ bản phát hành kế) `MUST` ghi `hạn DD/MM/YYYY` trong lý do; quá ngày đó, hoặc hạn viết khác mẫu, cổng tính là vi phạm. Chỉ
+     định danh vĩnh viễn mới được không ghi hạn.
+
+   Ca miễn trừ hợp lệ: URL tới thẻ phát hành cũ
+     `tsudev-<x>-v*` (thẻ không đổi), gói chuyển tiếp `Package: tsudev-<x>`, applicationId Android `com.tsudev.*` đã phát hành
+     (`PACKAGING.md`), liên kết tới tài khoản giữ tên.
 
 ## 18. Quản trị tài liệu
 
@@ -699,6 +768,11 @@ phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
 ### Lịch sử thay đổi
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.9.1 | 2026-12-09 | Mục 21.3: `NAMING_OLD=` rỗng mà có `naming-old.txt` ⇒ cảnh báo stderr (phiếu KN-0041). |
+| 1.9.0 | 2026-12-08 | Mục 21.3: `NAMING_OLD` khớp chuỗi con - đếm từ khớp, mẫu lookahead, cấm `\b`/allowlist rộng; tệp `naming-old.txt` (phiếu KN-0039). |
+| 1.8.2 | 2026-12-08 | Mục 21.3: thử cổng `NAMING_OLD` đỏ thật trước khi nghiệm thu; câu nguồn gốc kèm `<chủ>/<repo>` (phiếu KN-0035). |
+| 1.8.0 | 2026-12-06 | Mục 13: miễn trừ hẹp nhất (dòng > tệp > mẫu nội dung), cấm mẫu allowlist theo định danh vĩnh viễn; `NAMING_MAX` (phiếu KN-0029). |
+| 1.7.0 | 2026-12-04 | Mục 3.3, 11.6: tên/tagline tiếng Anh thành tuỳ chọn (ADR-0021). |
 | 1.6.0 | 2026-12-04 | Mục 21.3: gặp tên cũ của sản phẩm, kể cả tên dự án gốc, thì đổi sang tên hệ TsuMIND; giữ bản quyền tác giả gốc (phiếu HD-0009). |
 | 1.5.0 | 2026-12-04 | Mục 21: ưu tiên tên TsuMIND và tên miền `tsumind.com` cho mọi dự án (phiếu HD-0006). |
 | 1.3.0 | 2026-12-03 | Mục 19 "Không gian định danh" (ADR-0017): mã phiếu cấp phát toàn hệ, Phase, ADR, nhánh, tag, bí mật, AKB; bảo mật tên. |

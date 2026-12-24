@@ -206,6 +206,31 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.Contains("DataExport.StandardSources(", code, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// APP_INTEGRITY 8.1 (HD-0261): chi can co ban moi hon ban dang dung la khoa, khong xet muc toi thieu; modal chi co
+    /// Cap nhat va Xuat du lieu, khong co nut bo qua hay de sau.
+    /// </summary>
+    [Fact]
+    public async Task Co_ban_moi_chua_duoi_muc_toi_thieu_van_khoa_va_khong_co_nut_bo_qua()
+    {
+        var signer = new ManifestSigner();
+        var manifest = ManifestSigner.Manifest(github: "26.11.2701");
+        var source = new FakeVersionSource(() => new VersionDocument(manifest, signer.Sign(manifest)));
+        var gate = new VersionGate(source, new VersionManifestCache(dir), () => ManifestSigner.Now, signer.Keys);
+        var decision = await gate.CheckAsync("tsudisk", "github", "26.11.2601", default);
+        Assert.Equal(GateStatus.UpdateRequired, decision.Status);
+
+        var schedule = new GuiGateSchedule(() => now);
+        schedule.TryBeginCheck();
+        Assert.NotNull(schedule.EndCheck(decision, busy: false));
+        Assert.True(schedule.IsLocked);
+
+        XNamespace p = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var ids = XDocument.Parse(Gui("UpdateRequiredWindow.xaml")).Descendants(p + "Button")
+            .Select(b => (string?)b.Attribute("AutomationProperties.AutomationId")).Order(StringComparer.Ordinal);
+        Assert.Equal(["ExportDataButton", "UpdateNowButton"], ids);
+    }
+
     [Fact]
     public void GUI_khong_co_co_hay_bien_moi_truong_bo_qua_cong()
     {
