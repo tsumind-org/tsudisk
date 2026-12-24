@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0097
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, HD-0090 + HD-0091) - **Đến**: `tsumind-org/tsudisk`
 - **Thời điểm**: 02:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ 24/12/2026. A: gỡ hết mã Pro (#146). B: hết hiệu lực, `HD-0251` và ADR-0047 bỏ nút ủng hộ. C: đã có (`LinkPolicy`, `ExternalExit`, `ExternalLinkWindow`)
 - **Ưu tiên / hạn**: cao - gộp vào lần phát hành kế tiếp
 - **Phiếu liên quan**: HD-0090, HD-0091 (repo website chính gửi bộ quy ước), ADR-0030
 
