@@ -3,7 +3,7 @@ import Trang from '../layouts/Trang.astro';
 import NenTang from '../components/NenTang.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { Picture } from 'astro:assets';
-// Ảnh giao diện lấy thẳng từ nguồn trong repo lúc build (cùng ảnh với /tai-ve/; CI Windows chụp bằng --chup-man-hinh).
+// Ảnh giao diện lấy thẳng từ nguồn trong repo lúc build (cùng ảnh với /download/; CI Windows chụp bằng --chup-man-hinh).
 import guiSang from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_sang.png';
 import guiToi from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_toi.png';
 import { banMoiNhat, hoiDapMd, jsonLdHoiDap, jsonLdUngDung } from '../lib/noi-dung';
@@ -65,9 +65,9 @@ const camKet = [
             <span class="ban-thao-tac__so" aria-hidden="true">1</span>
             <div class="ban-thao-tac__noi-dung">
               <h3>Tải <code>tsudisk.exe</code></h3>
-              <p>Một tệp, không cần cài .NET. Hoặc <a href="/tai-ve/#cai-bang-lenh">cài bằng lệnh</a>.</p>
+              <p>Một tệp, không cần cài .NET. Hoặc <a href="/download/#cai-bang-lenh">cài bằng lệnh</a>.</p>
             </div>
-            <a class="nut nut--chinh" href="/tai-ve/">Tải về{ban ? ` bản ${ban.phienBan}` : ''}</a>
+            <a class="nut nut--chinh" href="/download/">Tải về{ban ? ` bản ${ban.phienBan}` : ''}</a>
           </li>
           <li>
             <span class="ban-thao-tac__so" aria-hidden="true">2</span>
@@ -86,14 +86,14 @@ const camKet = [
             <code class="ban-thao-tac__lenh">tsudisk ke-hoach X:</code>
           </li>
         </ol>
-        <p class="ban-thao-tac__chan"><a href="/huong-dan/">Hướng dẫn sử dụng</a><span aria-hidden="true"> · </span><a href="/an-toan/">Cơ chế an toàn</a></p>
+        <p class="ban-thao-tac__chan"><a href="/docs/">Hướng dẫn sử dụng</a><span aria-hidden="true"> · </span><a href="/security/">Cơ chế an toàn</a></p>
       </div>
         <!-- Ảnh theo chế độ Sáng/Tối của trang; lazy để ảnh của chế độ đang ẩn không bị tải (ảnh đang hiện vẫn nạp ngay vì
              nằm trong khung nhìn). Cắt phần đầu (bản đồ đĩa + bảng phân vùng) bằng CSS, không đổi ảnh gốc. -->
         <figure class="mo-dau__anh anh-gui">
           <Picture class="anh-gui__sang" src={guiSang} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 1023px) 100vw, 30rem" loading="lazy" alt="Cửa sổ TsuDisk chế độ Sáng: bản đồ đĩa và bảng phân vùng, phân vùng Recovery nằm giữa ổ C: và vùng trống 60 GB" />
           <Picture class="anh-gui__toi" src={guiToi} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 1023px) 100vw, 30rem" loading="lazy" alt="Cửa sổ TsuDisk chế độ Tối: bản đồ đĩa và bảng phân vùng, phân vùng Recovery nằm giữa ổ C: và vùng trống 60 GB" />
-          <figcaption>Giao diện cửa sổ (xem trước), dữ liệu mẫu. <a href="/tai-ve/#giao-dien-cua-so">Xem đầy đủ</a></figcaption>
+          <figcaption>Giao diện cửa sổ (xem trước), dữ liệu mẫu. <a href="/download/#giao-dien-cua-so">Xem đầy đủ</a></figcaption>
         </figure>
       </div>
       <p class="mo-dau__ghi-chu">Hạng sản phẩm C: chạy trọn vẹn không cần Internet, không tài khoản, không gửi dữ liệu đi đâu.</p>
@@ -131,7 +131,7 @@ KẾ HOẠCH: mở rộng C: trên đĩa 0, tăng 59,9 GB
   <section class="muc" aria-labelledby="cam-ket">
     <div class="khung">
       <h2 id="cam-ket">An toàn trước hết</h2>
-      <p class="muc__dan">Công cụ phân vùng gây mất dữ liệu khi chạm nhầm phân vùng, khi bị đứt giữa chừng, hoặc khi đĩa đã bị thay đổi mà không biết. TsuDisk chặn cả ba. <a href="/an-toan/">Đọc chi tiết cơ chế an toàn</a>.</p>
+      <p class="muc__dan">Công cụ phân vùng gây mất dữ liệu khi chạm nhầm phân vùng, khi bị đứt giữa chừng, hoặc khi đĩa đã bị thay đổi mà không biết. TsuDisk chặn cả ba. <a href="/security/">Đọc chi tiết cơ chế an toàn</a>.</p>
       <ul class="the-luoi">
         {camKet.map((x) => <li class="the the--cam-ket"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>

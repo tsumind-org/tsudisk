@@ -13,41 +13,50 @@ const chuyen = (url) => {
 };
 
 test('chữ hoa chuyển về chữ thường, có / cuối', () => {
-  assert.equal(chuyen(`${ORIGIN}/Tai-Ve`), `${ORIGIN}/tai-ve/`);
-  assert.equal(chuyen(`${ORIGIN}/HUONG-DAN/Thu-Cong/`), `${ORIGIN}/huong-dan/thu-cong/`);
+  assert.equal(chuyen(`${ORIGIN}/Tai-Ve`), `${ORIGIN}/download/`);
+  assert.equal(chuyen(`${ORIGIN}/HUONG-DAN/Thu-Cong/`), `${ORIGIN}/docs/manual/`);
 });
 
 test('gộp nhiều gạch chéo', () => {
-  assert.equal(chuyen(`${ORIGIN}/huong-dan//thu-cong`), `${ORIGIN}/huong-dan/thu-cong/`);
+  assert.equal(chuyen(`${ORIGIN}/huong-dan//thu-cong`), `${ORIGIN}/docs/manual/`);
 });
 
 test('bỏ index.html và đuôi .html', () => {
-  assert.equal(chuyen(`${ORIGIN}/tai-ve/index.html`), `${ORIGIN}/tai-ve/`);
-  assert.equal(chuyen(`${ORIGIN}/an-toan.html`), `${ORIGIN}/an-toan/`);
+  assert.equal(chuyen(`${ORIGIN}/download/index.html`), `${ORIGIN}/download/`);
+  assert.equal(chuyen(`${ORIGIN}/an-toan.html`), `${ORIGIN}/security/`);
   assert.equal(chuyen(`${ORIGIN}/Index.HTML`), `${ORIGIN}/`);
 });
 
-test('bí danh /privacy, /terms -> trang tiếng Việt (mọi biến thể, giữ tham số không theo dõi)', () => {
-  for (const u of ['/privacy', '/privacy/', '/PRIVACY', '/privacy.html', '//privacy/', '/privacy/index.html'])
-    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/quyen-rieng-tu/`, u);
-  for (const u of ['/terms', '/terms/', '/Terms.html'])
-    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/dieu-khoan/`, u);
-  assert.equal(chuyen('https://disk.tsudev.com/privacy?utm_source=x&a=1'), `${ORIGIN}/quyen-rieng-tu/?a=1`);
+test('đường dẫn cũ -> tên chuẩn (mọi biến thể, giữ tham số không theo dõi)', () => {
+  for (const u of ['/quyen-rieng-tu', '/QUYEN-RIENG-TU/', '/quyen-rieng-tu.html', '//quyen-rieng-tu/', '/privacy', '/PRIVACY', '/privacy.html', '/privacy/index.html'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/privacy/`, u);
+  for (const u of ['/dieu-khoan', '/terms', '/Terms.html'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/terms/`, u);
+  assert.equal(chuyen('https://disk.tsudev.com/quyen-rieng-tu?utm_source=x&a=1'), `${ORIGIN}/privacy/?a=1`);
   // Không khớp một phần, không phải bí danh của thuộc tính kế thừa.
-  assert.equal(chuanHoa('GET', `${ORIGIN}/privacy/x/`).kind, 'not-found');
+  assert.equal(chuanHoa('GET', `${ORIGIN}/quyen-rieng-tu/x/`).kind, 'not-found');
   assert.equal(chuyen(`${ORIGIN}/__proto__`), `${ORIGIN}/__proto__/`);
+});
+
+test('không vòng lặp: đích chuẩn không bao giờ chuyển đi đâu nữa (HD-0245)', () => {
+  for (const [cu, dich] of Object.entries(BI_DANH)) {
+    assert.equal(chuyen(`${ORIGIN}${cu}`), `${ORIGIN}${dich}`, cu);
+    assert.equal(chuanHoa('GET', `${ORIGIN}${dich}`).kind, 'not-found', dich);
+    assert.ok(!Object.hasOwn(BI_DANH, dich), dich);
+  }
 });
 
 test('đích bí danh là trang có thật trong src/pages', () => {
   for (const dich of Object.values(BI_DANH)) {
     const ten = dich.slice(1, -1);
-    assert.ok(existsSync(new URL(`../src/pages/${ten}.astro`, import.meta.url)), `${dich} không có trang`);
+    const co = (tep) => existsSync(new URL(`../src/pages/${tep}`, import.meta.url));
+    assert.ok(co(`${ten}.astro`) || co(`${ten}/index.astro`), `${dich} không có trang`);
   }
 });
 
 test('host lạ chuyển về tên miền chuẩn', () => {
-  assert.equal(chuyen('https://tsudisk.example.workers.dev/tai-ve/'), `${ORIGIN}/tai-ve/`);
-  assert.equal(chuyen('http://disk.tsudev.com/tai-ve/'), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen('https://tsudisk.example.workers.dev/download/'), `${ORIGIN}/download/`);
+  assert.equal(chuyen('http://disk.tsudev.com/tai-ve/'), `${ORIGIN}/download/`);
   // LO-0006: tên miền chuẩn là disk.tsumind.com - host cũ phải chuyển SANG host mới, không bao giờ ngược lại
   assert.equal(ORIGIN, 'https://disk.tsumind.com');
   assert.equal(chuyen('https://disk.tsudev.com/phien-ban'), 'https://disk.tsumind.com/phien-ban/');
@@ -55,8 +64,8 @@ test('host lạ chuyển về tên miền chuẩn', () => {
 });
 
 test('bỏ tham số theo dõi, giữ tham số khác', () => {
-  assert.equal(chuyen(`${ORIGIN}/Tai-Ve?utm_source=fb&fbclid=x&v=2`), `${ORIGIN}/tai-ve/?v=2`);
-  assert.equal(chuyen(`${ORIGIN}/TAI-VE?gclid=1`), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen(`${ORIGIN}/Tai-Ve?utm_source=fb&fbclid=x&v=2`), `${ORIGIN}/download/?v=2`);
+  assert.equal(chuyen(`${ORIGIN}/TAI-VE?gclid=1`), `${ORIGIN}/download/`);
 });
 
 test('không mở chuyển hướng ra ngoài (open redirect)', () => {
@@ -98,7 +107,7 @@ const env = { ASSETS: { fetch: async () => new Response('<h1>404</h1>', { status
 test('worker: chuyển hướng có Location + header bảo mật', async () => {
   const res = await worker.fetch(new Request(`${ORIGIN}/Tai-Ve`), env);
   assert.equal(res.status, 301);
-  assert.equal(res.headers.get('Location'), `${ORIGIN}/tai-ve/`);
+  assert.equal(res.headers.get('Location'), `${ORIGIN}/download/`);
   for (const k of Object.keys(HEADER_BAO_MAT)) assert.ok(res.headers.get(k), `thiếu ${k}`);
 });
 
@@ -124,10 +133,11 @@ test('header bảo mật của Worker khớp từng dòng với khối /* của 
 test('/en và /en/* (không có bản tiếng Anh - ADR-0021) -> trang tiếng Việt, 301', () => {
   for (const u of ['/en', '/en/', '/EN/', '/en/index.html', '/en/x/y/'])
     assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/`, u);
-  assert.equal(chuyen(`${ORIGIN}/en/privacy`), `${ORIGIN}/quyen-rieng-tu/`);
-  assert.equal(chuyen(`${ORIGIN}/en/download/?utm_source=x`), `${ORIGIN}/tai-ve/`);
-  assert.equal(chuyen(`${ORIGIN}/download`), `${ORIGIN}/tai-ve/`);
-  assert.equal(chuyen(`${ORIGIN}/changelog/`), `${ORIGIN}/nhat-ky/`);
+  assert.equal(chuyen(`${ORIGIN}/en/privacy`), `${ORIGIN}/privacy/`);
+  assert.equal(chuyen(`${ORIGIN}/en/download/?utm_source=x`), `${ORIGIN}/download/`);
+  assert.equal(chuyen(`${ORIGIN}/download`), `${ORIGIN}/download/`);
+  assert.equal(chuyen(`${ORIGIN}/en/nhat-ky`), `${ORIGIN}/changelog/`);
+  assert.equal(chuyen(`${ORIGIN}/en/security/`), `${ORIGIN}/security/`);
   // Không nhầm trang có tiền tố "en" khác.
   assert.equal(chuanHoa('GET', `${ORIGIN}/english/`).kind, 'not-found');
 });

@@ -28,7 +28,7 @@ dữ liệu nào** của các phân vùng khác, không cần khởi động l�
 
 ## Cài đặt
 
-Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsumind.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
+Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsumind.com/download/> (kèm SHA-256), hoặc qua Scoop:
 
 ```powershell
 scoop bucket add tsumind https://tsumind.com/git/scoop-bucket

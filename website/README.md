@@ -38,12 +38,12 @@ theo RFC 9116.
 
 | Trang | Nguồn |
 | --- | --- |
-| `/huong-dan/` | mục `Vì sao có TsuDisk`, `Cách dùng`, `Đánh số phiên bản` của `README.md` |
-| `/an-toan/` | mục `Cơ chế an toàn`, `Kiểm thử` của `README.md` |
-| `/huong-dan/thu-cong/` | `docs/HUONG-DAN-MO-RONG-O-C.md` |
-| `/quyen-rieng-tu/`, `/dieu-khoan/` | `PRIVACY.md`, `docs/DIEU-KHOAN.md` |
-| `/nhat-ky/`, `/ban-quyen/` | `CHANGELOG.md`, `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` |
-| `/tai-ve/` | Bản phát hành (phiên bản, SHA-256 từ `SHA256SUMS.txt`) đọc lúc build; nút tải dẫn `/tai/<thẻ>/<tệp>`, chuyển tiếp ở `public/_redirects` |
+| `/docs/` | mục `Vì sao có TsuDisk`, `Cách dùng`, `Đánh số phiên bản` của `README.md` |
+| `/security/` | mục `Cơ chế an toàn`, `Kiểm thử` của `README.md` |
+| `/docs/manual/` | `docs/HUONG-DAN-MO-RONG-O-C.md` |
+| `/privacy/`, `/terms/` | `PRIVACY.md`, `docs/DIEU-KHOAN.md` |
+| `/changelog/`, `/license/` | `CHANGELOG.md`, `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` |
+| `/download/` | Bản phát hành (phiên bản, SHA-256 từ `SHA256SUMS.txt`) đọc lúc build; nút tải dẫn `/tai/<thẻ>/<tệp>`, chuyển tiếp ở `public/_redirects` |
 
 Đổi tên một mục `##` của README thì sửa danh sách `MUC` ở trang tương ứng (build báo lỗi nếu lệch).
 

@@ -23,6 +23,8 @@ jobs:
         run: ./scripts/check-standards.sh
         env:
           GH_TOKEN: ${{ github.token }} # đọc tiêu đề, mô tả PR (cổng dấu vết, HD-0017)
+      - name: Tên đường dẫn chuẩn (URL_AND_UI_TERMS.md, HD-0245)
+        run: python3 -I .standards/scripts/check-url-terms.py --trang website/src/pages
 
       - name: Một cổng đăng nhập (AUTH_AND_ACCOUNT 2.1, chế độ chặn)
         run: .standards/scripts/check-central-login.sh --strict

@@ -12,7 +12,7 @@ const ban = await banMoiNhat();
 const moTa = 'Tải TsuDisk cho Windows 10, 11: một tệp tsudisk.exe chạy thẳng, mã SHA-256 từng gói, cách kiểm tra tệp trước khi chạy và các bước bắt đầu.';
 const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe';
 ---
-<Trang tieuDe="Tải về" moTa={moTa} duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa={moTa} duongDan="/download/">
   <JsonLd slot="head" duLieu={jsonLdUngDung(ban, moTa)} />
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
@@ -105,7 +105,7 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
 tsudisk ke-hoach C:
 tsudisk mo-rong C: --chay-thu
 tsudisk mo-rong C:</code></pre>
-      <p>Chi tiết từng lệnh: <a href="/huong-dan/">Hướng dẫn sử dụng</a>. Luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.</p>
+      <p>Chi tiết từng lệnh: <a href="/docs/">Hướng dẫn sử dụng</a>. Luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.</p>
     </article>
   </div>
 </Trang>

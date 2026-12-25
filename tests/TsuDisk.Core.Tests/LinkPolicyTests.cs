@@ -69,7 +69,7 @@ public class LinkPolicyTests
     [Fact]
     public void Url_ban_ke_ngoai_danh_sach_trang_thi_ve_trang_tai()
     {
-        Assert.Equal("https://disk.tsumind.com/tai-ve/", UpdateAction.SafeUrl(new Uri("https://github.com/tsumind-org/tsudisk/releases/latest")).AbsoluteUri);
+        Assert.Equal("https://disk.tsumind.com/download/", UpdateAction.SafeUrl(new Uri("https://github.com/tsumind-org/tsudisk/releases/latest")).AbsoluteUri);
         Assert.Equal("https://disk.tsumind.com/x", UpdateAction.SafeUrl(new Uri("https://disk.tsumind.com/x")).AbsoluteUri);
         Assert.NotNull(LinkPolicy.Check(UpdateAction.DownloadPage.OriginalString));
         Assert.NotNull(LinkPolicy.Check(ProductLinks.WebsiteUri.OriginalString));

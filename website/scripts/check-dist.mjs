@@ -30,8 +30,8 @@ function kiemTra(tep, html) {
   // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
   // Trang bản quyền giữ nguyên văn địa chỉ của thành phần bên thứ ba; nhật ký giữ nguyên văn lịch sử.
   if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html)) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
-  if (!/^\/(ban-quyen|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
-  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
+  if (!/^\/(license|changelog)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (!/^\/changelog\//.test(ten) && /ủng hộ|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -60,7 +60,7 @@ function kiemTra(tep, html) {
   }
   // Em-dash/en-dash trong phần chữ do trang này viết. Nhật ký thay đổi và giấy phép bên thứ ba sao nguyên văn
   // từ upstream (ngoại lệ đã ghi trong logs/STATE.md) nên được bỏ qua.
-  if (!/^\/(nhat-ky|ban-quyen)\//.test(ten)) {
+  if (!/^\/(changelog|license)\//.test(ten)) {
     const chu = html.replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<[^>]+>/g, ' ');
     if (/[\u2013\u2014]/.test(chu)) loi.push(`${ten}: có em-dash/en-dash trong chữ hiển thị`);
   }
@@ -96,13 +96,23 @@ if (!readFileSync(join(dist, 'robots.txt'), 'utf8').split(/\r?\n/).includes(`Sit
 const trangChu = readFileSync(join(dist, 'index.html'), 'utf8');
 if (!trangChu.includes(`<link rel="canonical" href="${SITE}/"`)) loi.push(`index.html: canonical phải là ${SITE}/`);
 if (/(canonical|og:url)"[^>]*disk\.tsudev\.com/.test(trangChu)) loi.push('index.html: canonical/og:url còn trỏ host cũ disk.tsudev.com');
-// winget (goi-cai.mjs): chưa duyệt ⇒ không trang nào được hứa `winget install`; đã duyệt ⇒ trang chủ + /tai-ve/ phải có đúng lệnh.
+// winget (goi-cai.mjs): chưa duyệt ⇒ không trang nào được hứa `winget install`; đã duyệt ⇒ trang chủ + /download/ phải có đúng lệnh.
 const lenhWinget = WINGET_LENH.replaceAll('-', '&#45;');
-for (const tep of ['index.html', 'tai-ve/index.html']) {
+for (const tep of ['index.html', 'download/index.html']) {
   const html = readFileSync(join(dist, tep), 'utf8');
   const co = html.includes(WINGET_LENH) || html.includes(lenhWinget);
   if (WINGET_DA_DUYET && !co) loi.push(`${tep}: thiếu lệnh "${WINGET_LENH}" (WINGET_DA_DUYET = true)`);
   if (!WINGET_DA_DUYET && /winget install (--id|-e)/.test(html)) loi.push(`${tep}: hiện lệnh "winget install --id" khi gói chưa được duyệt (goi-cai.mjs)`);
+}
+// Đường dẫn cũ phải chuyển 301 thẳng tới trang có thật (HD-0245).
+{
+  const cu = {'an-toan': 'security', 'ban-quyen': 'license', 'dieu-khoan': 'terms', 'huong-dan': 'docs', 'huong-dan/thu-cong': 'docs/manual', 'nhat-ky': 'changelog', 'quyen-rieng-tu': 'privacy', 'tai-ve': 'download'};
+  const rd = readFileSync(join(dist, '_redirects'), 'utf8').split('\n');
+  for (const [a, b] of Object.entries(cu)) {
+    for (const d of [`/${a}/ /${b}/ 301`, `/${a} /${b}/ 301`]) if (!rd.includes(d)) loi.push(`_redirects: thiếu dòng "${d}"`);
+    if (!existsSync(join(dist, b, 'index.html'))) loi.push(`301 trỏ tới trang không có: /${b}/`);
+    if (existsSync(join(dist, a, 'index.html'))) loi.push(`còn trang ở đường dẫn cũ: /${a}/`);
+  }
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);

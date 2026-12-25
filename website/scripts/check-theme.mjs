@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark']) {
     }).observe(document, { childList: true, subtree: true });   // chạy trước khi có <html>: theo dõi cả document
   });
   const page = await trang(ctx);
-  await page.goto(base + '/huong-dan/');
+  await page.goto(base + '/docs/');
   for (const [chon, mongDoi] of [['light', 'light'], ['dark', 'dark'], ['system', 'light'], ['light', 'light']]) {
     await page.click(NUT(chon));
     let s = await trangThai(page);
