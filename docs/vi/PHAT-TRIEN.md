@@ -1,4 +1,4 @@
-# Hướng dẫn phát triển - Tsu Disk
+# Hướng dẫn phát triển - TsuDisk
 
 > Theo mẫu bộ quy ước `.standards/docs/templates/PHAT-TRIEN.md` (`TESTING_QUALITY.md` mục 9, ADR-0009 mục 2.2.1, phiếu KN5R).
 
