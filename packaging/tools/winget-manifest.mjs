@@ -35,10 +35,10 @@ const files = {
   // ADR-0021 bo quy uoc muc 3.1: chi tieng Viet - ngon ngu mac dinh vi-VN, mot tep locale (khong ban en-US).
   [`${id}.locale.vi-VN.yaml`]: head('defaultLocale') + [
     `PackageIdentifier: ${id}`, `PackageVersion: ${version}`, 'PackageLocale: vi-VN', `Publisher: ${pkg.publisher}`,
-    'PublisherUrl: https://tsumind.com', `PublisherSupportUrl: https://github.com/${pkg.release.repo}/issues`,
+    'PublisherUrl: https://tsumind.com',
     `PrivacyUrl: ${pkg.homepage}/privacy/`, `PackageName: TsuDisk`, `PackageUrl: ${pkg.homepage}`, `License: ${pkg.license}`,
     `LicenseUrl: ${pkg.homepage}/license/`, `ShortDescription: ${q(pkg.description.vi)}`,
-    `Moniker: ${asset.command}`, 'Tags:', '- disk', '- partition', '- recovery', '- winre', `ReleaseNotesUrl: https://github.com/${pkg.release.repo}/releases/tag/v${version}`,
+    `Moniker: ${asset.command}`, 'Tags:', '- disk', '- partition', '- recovery', '- winre', `ReleaseNotesUrl: ${pkg.homepage}/changelog/`,
     'ManifestType: defaultLocale', `ManifestVersion: ${MV}`, '',
   ].join('\n'),
 };
