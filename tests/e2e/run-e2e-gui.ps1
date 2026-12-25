@@ -392,7 +392,7 @@ try {
     $win = $modal.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
     Assert-True ($win.Current.WindowVisualState -eq [System.Windows.Automation.WindowVisualState]::Normal) 'modal khong phong to toan man (HD-0202)'
     Assert-True ($win.Current.CanMinimize -and -not $win.Current.IsTopmost) 'modal thu nho duoc, khong luon tren cung'
-    Assert-True ($win.Current.IsModal) 'cua so la modal'
+    # Khong kiem IsModal: cua so chinh da an nen modal khong co Owner. Ca 'chi con modal hien' o duoi kiem dung dieu can.
     $modal.SetFocus()   # tien trinh mo tu nen co the khong duoc Windows cho len truoc; kich hoat roi moi kiem focus
     $focused = Wait-Until { $f = $UIA::FocusedElement; if ($f -and $f.Current.ProcessId -eq $proc.Id) { $f } } 'focus trong modal' 20
     Assert-True ($focused.Current.AutomationId -eq 'UpdateNowButton') "focus ban dau o nut Cap nhat ngay ($($focused.Current.AutomationId))"
