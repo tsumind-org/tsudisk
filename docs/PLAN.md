@@ -8,7 +8,7 @@
 > `phien-ban`/`tro-giup`/`dang-xuat`/`xuat-du-lieu`.
 
 **Trạng thái kế hoạch**: ĐÃ DUYỆT 26/11/2026. Phase INT1-INT7, QR4-UI1, UI2-B xong. Phiên 21 (03/12/2026) thêm Phase
-NN1-UT1, TM7a, TM7b, NB1, WR1, TK1-0 từ phiếu 28/11-02/12 - làm theo thứ tự dưới, mỗi ngữ cảnh một Phase.
+NN1-UT1, TM7a, TM7b, NB1, WR1, TK1-0 từ phiếu 28/11-02/12 - làm theo thứ tự dưới, xong Phase thì làm tiếp Phase kế.
 
 ## Phase INT1 - Lập kế hoạch + ADR cổng phiên bản
 
