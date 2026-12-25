@@ -6,7 +6,8 @@
 # Workflow phát hành của repo con `MUST` chạy cổng này TRƯỚC khi tạo Release/đẩy lên cửa hàng; mã thoát khác 0 = không phát hành.
 # check-standards.sh mục 5e cũng gọi cổng này (LƯU Ý tới hạn, sau hạn TRƯỢT).
 #
-#   .standards/scripts/check-install-update.sh [--root <thư mục repo>]
+#   .standards/scripts/check-install-update.sh [--root <thư mục repo>] [--phat-hanh]
+#   --phat-hanh: lượt này sẽ xuất bản dù không chạy theo thẻ (workflow_dispatch có ô nhập phiên bản hoặc "publish") ⇒ áp luật J như thẻ.
 #
 # Kiểm (chỉ đọc, không mạng):
 #   A. app-integrity.json: có (khi repo có workflow phát hành hoặc bộ cài), "install_scope" + "silent_update" hợp lệ,
@@ -36,21 +37,24 @@
 #      không có nút bỏ qua" (APP_INTEGRITY.md I2, 2.2). Tên ca đầy đủ trong nháy hoặc tên hàm, ngoài chú thích, không bị tắt; hoặc {"na": lý do} khi không có giao diện.
 #      LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
 #   J. "update_gate.test" (test "bản cũ thấy yêu cầu cập nhật") trỏ tệp có thật. Ở PR: LƯU Ý, để repo chưa làm cổng vẫn đồng bộ được.
-#      Khi chạy theo thẻ phát hành (GITHUB_REF = refs/tags/...): TRƯỢT ngay - app chưa có cổng cập nhật thì không phát hành (8.1).
+#      Khi chạy theo thẻ phát hành (GITHUB_REF = refs/tags/...) hoặc có cờ --phat-hanh: TRƯỢT ngay - app chưa có cổng cập nhật thì không phát hành (8.1).
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
 set -euo pipefail
 
 ROOT="."
+PHAT_HANH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --root) ROOT="$2"; shift 2 ;;
+    --phat-hanh) PHAT_HANH=1; shift ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d'; exit 0 ;;
     *) echo "tham số lạ: $1" >&2; exit 2 ;;
   esac
 done
 cd "$ROOT"
+export PHAT_HANH
 
 # -X utf8: máy Windows mặc định cp1252, in tiếng Việt là hỏng; `-I` bỏ qua PYTHONUTF8 nên phải truyền cờ.
 exec python3 -I -X utf8 - <<'PY'
@@ -280,7 +284,7 @@ if os.path.isfile("app-integrity.json"):
         ut = g.get("test")
         if not (isinstance(ut, str) and ut and trong_repo(ut)):
             m = f'app-integrity.json: "update_gate.test" = {ut!a} - phải là tệp test có thật "bản cũ thấy yêu cầu cập nhật" (APP_INTEGRITY.md mục 6, 8.1)'
-            if os.environ.get("GITHUB_REF", "").startswith("refs/tags/"):
+            if os.environ.get("PHAT_HANH") == "1" or os.environ.get("GITHUB_REF", "").startswith("refs/tags/"):
                 loi.append(m + "; chưa có cổng cập nhật thì không phát hành")
             else:
                 luu.append(m + " (thẻ phát hành sẽ bị chặn)")

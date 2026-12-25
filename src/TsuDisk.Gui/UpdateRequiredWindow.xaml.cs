@@ -152,6 +152,7 @@ internal sealed partial class UpdateRequiredWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             ShowStatus(l.Format("LockExportFailed", ex.Message));
+            _closeAfterExport = false; // giu cua so de nguoi dung thay loi va xuat lai
         }
         finally
         {
