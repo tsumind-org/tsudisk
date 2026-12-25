@@ -112,6 +112,40 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.Null(s.Idle());
     }
 
+    // --- Huy hieu ban cu (APP_INTEGRITY 2.6) ---
+
+    [Theory]
+    [InlineData("26.11.2701", "\"26.11.2701\",\"26.11.2601\"", UpdateBadgeLevel.Warning)]
+    [InlineData("26.12.1101", "\"26.12.1101\",\"26.11.2701\",\"26.11.2601\"", UpdateBadgeLevel.Critical)]
+    [InlineData("26.12.1101", null, UpdateBadgeLevel.Warning)]                                                   // khong co recent: khong doan
+    [InlineData("26.12.1101", "\"26.11.2701\",\"26.12.1101\"", UpdateBadgeLevel.Warning)]                       // phan tu dau khac latest
+    [InlineData("26.12.1101", "\"26.12.1101\",\"26.11.2701\",\"26.11.2701\"", UpdateBadgeLevel.Warning)]       // trung
+    [InlineData("26.12.1101", "\"26.12.1101\",\"26.11.2701\",7", UpdateBadgeLevel.Warning)]
+    [InlineData("26.11.2601", "\"26.11.2601\"", UpdateBadgeLevel.None)]
+    public void Huy_hieu_theo_so_ban_cham(string latest, string? recent, UpdateBadgeLevel expected)
+    {
+        var channel = "{\"latest\":\"" + latest + "\"" + (recent is null ? "" : ",\"recent\":[" + recent + "]") + "}";
+        var issued = now.ToUnixTimeSeconds() - 3600;
+        var body = System.Text.Encoding.UTF8.GetBytes("{\"v\":1,\"issued_at\":" + issued + ",\"expires_at\":" + (issued + 86400)
+            + ",\"products\":{\"tsudisk\":{\"channels\":{\"github\":" + channel + "}}}}");
+        var signer = new ManifestSigner();
+        var result = VersionManifestVerifier.Verify(body, signer.Sign(body), now, null, signer.Keys);
+        Assert.Equal(ManifestCheck.Ok, result.Status);
+        var decision = VersionGate.Decide(result.Manifest!, "tsudisk", "github", Current);
+        Assert.Equal(expected, UpdateBadge.For(decision));
+    }
+
+    [Fact]
+    public void Dang_ghi_dia_modal_cho_thi_huy_hieu_van_hien()
+    {
+        var s = new GuiGateSchedule(() => now);
+        s.TryBeginCheck();
+        Assert.Null(s.EndCheck(Locked(), busy: true));
+        Assert.Equal(UpdateBadgeLevel.Warning, UpdateBadge.For(s.Lock));
+        Assert.Equal(UpdateBadgeLevel.None, UpdateBadge.For(null));
+        Assert.Equal(UpdateBadgeLevel.None, UpdateBadge.For(Ok()));
+    }
+
     // --- Nut "Cap nhat ngay" theo kenh (ADR-0012 muc 10) ---
 
     [Fact]

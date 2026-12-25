@@ -72,6 +72,7 @@ internal sealed partial class UpdateRequiredWindow : Window
     /// </summary>
     private void ApplyHighContrast()
     {
+        BadgeArt.Apply(this, UpdateBadgeImage, UpdateBadge.For(_decision));
         string[] keys = ["bg-base", "bg-surface", "bg-subtle", "bg-hover", "text-primary", "text-secondary", "border-strong",
             "border-control", "primary", "primary-hover", "primary-active", "on-primary", "focus-ring"];
         if (!SystemParameters.HighContrast)

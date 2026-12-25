@@ -20,6 +20,10 @@
     },
     "relaunch": {
       "na": "Bản portable không tự thay tệp: nút Cập nhật mở trang tải hoặc đưa lệnh winget, scoop rồi tắt TsuDisk"
+    },
+    "badge": {
+      "icons": ".standards/templates/update-badge/png",
+      "test": "tests/TsuDisk.Core.Tests/GuiGateTests.cs"
     }
   },
   "legacy_mechanism": null,

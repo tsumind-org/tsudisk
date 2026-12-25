@@ -13,7 +13,11 @@
   <Grid x:Name="Root" Background="{DynamicResource bg-base}">
     <Border x:Name="Card" Padding="32" Background="{DynamicResource bg-surface}">
       <StackPanel>
-        <Image Source="pack://application:,,,/Resources/icon-64.png" Width="48" Height="48" HorizontalAlignment="Left" Focusable="False" />
+        <Grid Width="48" Height="48" HorizontalAlignment="Left">
+          <Image Source="pack://application:,,,/Resources/icon-64.png" Focusable="False" />
+          <Image x:Name="UpdateBadgeImage" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Focusable="False" Visibility="Collapsed" AutomationProperties.AutomationId="UpdateBadge" />
+        </Grid>
         <TextBlock x:Name="Heading" Margin="0,16,0,0" FontFamily="{DynamicResource font-display}" FontSize="24"
                    FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"
                    AutomationProperties.AutomationId="UpdateRequiredTitle" />

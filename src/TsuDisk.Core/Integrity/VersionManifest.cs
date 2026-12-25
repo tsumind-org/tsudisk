@@ -3,7 +3,11 @@ using System.Text.Json;
 namespace TsuDisk.Core.Integrity;
 
 /// <summary>Muc <c>products.&lt;sp&gt;.channels.&lt;kenh&gt;</c>: <see cref="Url"/> co the null (vd. kenh <c>web</c>).</summary>
-public sealed record ChannelRelease(AppVersion Latest, Uri? Url);
+public sealed record ChannelRelease(AppVersion Latest, Uri? Url)
+{
+    /// <summary>Cac ban da phat hanh, moi nhat truoc; rong neu ban ke khong co hoac sai khuon (APP_INTEGRITY 2.6).</summary>
+    public IReadOnlyList<AppVersion> Recent { get; init; } = [];
+}
 
 /// <summary>Ban ke da QUA kiem chu ky + noi dung (chi tao duoc qua <see cref="VersionManifestVerifier"/>).</summary>
 public sealed class VersionManifest
@@ -128,10 +132,29 @@ public static class VersionManifestVerifier
                 if (c.Value.TryGetProperty("url", out var u) && u.ValueKind == JsonValueKind.String
                     && Uri.TryCreate(u.GetString(), UriKind.Absolute, out var parsed) && parsed.Scheme == Uri.UriSchemeHttps)
                     url = parsed;
-                map[c.Name] = new ChannelRelease(latest, url);
+                map[c.Name] = new ChannelRelease(latest, url) { Recent = ReadRecent(c.Value, latest) };
             }
             result[p.Name] = map;
         }
         return result;
+    }
+
+    private const int MaxRecent = 10;
+
+    /// <summary>Phai giam dan, khong trung, phan tu dau dung bang <c>latest</c>, toi da 10 muc; sai mot dieu ⇒ rong.</summary>
+    private static List<AppVersion> ReadRecent(JsonElement channel, AppVersion latest)
+    {
+        var list = new List<AppVersion>();
+        if (!channel.TryGetProperty("recent", out var recent) || recent.ValueKind != JsonValueKind.Array)
+            return list;
+        foreach (var item in recent.EnumerateArray())
+        {
+            if (list.Count == MaxRecent || item.ValueKind != JsonValueKind.String
+                || AppVersion.TryParse(item.GetString()) is not { } version
+                || (list.Count == 0 ? version.Text != latest.Text : !(list[^1] > version)))
+                return [];
+            list.Add(version);
+        }
+        return list;
     }
 }

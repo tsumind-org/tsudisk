@@ -28,6 +28,10 @@
     <Resource Include="../../assets/brand/app/icon-64.png" Link="Resources/icon-64.png" />
     <Resource Include="../../assets/brand/app/icon-128.png" Link="Resources/icon-128.png" />
     <Resource Include="../../assets/brand/app/logo-tsumind-32.png" Link="Resources/logo-tsumind-32.png" />
+    <Resource Include="../../.standards/templates/update-badge/png/badge-update-warning-32.png" Link="Resources/badge-update-warning-32.png" />
+    <Resource Include="../../.standards/templates/update-badge/png/badge-update-warning-hc-32.png" Link="Resources/badge-update-warning-hc-32.png" />
+    <Resource Include="../../.standards/templates/update-badge/png/badge-update-critical-32.png" Link="Resources/badge-update-critical-32.png" />
+    <Resource Include="../../.standards/templates/update-badge/png/badge-update-critical-hc-32.png" Link="Resources/badge-update-critical-hc-32.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TsuDisk.Core/TsuDisk.Core.csproj" />
