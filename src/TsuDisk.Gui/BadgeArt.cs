@@ -14,6 +14,20 @@ internal static class BadgeArt
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(target);
+        try
+        {
+            Draw(window, target, level);
+        }
+#pragma warning disable CA1031 // huy hieu chi de trang tri: loi ve khong bao gio duoc can man khoa hien len
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            target.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private static void Draw(Window window, Image target, UpdateBadgeLevel level)
+    {
         if (UpdateBadge.Label(level) is not { } label)
         {
             target.Visibility = Visibility.Collapsed;

@@ -70,8 +70,8 @@ internal sealed class GuiGate
             decision = null;
         }
         var show = _schedule.EndCheck(decision, _model.IsBusy);
-        BadgeArt.Apply(_owner, _owner.UpdateBadgeImage, UpdateBadge.For(_schedule.Lock));
         Present(show);
+        BadgeArt.Apply(_owner, _owner.UpdateBadgeImage, UpdateBadge.For(_schedule.Lock));
     }
 
     private void Present(GateDecision? decision)
