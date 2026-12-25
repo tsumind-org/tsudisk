@@ -23,7 +23,8 @@ esac
 nap_token() {
   [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || return 0
   command -v tsu-kv >/dev/null || { echo "LOI: thiếu tsu-kv, cài theo scripts/kv/README.md của bộ quy ước." >&2; exit 3; }
-  exec tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- "$SCRIPT" "$@"
+  [ -z "${TSU_DA_QUA_KHO:-}" ] || { echo "Bó cloudflare-tsumind-workers trong kho thiếu CLOUDFLARE_API_TOKEN - dừng." >&2; exit 3; }
+  exec env TSU_DA_QUA_KHO=1 tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-workers -- "$SCRIPT" "$@"
 }
 
 kiem() {
