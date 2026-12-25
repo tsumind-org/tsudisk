@@ -143,3 +143,5 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 | 4. Cảnh báo = lỗi | `TreatWarningsAsErrors` + `EnforceCodeStyleInBuild` ✅; website: Phase WEB1 (cùng mục 1) |
 | 5. Kiến trúc bảo mật | `docs/THREAT_MODEL.md` ✅; Ports & Adapters ✅; lockfile NuGet/npm, SBOM, Sigstore, attestation ✅ |
 | 6. Định dạng mang phiên bản + thuật toán | `tsudisk-export/1` + `sha256` từng tệp ✅; JSON đầu ra mang `ToolVersion` ✅; không có định dạng/giao thức mật mã mới |
+
+Ngoại lệ ARM64: không có. Cách phát triển và chạy test: [`docs/vi/PHAT-TRIEN.md`](vi/PHAT-TRIEN.md).
