@@ -366,7 +366,7 @@ try {
     [IO.File]::WriteAllBytes($probe2, (New-Object byte[] (32MB)))
     Assert-True ((Get-Item $probe2).Length -eq 32MB) 'ghi duoc 32 MB len o vua mo rong'
 
-    Write-Host "`n=== Ca G11: modal khoa (che do xem mau) khong dong duoc bang Esc / Alt+F4 / dong cua so ==="
+    Write-Host "`n=== Ca G11: modal khoa (che do xem mau) khong phong to, Esc khong dong, dong cua so thi thoat TsuDisk ==="
     # Dong ban dang chay (G1-G10) truoc, roi mo ban xem mau: --du-lieu-mau => khong co duong ghi dia; --xem-khoa-mau
     # chi HIEN modal voi phien ban mau (ADR-0012 muc 10), khong di qua cong va khong goi mang.
     try {
@@ -390,30 +390,37 @@ try {
     $ids = ($buttons | ForEach-Object { $_.Current.AutomationId } | Sort-Object) -join ','
     Assert-True ($buttons.Count -eq 2 -and $ids -eq 'ExportDataButton,UpdateNowButton') "dung hai nut: $ids"
     $win = $modal.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
-    Assert-True ($win.Current.WindowVisualState -eq [System.Windows.Automation.WindowVisualState]::Maximized) 'modal toan man (Maximized)'
-    Assert-True ($win.Current.IsModal) 'cua so la modal'
+    Assert-True ($win.Current.WindowVisualState -eq [System.Windows.Automation.WindowVisualState]::Normal) 'modal khong phong to toan man (HD-0202)'
+    Assert-True ($win.Current.CanMinimize -and -not $win.Current.IsTopmost) 'modal thu nho duoc, khong luon tren cung'
+    # Khong kiem IsModal: cua so chinh da an nen modal khong co Owner. Ca 'chi con modal hien' o duoi kiem dung dieu can.
     $modal.SetFocus()   # tien trinh mo tu nen co the khong duoc Windows cho len truoc; kich hoat roi moi kiem focus
     $focused = Wait-Until { $f = $UIA::FocusedElement; if ($f -and $f.Current.ProcessId -eq $proc.Id) { $f } } 'focus trong modal' 20
     Assert-True ($focused.Current.AutomationId -eq 'UpdateNowButton') "focus ban dau o nut Cap nhat ngay ($($focused.Current.AutomationId))"
 
     Add-Type -AssemblyName System.Windows.Forms
     function Test-LockAlive { $proc.Refresh(); return (-not $proc.HasExited) -and ($null -ne $UIA::RootElement.FindFirst($Scope::Descendants, $lockCond)) }
-    foreach ($key in @(@{ Keys = '{ESC}'; Name = 'Esc' }, @{ Keys = '%{F4}'; Name = 'Alt+F4' })) {
-        $modal.SetFocus()
-        Start-Sleep -Milliseconds 300
-        [System.Windows.Forms.SendKeys]::SendWait($key.Keys)
-        Start-Sleep -Milliseconds 1000
-        Assert-True (Test-LockAlive) "$($key.Name) khong dong modal"
-    }
-    try { $win.Close() } catch { Write-Host "  (WindowPattern.Close nem: $($_.Exception.Message))" }
+    $modal.SetFocus()
+    Start-Sleep -Milliseconds 300
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
     Start-Sleep -Milliseconds 1000
-    Assert-True (Test-LockAlive) 'lenh dong cua so (WM_CLOSE, nhu nut X) khong dong modal'
+    Assert-True (Test-LockAlive) 'Esc khong dong modal'
     # Tab xoay vong trong modal: 4 lan Tab van o mot trong hai nut cua modal.
     for ($i = 0; $i -lt 4; $i++) { [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep -Milliseconds 200 }
     $f2 = $UIA::FocusedElement
     Assert-True ($f2.Current.ProcessId -eq $proc.Id -and @('UpdateNowButton', 'ExportDataButton') -contains $f2.Current.AutomationId) "Tab xoay vong trong modal ($($f2.Current.AutomationId))"
-    $proc.Kill()
-    $proc.WaitForExit(15000) | Out-Null
+    # Thu nho roi mo lai: van khoa, van khong co cua so nao khac cua TsuDisk hien ra.
+    $win.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized)
+    Start-Sleep -Milliseconds 500
+    Assert-True ($win.Current.WindowVisualState -eq [System.Windows.Automation.WindowVisualState]::Minimized) 'modal thu nho duoc'
+    $win.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
+    Start-Sleep -Milliseconds 500
+    $pidCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ProcessIdProperty, $proc.Id)
+    $open = @($UIA::RootElement.FindAll($Scope::Children, $pidCond))
+    Assert-True ($open.Count -eq 1 -and $open[0].Current.AutomationId -eq 'UpdateRequiredWindow') "chi con modal hien ($($open.Count) cua so)"
+    # Dong modal = thoat TsuDisk, khong quay lai cua so chinh.
+    $win.Close()
+    Assert-True ($proc.WaitForExit(15000)) 'dong modal thi TsuDisk thoat'
+    Assert-True ($proc.ExitCode -eq 0) "ma thoat 0 ($($proc.ExitCode))"
     $proc = $null
 
     Write-Host "`n=== Ca G12: lien ket ra ngoai app qua modal xac nhan, Esc = Huy (PRODUCT_POLICY 3.9) ==="

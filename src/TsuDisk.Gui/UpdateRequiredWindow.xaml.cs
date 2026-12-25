@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
-using System.Windows.Input;
 using Microsoft.Win32;
 using TsuDisk.Core.Integrity;
 
@@ -13,15 +12,17 @@ namespace TsuDisk.Gui;
 /// Modal khoa (ADR-0012 muc 10). Chi hai nut: <b>Cap nhat ngay</b> (GitHub: mo <c>url</c>; Scoop/winget: hien + sao chep
 /// lenh) va <b>Xuat du lieu</b> (<see cref="DataExport"/>, dung chung voi lenh <c>xuat-du-lieu</c>).
 ///
-/// Khong dong duoc: khong co thanh tieu de/nut X; Esc va Alt+F4 bi nuot; <see cref="Window.Closing"/> bi huy tru khi ung
-/// dung dang tat (<see cref="AllowClose"/>). Mo bang <see cref="Window.ShowDialog"/> co <c>Owner</c> ⇒ cua so chinh bi
-/// vo hieu, focus xoay vong trong modal (TabNavigation=Cycle).
+/// Khoa TsuDisk chu khong khoa may (HD-0202): cua so co vua, thu nho duoc, khong luon-tren-cung. Dong bang X/Alt+F4 thi
+/// <see cref="GuiGate.Show"/> tat ca ung dung, khong bao gio quay lai cua so chinh. Esc khong lam gi. Dang xuat du lieu
+/// thi doi ghi xong tep moi dong, de khong de lai tep zip hong.
 /// </summary>
 internal sealed partial class UpdateRequiredWindow : Window
 {
     private readonly GateDecision _decision;
     private readonly UpdateAction _action;
     private readonly string? _logRoot;
+    private bool _exporting;
+    private bool _closeAfterExport;
 
     /// <param name="logRoot"><c>--thu-muc-nhat-ky</c> neu co; null = thu muc nhat ky mac dinh.</param>
     public UpdateRequiredWindow(GateDecision decision, UpdateAction action, string? logRoot)
@@ -46,9 +47,6 @@ internal sealed partial class UpdateRequiredWindow : Window
             SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         };
     }
-
-    /// <summary>Chi dat <c>true</c> ngay truoc <see cref="Application.Shutdown()"/>.</summary>
-    public static bool AllowClose { get; set; }
 
     private void OnSystemParameterChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -97,30 +95,21 @@ internal sealed partial class UpdateRequiredWindow : Window
         Resources["focus-ring"] = SystemColors.WindowTextBrush;
     }
 
-    protected override void OnPreviewKeyDown(KeyEventArgs e)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        // Esc khong dong; Alt+F4 di qua SystemKey (bi Closing huy lan nua o duoi).
-        if (e.Key == Key.Escape || (e.Key == Key.System && e.SystemKey == Key.F4))
-        {
-            e.Handled = true;
-            return;
-        }
-        base.OnPreviewKeyDown(e);
-    }
-
     protected override void OnClosing(CancelEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        if (!AllowClose)
+        if (_exporting)
+        {
+            _closeAfterExport = true;
             e.Cancel = true;
+        }
         base.OnClosing(e);
     }
 
     /// <summary>
     /// "Cap nhat ngay" = nhuong cho ban moi (giong In-App Update IMMEDIATE): GitHub mo trang tai; Scoop/winget sao chep lenh
     /// (hop thoai hien nguyen lenh, phong khi bo nho tam bi app khac giu). Roi TAT TsuDisk - Scoop/winget va ban tai tay
-    /// deu can tep exe dang chay duoc giai phong moi thay duoc. Day la loi thoat duy nhat cua modal ngoai Task Manager.
+    /// deu can tep exe dang chay duoc giai phong moi thay duoc. Dong modal la tat ung dung (GuiGate.Show).
     /// </summary>
     private void OnUpdate(object sender, RoutedEventArgs e)
     {
@@ -140,8 +129,7 @@ internal sealed partial class UpdateRequiredWindow : Window
             message = l.Format("LockOpened", url.Host);
         }
         MessageBox.Show(this, message, Title, MessageBoxButton.OK, MessageBoxImage.Information);
-        AllowClose = true;
-        Application.Current.Shutdown(0);
+        Close();
     }
 
     private async void OnExport(object sender, RoutedEventArgs e)
@@ -151,6 +139,7 @@ internal sealed partial class UpdateRequiredWindow : Window
         if (dialog.ShowDialog(this) != true)
             return;
         var destination = dialog.FolderName;
+        _exporting = true;
         ExportButton.IsEnabled = false;
         UpdateButton.IsEnabled = false;
         ShowStatus(l["LockExporting"]);
@@ -168,6 +157,9 @@ internal sealed partial class UpdateRequiredWindow : Window
         {
             ExportButton.IsEnabled = true;
             UpdateButton.IsEnabled = true;
+            _exporting = false;
+            if (_closeAfterExport)
+                Close();
         }
     }
 
@@ -179,14 +171,11 @@ internal sealed partial class UpdateRequiredWindow : Window
             .RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
     }
 
-    /// <summary>Anh cho che do chup: kich thuoc co dinh, khong toan man.</summary>
-    internal void PrepareForCapture(double width, double height)
+    /// <summary>Anh cho che do chup: dat cua so ra ngoai man hinh.</summary>
+    internal void PrepareForCapture()
     {
-        WindowState = WindowState.Normal;
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = -32000;
         Top = -32000;
-        Width = width;
-        Height = height;
     }
 }
