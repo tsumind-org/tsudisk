@@ -385,6 +385,7 @@ try {
     $tieuDeVi = [regex]::Unescape('C\u1ea7n c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng')
     Assert-True ($heading -eq $tieuDeVi) "giao dien tieng Viet du he thong $((Get-Culture).Name)/$((Get-UICulture).Name) ('$heading')"
     Assert-True ((Find-ById $modal 'UpdateRequiredBody').Current.Name.Length -gt 40) 'than modal doc duoc bang UIA'
+    Assert-True ((Find-ById $modal 'UpdateBadge').Current.Name.Length -gt 20) 'huy hieu ban cu hien, co nhan tro nang'
     $buttonCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
     $buttons = @($modal.FindAll($Scope::Descendants, $buttonCond))
     $ids = ($buttons | ForEach-Object { $_.Current.AutomationId } | Sort-Object) -join ','

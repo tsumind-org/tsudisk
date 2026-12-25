@@ -22,6 +22,9 @@ public sealed record GateDecision(
     GateStatus Status, AppVersion? Current, AppVersion? Latest, Uri? Url, ManifestCheck? Problem, bool FromCache)
 {
     public bool IsLocked => Status == GateStatus.UpdateRequired;
+
+    /// <summary>So ban phat hanh moi hon ban dang chay (<see cref="UpdateBadge"/>).</summary>
+    public int Behind { get; init; }
 }
 
 /// <summary>
@@ -93,7 +96,10 @@ public sealed class VersionGate
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(current);
         if (manifest.Find(product, channel) is { } r && r.Latest > current)
-            return new GateDecision(GateStatus.UpdateRequired, current, r.Latest, r.Url, problem, fromCache);
+            return new GateDecision(GateStatus.UpdateRequired, current, r.Latest, r.Url, problem, fromCache)
+            {
+                Behind = UpdateBadge.CountBehind(r, current),
+            };
         return new GateDecision(GateStatus.Ok, current, null, null, problem, fromCache);
     }
 

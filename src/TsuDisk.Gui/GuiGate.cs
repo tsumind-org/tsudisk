@@ -17,14 +17,14 @@ namespace TsuDisk.Gui;
 /// </summary>
 internal sealed class GuiGate
 {
-    private readonly Window _owner;
+    private readonly MainWindow _owner;
     private readonly MainViewModel _model;
     private readonly string? _logRoot;
     private readonly GuiGateSchedule _schedule = new(() => DateTimeOffset.UtcNow);
     private readonly DispatcherTimer _timer;
     private readonly string _channel = ProductIdentity.DetectChannel(Environment.ProcessPath);
 
-    public GuiGate(Window owner, MainViewModel model, string? logRoot)
+    public GuiGate(MainWindow owner, MainViewModel model, string? logRoot)
     {
         _owner = owner;
         _model = model;
@@ -69,7 +69,9 @@ internal sealed class GuiGate
         {
             decision = null;
         }
-        Present(_schedule.EndCheck(decision, _model.IsBusy));
+        var show = _schedule.EndCheck(decision, _model.IsBusy);
+        Present(show);
+        BadgeArt.Apply(_owner, _owner.UpdateBadgeImage, UpdateBadge.For(_schedule.Lock));
     }
 
     private void Present(GateDecision? decision)
@@ -98,6 +100,6 @@ internal sealed class GuiGate
     {
         var current = AppVersion.TryParse(App.Version) ?? AppVersion.TryParse("26.11.2601")!;
         var latest = AppVersion.TryParse($"{current.Major}.{current.Minor}.{current.Patch + 1}");
-        return new GateDecision(GateStatus.UpdateRequired, current, latest, UpdateAction.DownloadPage, null, FromCache: false);
+        return new GateDecision(GateStatus.UpdateRequired, current, latest, UpdateAction.DownloadPage, null, FromCache: false) { Behind = 1 };
     }
 }
