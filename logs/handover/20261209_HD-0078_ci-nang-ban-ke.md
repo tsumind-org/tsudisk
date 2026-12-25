@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0078
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, KN-0050) - **Đến**: `tsumind-org/tsudisk`
 - **Thời điểm**: 22:43 09/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH - 25/12/2026, đối chiếu với mã. CI nâng bản kê; `versions.json` công khai có `latest` 26.12.1701, đúng bản mới nhất.
 - **Ưu tiên / hạn**: cao - trước bản phát hành kế tiếp; `check-standards.sh` 5e TRƯỢT từ 01/01/2027 khi thiếu `version_raise`
 - **Phiếu liên quan**: KN-0050 (tsufiles), HD-0065 (tsumind - token nâng riêng từng sản phẩm), đợt HD-0066..HD-0077 (cổng cài đặt)
 

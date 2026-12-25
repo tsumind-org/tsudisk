@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0176
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, 10/12/2026) - **Đến**: repo này
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH - 25/12/2026, đối chiếu với mã. Website, app, README đạt `check-nen-tang-dung.py`, chặn trong CI.
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp; làm ở lần phát hành/triển khai website kế
 - **AKB**: không
 

@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261119-PRO1 (phiếu con)
 - **Từ**: agent-qulythuchi (phiên `qulythuchi-b2`), 19/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên kế tiếp của repo `tsudisk`
-- **Trạng thái**: MỞ - chưa viết mã trước khi tsudev-standards v3.9.0 (PRO-A) phát hành; phần nào cần máy chủ quyền lợi
+- **Trạng thái**: HOÀN THÀNH - 25/12/2026, đối chiếu với mã. Hết hiệu lực: chủ dự án bỏ gói Pro (ADR-0030, ADR-0047). Phần dữ liệu ở thiết bị theo phiếu NB1R.
   thì chờ PRO-B
 - **Phiếu gốc (ĐỌC TRƯỚC)**: `~/projects/logs/handover/20261119-PRO1_ke-hoach-luu-cuc-bo-pro-dong-bo-toan-he.md` - mục 1 (yêu cầu nguyên văn tóm tắt), 2 (nguyên tắc N1-N8), 3 (thông báo nhiều
   thiết bị, chu kỳ 30 ngày), 5 (khung việc mỗi repo), 7 (nghiệm thu), 8 (câu hỏi 👤). Phiếu này THAY hàng T7 của
