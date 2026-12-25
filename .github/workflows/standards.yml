@@ -36,3 +36,10 @@ jobs:
 
       - name: Đối chiếu với bộ quy ước trung tâm
         run: ./scripts/sync-standards.sh --check
+
+      # LG5 / HD-0120, HD-0156: logo giao diện không nền, không chạm mép, maskable trong vùng an toàn (BRAND_ASSETS 15.1-15.2).
+      - name: Cổng logo (check-logo-nen)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/logo-venv"
+          "$RUNNER_TEMP/logo-venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r tools/brand/requirements-ci.txt
+          "$RUNNER_TEMP/logo-venv/bin/python" -I .standards/scripts/check-logo-nen.py --min-px 48 website/public/brand website/public/android-chrome-maskable-*.png --css website/src
