@@ -336,15 +336,15 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 - [x] Rà độc lập opus (làn C) → PR → `duyet-pr.py --gop`.
 - [x] Phát hành `26.12.1701` (cổng `--kiem-da-noi` chưa có: HD-0211); báo bộ quy ước số bản để đóng XK3
 - [ ] 👤 Thử thật Windows: `26.12.1101` nhận bản mới; bản mới nhận bản kê production.
-- [ ] Đồng bộ bộ quy ước (13.38.0) ở PR riêng; commit phiếu chưa theo dõi.
+- [x] Đồng bộ bộ quy ước (nay ở 13.153.0).
 
 **Nghiệm thu**: bản phát hành mới nhất chỉ ghim `2026b`; HD-0201, HD-0029.tsudisk, BG-0019 điền Kết quả và đóng.
 
 ## Phase TK1-0 - Deploy website production qua CI (phiếu TK1, tầng 0) 👤
 
 - [x] Tầng 1: `website/scripts/deploy.sh` (`--kiem`, ghim `account_id`), phiên 21.
-- [ ] 👤 Chủ dự án tạo token CI riêng (Workers Scripts/Routes:Edit, hạn <= 30 ngày) vào Environment `production` (chỉ `main`).
-- [ ] Workflow `deploy-website.yml` khi merge `main` chạm `website/`, action ghim SHA; ghi sổ hạn.
+- [x] 👤 Chủ dự án tạo token CI riêng (Workers Scripts/Routes:Edit, hạn <= 30 ngày) vào Environment `production` (chỉ `main`).
+- [x] Workflow `deploy-website.yml` khi merge `main` chạm `website/`, action ghim SHA; ghi sổ hạn. Chạy đạt ba lượt 25/12/2026.
 
 **Nghiệm thu**: một lần deploy CI thành công, trang 200 ở hai host.
 
