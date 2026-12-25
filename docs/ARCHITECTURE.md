@@ -118,20 +118,20 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 - **Thứ tự khối trang chủ**: hero bảng thao tác → "Một lần chạy thật" (bản ghi terminal của `ke-hoach C:`) → "Làm được gì" (lưới thẻ,
   hoạ tiết nền theo thể loại) → "An toàn trước hết" (4 cam kết) → "Câu hỏi thường gặp" (`<details>` không JS, nguồn README) → "Nền tảng" (trạng thái 3 nhóm + lệnh Scoop có nút sao chép + tải
   `.exe`) → chân trang (pháp lý + khối hệ sinh thái).
-- **Điểm nhấn riêng**: bản ghi terminal thật thay ảnh minh hoạ; màu nhấn `disk`; trang `/an-toan/` giải thích bất biến an toàn.
+- **Điểm nhấn riêng**: bản ghi terminal thật thay ảnh minh hoạ; màu nhấn `disk`; trang `/security/` giải thích bất biến an toàn.
 
 Đối chiếu khối bắt buộc (5.1 điểm 4) và kỹ thuật (điểm 5), 03/12/2026:
 
 | Yêu cầu | Trạng thái |
 | --- | --- |
 | Hero có hình | ✅ ảnh GUI Sáng/Tối cạnh bảng thao tác (WEB1), `check:toc-do` đạt |
-| Tính năng · bảo mật/quyền riêng tư (`/an-toan/`, `/quyen-rieng-tu/`, `/security/`) · nhật ký (`/nhat-ky/`) · `/dieu-khoan/` · hệ sinh thái | ✅ |
+| Tính năng · bảo mật/quyền riêng tư (`/security/`, `/privacy/`) · nhật ký (`/changelog/`) · `/terms/` · hệ sinh thái | ✅ |
 | Nền tảng + tải về, nút sao chép | ✅ Scoop; winget sẵn sàng sau cờ `website/goi-cai.mjs` `WINGET_DA_DUYET` (bật khi winget-pkgs gộp, `check-dist` giữ khớp) |
 | Câu hỏi thường gặp | ✅ `<details>` không JS, một nguồn: README mục "Câu hỏi thường gặp" (+ JSON-LD `FAQPage`) |
 | Ngân sách tốc độ, CSP/HSTS/`nosniff`/`frame-ancestors`, `canonical`, `/og-image.png`, `sitemap.xml` | ✅ (`check-dist`, `check-toc-do`) |
-| JSON-LD `SoftwareApplication` | ✅ trang chủ + `/tai-ve/` (`components/JsonLd.astro`, chuỗi thoát `<`/`>`/`&`) |
+| JSON-LD `SoftwareApplication` | ✅ trang chủ + `/download/` (`components/JsonLd.astro`, chuỗi thoát `<`/`>`/`&`) |
 | Ngôn ngữ (`hreflang`) | ✅ chỉ tiếng Việt theo ADR-0021 (bộ quy ước 13.37.0, phiếu HD-0018): `lang="vi"`, không `hreflang`, `/en/*` 301 về trang tiếng Việt (`worker/chuan-hoa-url.mjs` 4c); `check-dist` giữ |
-| Đường dẫn `/privacy`, `/terms`, `/download`, `/changelog` | ✅ 301 -> `/quyen-rieng-tu/`, `/dieu-khoan/`, `/tai-ve/`, `/nhat-ky/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
+| Đường dẫn `/privacy`, `/terms`, `/download`, `/changelog` | ✅ 301 -> `/privacy/`, `/terms/`, `/download/`, `/changelog/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
 
 ## 10. Đối chiếu `LANGUAGE_SELECTION.md` 5.2 (03/12/2026)
 

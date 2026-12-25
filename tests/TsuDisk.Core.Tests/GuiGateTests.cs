@@ -151,7 +151,7 @@ public sealed partial class GuiGateTests : IDisposable
     [Fact]
     public void Nut_cap_nhat_theo_kenh()
     {
-        var url = new Uri("https://disk.tsumind.com/tai-ve/?v=26.11.2701");
+        var url = new Uri("https://disk.tsumind.com/download/?v=26.11.2701");
         Assert.Equal(new UpdateAction(url, null), UpdateAction.For("github", url));
         Assert.Equal(new UpdateAction(null, "scoop update tsudisk"), UpdateAction.For("scoop", url));
         Assert.Equal(new UpdateAction(null, "winget upgrade tsumind.TsuDisk"), UpdateAction.For("winget", url));

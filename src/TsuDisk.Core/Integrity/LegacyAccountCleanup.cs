@@ -17,7 +17,7 @@ public static class LegacyAccountCleanup
 
     /// <summary>Bao mot lan khi <see cref="Run"/> co don (ADR-0014 muc 2.6).</summary>
     public const string Notice =
-        "Tài khoản TsuMIND không còn dùng trong TsuDisk: đã xóa phiên đăng nhập cũ trên máy này. Dữ liệu chỉ ở máy bạn - xem https://disk.tsumind.com/quyen-rieng-tu/";
+        "Tài khoản TsuMIND không còn dùng trong TsuDisk: đã xóa phiên đăng nhập cũ trên máy này. Dữ liệu chỉ ở máy bạn - xem https://disk.tsumind.com/privacy/";
 
     /// <summary>Ma kich hoat va moc nhac gia han cua ban 26.12.x tro ve truoc (HD-0097: go Pro). Cung thu muc voi dem ban ke nen chi xoa dung hai tep.</summary>
     public static readonly IReadOnlyList<string> RetiredLicenseFiles = ["license.tsulic", "state.json"];

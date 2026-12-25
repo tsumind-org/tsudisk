@@ -5,14 +5,13 @@ import Trang from '../layouts/Trang.astro';
 interface Props { tieuDe: string; moTa: string; duongDan: string; html?: string; mucLuc?: { id: string; ten: string }[] }
 const { tieuDe, moTa, duongDan, html, mucLuc } = Astro.props;
 const MENU = [
-  { href: '/huong-dan/', ten: 'Hướng dẫn sử dụng' },
-  { href: '/huong-dan/thu-cong/', ten: 'Làm bằng tay từng lệnh' },
-  { href: '/an-toan/', ten: 'Cơ chế an toàn' },
-  { href: '/quyen-rieng-tu/', ten: 'Quyền riêng tư' },
+  { href: '/docs/', ten: 'Hướng dẫn sử dụng' },
+  { href: '/docs/manual/', ten: 'Làm bằng tay từng lệnh' },
+  { href: '/privacy/', ten: 'Quyền riêng tư' },
   { href: '/security/', ten: 'Bảo mật và tin cậy' },
-  { href: '/dieu-khoan/', ten: 'Điều khoản sử dụng' },
-  { href: '/nhat-ky/', ten: 'Nhật ký thay đổi' },
-  { href: '/ban-quyen/', ten: 'Bản quyền' },
+  { href: '/terms/', ten: 'Điều khoản sử dụng' },
+  { href: '/changelog/', ten: 'Nhật ký thay đổi' },
+  { href: '/license/', ten: 'Bản quyền' },
 ];
 ---
 <Trang tieuDe={tieuDe} moTa={moTa} duongDan={duongDan}>

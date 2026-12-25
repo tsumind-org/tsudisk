@@ -70,7 +70,7 @@ public sealed class GuiGateSchedule(Func<DateTimeOffset> clock)
 /// <param name="Command">Scoop/winget: lenh hien kem nut sao chep.</param>
 public sealed record UpdateAction(Uri? OpenUrl, string? Command)
 {
-    public static readonly Uri DownloadPage = new(ProductLinks.Website + "/tai-ve/");
+    public static readonly Uri DownloadPage = new(ProductLinks.Website + "/download/");
 
     /// <summary>
     /// URL tu ban ke chi duoc mo khi qua danh sach trang ghim trong ma (PRODUCT_POLICY 3.9 diem 2-3): chu ky dung khong thay duoc danh

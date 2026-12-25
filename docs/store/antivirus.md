@@ -22,4 +22,4 @@
 - Hành vi: chạy hoàn toàn cục bộ; đọc bố cục đĩa qua Windows Storage Management API, gọi công cụ hệ thống (`reagentc`,
   `bcdedit`, `diskpart`, `mbr2gpt`); thao tác ghi đĩa chỉ khi người dùng xác nhận. Mạng: chỉ gọi `tsumind.com` khi người
   dùng tự đăng nhập tài khoản TsuMIND (`tsudisk dang-nhap`).
-- Quyền riêng tư: https://disk.tsumind.com/quyen-rieng-tu/ - Bảo mật: `SECURITY.md`.
+- Quyền riêng tư: https://disk.tsumind.com/privacy/ - Bảo mật: `SECURITY.md`.

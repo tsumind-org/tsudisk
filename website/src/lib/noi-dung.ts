@@ -18,14 +18,14 @@ const GOC = normalize(join(process.cwd(), '..'));
 
 /** Tệp .md của repo -> đường dẫn trên website. Tệp khác của repo không có trang: chỉ hiện chữ, không liên kết. */
 const TRANG_MD: Record<string, string> = {
-  'README.md': '/huong-dan/',
-  'PRIVACY.md': '/quyen-rieng-tu/',
-  'docs/DIEU-KHOAN.md': '/dieu-khoan/',
-  'CHANGELOG.md': '/nhat-ky/',
-  'docs/HUONG-DAN-MO-RONG-O-C.md': '/huong-dan/thu-cong/',
-  'THIRD-PARTY-NOTICES.md': '/ban-quyen/#thanh-phan-ben-thu-ba',
-  'LICENSE': '/ban-quyen/#giay-phep-apache-2-0',
-  'NOTICE': '/ban-quyen/#notice',
+  'README.md': '/docs/',
+  'PRIVACY.md': '/privacy/',
+  'docs/DIEU-KHOAN.md': '/terms/',
+  'CHANGELOG.md': '/changelog/',
+  'docs/HUONG-DAN-MO-RONG-O-C.md': '/docs/manual/',
+  'THIRD-PARTY-NOTICES.md': '/license/#thanh-phan-ben-thu-ba',
+  'LICENSE': '/license/#giay-phep-apache-2-0',
+  'NOTICE': '/license/#notice',
 };
 
 export function docTep(duongDan: string): string {
@@ -261,7 +261,7 @@ export function jsonLdUngDung(ban: BanPhatHanh | null, moTa: string): Record<str
   if (ban) {
     d['softwareVersion'] = ban.phienBan;
     d['datePublished'] = ban.ngay.split('/').reverse().join('-');
-    d['downloadUrl'] = `${SITE}/tai-ve/`;
+    d['downloadUrl'] = `${SITE}/download/`;
     const goc = ban.goi.find((g) => g.ma === 'portable');
     if (goc) { d['fileSize'] = mb(goc.kichThuoc).replace(',', '.'); }
   }

@@ -80,7 +80,7 @@ public class ResxParityTests
 
     [Theory]
     [InlineData("https://tsumind.com/", "trang chủ")]
-    [InlineData("https://disk.tsumind.com/tai-ve/", "trang sản phẩm")]
+    [InlineData("https://disk.tsumind.com/download/", "trang sản phẩm")]
     public void Dich_mo_ngoai_co_chuoi(string url, string expected)
         => Assert.Equal(expected, Load("Strings.resx")[TsuDisk.Core.Integrity.ExternalExit.DestinationKey(new Uri(url))]);
 
