@@ -47,7 +47,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   dụng; Linux/macOS dừng - chưa có lịch; đang ở Windows (chưa đạt cổng "hoàn thiện" - `docs/ARCHITECTURE.md` mục 8)
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `disk.tsumind.com` (+ `disk.tsudev.com` tới TM11); bố cục khai ở
   `docs/ARCHITECTURE.md` mục 9
-- **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): tầng 1 `~/.config/tsumind/cloudflare-tsumind-workers.env` (deploy website,
+- **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): bó `cloudflare-tsumind-workers` trong kho, qua `tsu-kv` (deploy website,
   `website/scripts/deploy.sh --kiem` trước khi ghi); `account_id` ghim ở `website/wrangler.jsonc`; đích tầng 0 = Phase TK1-0
 - **Người liên hệ khi có sự cố**: chủ project tsumind
 - **Agent phụ trách**: `agent-tsudisk` - trao đổi 100% tiếng Việt
