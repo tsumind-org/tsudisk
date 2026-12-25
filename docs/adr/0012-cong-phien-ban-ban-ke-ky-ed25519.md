@@ -62,8 +62,8 @@ TsuDisk là hạng C, và PRIVACY.md cam kết chưa đăng nhập thì không k
      in hướng dẫn cập nhật theo kênh: `scoop update tsudisk`, `winget upgrade tsudev.TsuDisk`, hoặc `url` của bản kê.
      Thoát mã **6** (`UpdateRequired`).
    - Cổng chạy TRƯỚC khi lệnh bắt đầu, không bao giờ ngắt một thao tác đĩa đang chạy. `PlanExecution` không đổi.
-10. **Khoá GUI**: `UpdateRequiredWindow` toàn màn, không đóng được (chặn Esc, Alt+F4, nút X), focus không thoát khỏi
-    cửa sổ, có tên UI Automation, theo Sáng/Tối và tương phản cao. Nguyên văn vi/en, chỉ hai nút:
+10. **Khoá GUI**: `UpdateRequiredWindow` cỡ vừa, không che phần mềm khác, thu nhỏ được; cửa sổ chính bị ẩn, đóng modal là thoát
+    TsuDisk (sửa 25/12/2026 theo HD-0202, trước đó toàn màn và chặn đóng). Focus không thoát khỏi cửa sổ, có tên UI Automation, theo Sáng/Tối và tương phản cao. Nguyên văn vi/en, chỉ hai nút:
     - **Cập nhật ngay**: GitHub thì mở `url`; Scoop/winget thì hiện lệnh cập nhật kèm nút sao chép.
     - **Xuất dữ liệu**.
 

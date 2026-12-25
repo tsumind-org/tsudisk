@@ -145,7 +145,7 @@ internal sealed partial class App : Application
             Owner = owner,
             ShowInTaskbar = false,
         };
-        modal.PrepareForCapture(1280, 800);
+        modal.PrepareForCapture();
         modal.Show();
         try
         {
@@ -160,9 +160,7 @@ internal sealed partial class App : Application
         }
         finally
         {
-            UpdateRequiredWindow.AllowClose = true;
             modal.Close();
-            UpdateRequiredWindow.AllowClose = false;
         }
     }
 

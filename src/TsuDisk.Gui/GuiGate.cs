@@ -81,8 +81,14 @@ internal sealed class GuiGate
         _owner.Dispatcher.BeginInvoke(() => Show(_owner, decision, UpdateAction.For(_channel, decision.Url), _logRoot));
     }
 
+    /// <summary>An cua so chinh roi hien modal; modal dong bang cach nao cung tat ung dung, khong co duong quay lai dung ban cu.</summary>
     public static void Show(Window owner, GateDecision decision, UpdateAction action, string? logRoot)
-        => new UpdateRequiredWindow(decision, action, logRoot) { Owner = owner }.ShowDialog();
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        owner.Hide();
+        new UpdateRequiredWindow(decision, action, logRoot).ShowDialog();
+        Application.Current.Shutdown(0);
+    }
 
     /// <summary>
     /// Quyet dinh MAU chi de hien thi (<c>--chup-man-hinh</c>, <c>--du-lieu-mau --xem-khoa-mau</c>): khong di qua cong,

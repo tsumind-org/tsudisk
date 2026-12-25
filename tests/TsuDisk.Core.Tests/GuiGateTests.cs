@@ -192,18 +192,27 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.Equal(["ExportDataButton", "UpdateNowButton"],
             buttons.Select(b => (string?)b.Attribute("AutomationProperties.AutomationId")).Order(StringComparer.Ordinal));
         var root = xaml.Root!;
-        Assert.Equal("None", (string?)root.Attribute("WindowStyle"));
-        Assert.Equal("Maximized", (string?)root.Attribute("WindowState"));
+        // HD-0202: khoa TsuDisk, khong khoa may - khong phong to, khong luon-tren-cung, thu nho duoc.
+        Assert.Null(root.Attribute("WindowState"));
+        Assert.Null(root.Attribute("Topmost"));
+        Assert.Null(root.Attribute("ShowInTaskbar"));
+        Assert.Equal("CanMinimize", (string?)root.Attribute("ResizeMode"));
         Assert.Equal("Cycle", (string?)root.Attribute("KeyboardNavigation.TabNavigation"));
         Assert.Equal("UpdateRequiredWindow", (string?)root.Attribute("AutomationProperties.AutomationId"));
         Assert.DoesNotContain("IsCancel", Gui("UpdateRequiredWindow.xaml"), StringComparison.Ordinal);
 
         var code = Gui("UpdateRequiredWindow.xaml.cs");
         Assert.Contains("UpdateRequiredText.Vi", code, StringComparison.Ordinal);
-        Assert.Contains("Key.Escape", code, StringComparison.Ordinal);
-        Assert.Contains("e.SystemKey == Key.F4", code, StringComparison.Ordinal);
-        Assert.Contains("e.Cancel = true", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Topmost", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Key.F4", code, StringComparison.Ordinal);
         Assert.Contains("DataExport.StandardSources(", code, StringComparison.Ordinal);
+
+        // Modal dong bang cach nao cung tat ung dung, khong quay lai cua so chinh.
+        var show = Gui("GuiGate.cs");
+        show = show[show.IndexOf("public static void Show(", StringComparison.Ordinal)..];
+        var open = show.IndexOf(".ShowDialog()", StringComparison.Ordinal);
+        var shutdown = show.IndexOf("Application.Current.Shutdown(0)", StringComparison.Ordinal);
+        Assert.True(open > 0 && shutdown > open);
     }
 
     /// <summary>
