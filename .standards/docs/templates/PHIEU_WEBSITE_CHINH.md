@@ -36,6 +36,7 @@ Chỉ ghi nền tảng đang phát triển; KHÔNG thêm dòng Linux/macOS/iOS �
 ## 3. Việc cần làm trên `tsumind.com`
 
 - [ ] <thêm thẻ sản phẩm vào `/apps` | đổi trạng thái | cập nhật phiên bản trong nhật ký | ...>
+- [ ] Khi dựng mới, ra mắt hoặc đổi URL: gửi phiếu cho phiên điều phối nộp `https://<ten>.tsumind.com/sitemap.xml` (`CERTIFICATION.md` mục 2.2)
 
 ## 4. Ghi chú phát hành ngắn (nếu có phát hành)
 

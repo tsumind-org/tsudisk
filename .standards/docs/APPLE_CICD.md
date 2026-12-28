@@ -82,7 +82,7 @@ Phụ lục A (website/PWA trên Safari) · B (Codemagic, Xcode Cloud) · C (l�
 
 ## 3. GIỚI HẠN TRUNG THỰC VÀ MA TRẬN THIẾT BỊ
 
-- Pipeline bảo đảm chuỗi **dựng → ký → tải lên App Store Connect → TestFlight xử lý**. **Không** bảo đảm qua App Review; không tự điền metadata, ảnh, xếp hạng tuổi, giá; "Gửi duyệt" là bước 👤.
+- Pipeline bảo đảm chuỗi **dựng → ký → tải lên App Store Connect → TestFlight xử lý**. **Không** bảo đảm qua App Review; không tự điền metadata, ảnh, xếp hạng tuổi, giá; "Gửi duyệt" theo `STORE_SUBMISSION.md` mục 3.2.
 - **App Record** không tạo được qua API ⇒ 👤 tạo tay (H3). Quyền đặc biệt (vd **multicast** của lotus-share) phải được Apple **duyệt trước** lần archive đầu.
 - Từ **28/04/2026** Apple chỉ nhận bản dựng bằng **Xcode 26+ / SDK iOS 26+**. Mốc tiếp theo (SDK 27) phải đọc trang "Upcoming requirements" của Apple trước khi đổi Xcode (mục 14).
 

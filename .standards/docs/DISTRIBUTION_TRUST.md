@@ -194,7 +194,7 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 - Workflow phát hành `SHOULD` gửi mọi tệp lên **VirusTotal** (API miễn phí, bí mật `VT_API_KEY`), chờ kết quả, ghi link
   báo cáo vào Release notes. Có engine gắn cờ ⇒ Release giữ ở **nháp**, mở phiếu báo nhầm.
 
-**Gỡ báo nhầm (người làm: agent soạn, 👤 nộp nếu cần tài khoản):**
+**Gỡ báo nhầm (người làm: agent soạn và nộp, 👤 đăng nhập nếu cần tài khoản):**
 
 | Bên | Nơi nộp |
 | --- | --- |
@@ -244,12 +244,12 @@ Bổ sung cho [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md), áp cho mọi app/
 ## 5. Hồ sơ phải đăng ký
 
 Mọi hồ sơ dưới đây có biểu mẫu trên web: agent đề xuất và chạy phiên điền biểu mẫu theo
-[`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) (👤 chỉ đăng nhập và bấm gửi).
+[`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) (👤 chỉ đăng nhập, agent gửi theo mục 3.2).
 
 | Hồ sơ | Phạm vi | Ai làm | Chi phí | Ghi chú |
 | --- | --- | --- | --- | --- |
 | Microsoft Partner Center (Store, tài khoản cá nhân) | mọi app Windows | 👤 đăng ký, agent soạn mô tả/ảnh | 0 đồng | Xếp hạng tuổi IARC + URL chính sách quyền riêng tư |
-| winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate trong CI) | 0 đồng | Cần `WINGET_TOKEN` (👤 tạo) |
+| winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate, trong CI hoặc từ máy) | 0 đồng | Token trong CI chỉ để ở Environment `packages`, không ở secret cấp repo (LO-0053) |
 | SignPath Foundation | tệp Windows tải trực tiếp | 👤 | 0 đồng | Trang chính sách ký mã công khai; chứng thư có phí (Certum...) không áp dụng - nguyên tắc chi phí 0 (`CERTIFICATION.md` mục 1 điểm 5) |
 | Google Play Console + xác minh nhà phát triển | mọi app Android, mọi package name | 👤 (đã có tài khoản) | đã trả | An toàn dữ liệu, IARC, đối tượng, quyền truy cập app |
 | Apple Developer Program | macOS (notarize) + iOS (App Store) | 👤 | 99 USD/năm | **Đầu 2027** - một tài khoản cho cả hai nền tảng |

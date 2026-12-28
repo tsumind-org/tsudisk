@@ -156,7 +156,7 @@ Bản vá đã gộp mà chưa phát hành thì người dùng vẫn chưa đư�
 1. Thay đổi người dùng thấy (`feat`, `fix`, `perf`, `security`, `revert`, `deps`) `MUST` tới Release trong **7 ngày** kể từ lúc gộp; bản vá bảo mật trong **24 giờ**.
 2. Đo bằng `scripts/check-do-tre-phat-hanh.py [owner/repo]` (chỉ đọc), tính từ lúc gộp vào `main`; chưa có bản chính thức thì so với Pre-release mới nhất.
    Release không có tệp cài (thư viện, bộ quy ước) thì không áp dụng. Repo phát hành qua một repo khác (`tsumind-luyen-go-phim`) chưa đo được: tự theo dõi. `gh-ra-quet.sh --cong` gọi sẵn và tính là vi phạm. Cổng không chặn gộp PR.
-3. Quá trần thì phiên của repo đó mở PR nâng phiên bản ngay, trước tính năng mới. Bước ký, attestation và Environment `release` có người duyệt giữ nguyên; agent không giữ khoá ký.
+3. Quá trần thì phiên của repo đó mở PR nâng phiên bản ngay, trước tính năng mới. Bước ký, attestation và Environment `release` có người duyệt giữ nguyên; agent dùng khoá ký chỉ qua `tsu-kho` (ADR-0060).
 4. Phần chưa xong nằm sau cờ tắt mặc định để `main` luôn phát hành được, không lấy tính năng dở làm lý do hoãn.
 5. Cần đóng băng (sự cố, pháp lý, chờ khoá updater) thì khai trong `app-integrity.json`:
    `"release_freeze": {"reason": "<lý do, từ 15 ký tự>", "until": "YYYY-MM-DD"}`, tối đa 90 ngày. Hết hạn thì cổng báo lại. Có bản vá bảo mật đang chờ thì `MUST` báo chủ dự án.
