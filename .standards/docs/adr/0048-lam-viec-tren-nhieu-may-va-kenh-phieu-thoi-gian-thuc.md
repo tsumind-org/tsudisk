@@ -37,6 +37,8 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 ### 2.2. Kênh phiếu máy chính - LM
 
+> **Thay bởi [ADR-0059](0059-kenh-phieu-chung-cho-moi-may.md)** (27/12/2026): kênh chung cho mọi máy, công cụ `tsu-kenh`. Phần dưới chỉ còn để đọc lại kênh cũ.
+
 **Tên gọi** (chủ dự án, 24/12/2026, LM-117): máy chính là **laptop DELL**, không gọi là "PC". Phiếu của máy này mang tiền tố `DELL-` nối tiếp từ `DELL-075`;
 phiếu cũ `PC-001` tới `PC-074` giữ nguyên tên. Tệp trạng thái `*_DELL.md` thay `*_PC.md` (ghi song song tới hết 31/12/2026).
 
@@ -67,4 +69,4 @@ Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính khô
 
 - **LM đẩy sang máy chính** (SSH ngược, webhook): LM bị chiếm thì có đường vào máy chính.
 - **`claude -p` tự chạy trên máy chính khi có phiếu**: văn bản từ máy khác thành chỉ thị trên máy giữ token ghi và khoá ký.
-- **Hàng đợi đám mây**: đưa nhật ký vận hành ra ngoài, thêm một bên thứ ba.
+- (Mở lại ở ADR-0059, dùng repo riêng tư sẵn có nên không thêm bên thứ ba) **Hàng đợi đám mây**: đưa nhật ký vận hành ra ngoài, thêm một bên thứ ba.

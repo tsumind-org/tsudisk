@@ -127,3 +127,4 @@ Thư mục này không có ở mọi máy (máy `vp` không có). Khi đó dùng
 | `.github` | 17469 | passing (04/12/2026) |
 | `scoop-bucket` | 17475 | passing (04/12/2026) |
 | `tsumind-standards` | 17429 | passing (03/12/2026, `docs/certification/openssf-best-practices.md`) |
+| `tsuguard` | 18734 | passing (26/12/2026) |
