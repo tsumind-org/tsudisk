@@ -27,6 +27,11 @@
     }
   },
   "legacy_mechanism": null,
+  "version_files": [
+    "Directory.Build.props",
+    "src/TsuDisk.Cli/packages.lock.json",
+    "src/TsuDisk.Gui/packages.lock.json"
+  ],
   "install_scope": "per-user",
   "install_scope_ghi_chu": "Không có bộ cài: tệp portable, winget và scoop đặt trong thư mục người dùng. Khi cần ghi đĩa, app mở lại chính nó bằng quyền quản trị (runas); rủi ro nâng quyền tệp người dùng ghi được theo dõi ở phiếu LO-0038.",
   "silent_update": {
