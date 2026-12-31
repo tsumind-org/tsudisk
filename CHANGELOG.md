@@ -4,6 +4,8 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+## [26.12.3101] - 31/12/2026
+
 - **Bỏ mã kích hoạt và TsuMIND Pro**: TsuDisk không bán gì, mọi chức năng vốn đã miễn phí. Gỡ lệnh `kich-hoat` và nút **Mã kích hoạt**; tệp
   mã kích hoạt cũ trên máy được xoá ở lần chạy đầu.
 - **Hỏi trước khi mở trình duyệt**: mọi liên kết trong giao diện hiện địa chỉ đầy đủ và chờ bạn đồng ý. TsuDisk chỉ mở trang thuộc
