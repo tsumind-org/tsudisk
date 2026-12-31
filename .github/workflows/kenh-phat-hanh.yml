@@ -4,7 +4,7 @@ name: Kenh phat hanh
 #   github: trang Release (bu cho job nang-latest cua release.yml neu luot do loi).
 #   winget: chi khi manifests/t/tsumind/TsuDisk/<ban> da gop vao microsoft/winget-pkgs.
 #   scoop : chi khi bucket/tsudisk.json o tsumind-org/scoop-bucket co version = ban moi.
-# Da nang roi thi may chu tra 409 version_not_newer (coi la xong) - chay lai bao nhieu lan cung an toan.
+# Cong cu chung .standards/scripts/nang-ban-ke.py doc cau hinh o app-integrity.json; ban ke da du thi bo qua - chay lai bao nhieu lan cung an toan.
 on:
   schedule:
     # Moi 6 gio (phut 17 de tranh gio cao diem cua GitHub Actions).
@@ -26,39 +26,17 @@ concurrency:
 jobs:
   nang:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40 # 3 kenh x (3 lan thu lai x 120 giay + cho HTTP)
     environment: versions
-    strategy:
-      fail-fast: false
-      matrix:
-        channel: [github, scoop, winget]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Chon phien ban
-        id: ver
+      - name: Nang latest cac kenh da co ban
         env:
+          TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          v="${INPUT_VERSION:-}"
-          if [[ -z "$v" ]]; then
-            tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-            v="${tag#v}"
-          fi
-          if [[ ! "$v" =~ ^[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}$ ]]; then
-            echo "::error::Phien ban '$v' khong phai ban chinh thuc YY.M.DDNN"
-            exit 1
-          fi
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: Nang latest kenh ${{ matrix.channel }}
-        env:
-          TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
-          CHANNEL: ${{ matrix.channel }}
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          set -euo pipefail
-          node packaging/tools/raise-latest.mjs --channel "$CHANNEL" --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${INPUT_VERSION:-tu-release}" | tee -a "$GITHUB_STEP_SUMMARY"

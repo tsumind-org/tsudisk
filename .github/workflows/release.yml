@@ -286,11 +286,19 @@ jobs:
         continue-on-error: true
         env:
           TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          node packaging/tools/raise-latest.mjs --channel github --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I .standards/scripts/nang-ban-ke.py --channel github --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Kiem sau phat hanh - ban ke cong khai thay ban vua xuat ban (HD-0211)
+        id: kiem
+        if: steps.nang.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Mo Issue - chua nang duoc latest
-        if: steps.nang.outcome == 'failure'
+        if: steps.nang.outcome == 'failure' || steps.kiem.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
