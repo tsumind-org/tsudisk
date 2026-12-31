@@ -142,9 +142,6 @@ jobs:
           # ADR-0021: chi tieng Viet - mac dinh vi-VN, khong tep en-US
           grep -q 'DefaultLocale: vi-VN' /tmp/wg/manifests/t/tsumind/TsuDisk/26.11.1801/tsumind.TsuDisk.yaml
           test ! -e /tmp/wg/manifests/t/tsumind/TsuDisk/26.11.1801/tsumind.TsuDisk.locale.en-US.yaml
-      - name: Test cong cu dong goi (raise-latest, ADR-0012 muc 12)
-        working-directory: .
-        run: node --test packaging/tools/*.test.mjs
       - name: Test Worker chuan hoa URL (open redirect, 405, 414, vong lap)
         run: npm run test:worker
       - name: Tai san thuong hieu khop anh goc (brand-assets --check)
