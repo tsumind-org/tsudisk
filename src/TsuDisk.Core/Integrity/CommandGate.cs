@@ -39,7 +39,7 @@ public static class CommandGate
         "kich-hoat", "activate",
     }.ToFrozenSet(StringComparer.Ordinal);
 
-    public const string RetiredMessage = "TsuDisk không còn tài khoản và mã kích hoạt: mọi chức năng đều miễn phí, dữ liệu chỉ ở máy bạn.";
+    public const string RetiredMessage = "TsuDisk không còn tài khoản và mã kích hoạt: mọi chức năng đều dùng được ngay, dữ liệu chỉ ở máy bạn.";
 
     public static bool IsAllowedWhenLocked(string command) => AllowedWhenLocked.Contains(command);
 

@@ -252,10 +252,8 @@ export function jsonLdUngDung(ban: BanPhatHanh | null, moTa: string): Record<str
     url: `${SITE}/`,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Windows 10, Windows 11',
-    isAccessibleForFree: true,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
     inLanguage: 'vi',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
     publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
   };
   if (ban) {
