@@ -15,7 +15,7 @@
 
 ## Hồ sơ báo nhầm soạn sẵn (dùng khi có cờ)
 
-- Sản phẩm: TsuDisk - quản lý phân vùng ổ cứng Windows an toàn (CLI, mã nguồn mở Apache 2.0).
+- Sản phẩm: TsuDisk - quản lý phân vùng ổ cứng Windows an toàn (CLI, giấy phép Apache 2.0).
 - Nguồn gốc: https://github.com/tsumind-org/tsudisk/releases - build bằng GitHub Actions từ mã công khai; kiểm bằng
   `gh attestation verify <tệp> --repo tsumind-org/tsudisk` (bản ký trước 30/11/2026, tới v26.11.2702: `--repo tsudev-org/tsudisk`, TMNC-EXCEPTION); `SHA256SUMS.txt` ký Sigstore; SBOM SPDX đính kèm Release.
 - Không nén/làm rối: .NET single-file tự chứa (không UPX/packer). Chưa có chữ ký Authenticode (chờ SignPath Foundation).

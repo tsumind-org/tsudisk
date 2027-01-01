@@ -45,7 +45,7 @@
     {
       "ma": "E8",
       "ten": "Chữ ký số Authenticode cho bản Windows",
-      "ly_do": "Chưa có: chưa nộp đơn SignPath Foundation (ký mã miễn phí cho dự án mã nguồn mở; dự án còn mới, chưa đủ điều kiện về thời gian hoạt động và người dùng) và chưa mua chứng thư thương mại. Thay vào đó mỗi bản có SHA-256 ký Sigstore, chứng thực build và kết quả VirusTotal; SmartScreen có thể cảnh báo ở lần chạy đầu."
+      "ly_do": "Chưa có: chưa nộp đơn SignPath Foundation (dự án còn mới, chưa đủ điều kiện về thời gian hoạt động và người dùng) và chưa mua chứng thư thương mại. Thay vào đó mỗi bản có SHA-256 ký Sigstore, chứng thực build và kết quả VirusTotal; SmartScreen có thể cảnh báo ở lần chạy đầu."
     },
     {
       "ma": "E7",

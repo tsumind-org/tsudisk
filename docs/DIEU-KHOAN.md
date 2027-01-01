@@ -1,7 +1,7 @@
 # Điều khoản sử dụng TsuDisk
 
-1. **Giấy phép.** TsuDisk là phần mềm mã nguồn mở phát hành theo giấy phép Apache 2.0 (tệp `LICENSE`). Bạn được dùng
-   miễn phí cho mọi mục đích, kể cả thương mại.
+1. **Giấy phép.** TsuDisk phát hành theo giấy phép Apache 2.0 (tệp `LICENSE`). Bạn được dùng
+   cho mọi mục đích, kể cả thương mại.
 2. **Không bảo đảm.** Phần mềm được cung cấp "nguyên trạng" (mục 7 và 8 của giấy phép Apache 2.0). TsuMIND không chịu
    trách nhiệm về mất mát dữ liệu hay thiệt hại phát sinh từ việc dùng phần mềm.
 3. **Sao lưu là trách nhiệm của bạn.** Mọi thao tác thay đổi bảng phân vùng đều có rủi ro (mất điện, lỗi phần cứng,

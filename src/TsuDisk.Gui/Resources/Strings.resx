@@ -74,7 +74,7 @@
   <data name="FooterBy" xml:space="preserve"><value>Một sản phẩm của TsuMIND</value></data>
   <data name="AboutDescription" xml:space="preserve"><value>Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ.</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Phiên bản {0}</value></data>
-  <data name="AboutLicense" xml:space="preserve"><value>Mã nguồn mở, giấy phép Apache-2.0</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>Giấy phép Apache-2.0</value></data>
   <data name="Publisher" xml:space="preserve"><value>Nhà phát hành: TsuMIND</value></data>
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
   <data name="SampleData" xml:space="preserve"><value>Dữ liệu mẫu</value></data>

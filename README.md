@@ -11,8 +11,7 @@ nhất, không cần cài .NET.
 
 Một sản phẩm của [TsuMIND](https://tsumind.com). Trang sản phẩm: <https://disk.tsumind.com>
 
-**Miễn phí, mã nguồn mở (Apache 2.0), không quảng cáo.** Mọi chức năng của
-TsuDisk dùng được không cần tài khoản, không cần trả phí. Dữ liệu chỉ ở máy của bạn: TsuDisk không đồng bộ hay gửi
+TsuDisk phát hành theo giấy phép Apache 2.0. Mọi chức năng dùng được không cần tài khoản. Dữ liệu chỉ ở máy của bạn: TsuDisk không đồng bộ hay gửi
 thông tin đĩa, nhật ký, bản sao lưu lên internet.
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): chạy trọn vẹn không cần
@@ -137,10 +136,6 @@ chỉ-đọc, và Recovery không chứa WinRE đang dùng (trừ khi bạn ch�
 ## Câu hỏi thường gặp
 
 <!-- Website hiện mục này trên trang chủ: mỗi "### câu hỏi" thành một khối <details>. Giữ câu trả lời ngắn. -->
-
-### TsuDisk có miễn phí không?
-
-Có. Mọi chức năng dùng được không cần tài khoản, không cần trả phí; mã nguồn mở Apache 2.0, không quảng cáo.
 
 ### Vì sao Disk Management làm mờ nút Extend Volume?
 

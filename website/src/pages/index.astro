@@ -40,7 +40,7 @@ const camKet = [
   { t: 'Không chạm phân vùng khác', d: 'Mọi phân vùng ngoài kế hoạch giữ nguyên vị trí, kích thước, loại - kiểm trên mô phỏng trước khi chạy và trên đĩa thật sau khi chạy.' },
   { t: 'Không dời dữ liệu', d: 'Bố cục cần dời dữ liệu bị từ chối kèm giải thích, thay vì làm liều. EFI, MSR, ổ động, Storage Spaces không bao giờ bị đụng.' },
   { t: 'Dừng khi đĩa đã đổi', d: 'Dấu vân tay bố cục: có công cụ khác vừa sửa đĩa giữa lúc lập kế hoạch và lúc chạy thì dừng trước bước đầu tiên.' },
-  { t: 'Kiểm chứng được', d: 'Mã nguồn mở, bộ test đơn vị có tiêm lỗi từng bước, kiểm thử đầu-cuối trên ổ ảo VHDX trong CI Windows ở mọi thay đổi.' },
+  { t: 'Kiểm chứng được', d: 'Bộ test đơn vị có tiêm lỗi từng bước, kiểm thử đầu-cuối trên ổ ảo VHDX trong CI Windows ở mọi thay đổi.' },
 ];
 ---
 <Trang moTa={moTa} duongDan="/">
@@ -53,7 +53,7 @@ const camKet = [
       <svg class="hoa-tiet" aria-hidden="true" focusable="false" viewBox="0 30 1200 60" preserveAspectRatio="none">
         {hoaTiet.map((k) => <rect class={k.trong ? 'hoa-tiet__trong' : 'hoa-tiet__khoi'} x={k.x} y="34" width={k.w} height="52" rx="8" />)}
       </svg>
-      <span class="nhan">Miễn phí, mã nguồn mở, cho Windows 10 và 11</span>
+      <span class="nhan">Cho Windows 10 và 11</span>
       <h1>Mở rộng ổ C: <span class="chu-tim">không dời một byte dữ liệu nào</span></h1>
       <p class="mo-dau__phu">Phân tích bố cục đĩa, xem trước kế hoạch, rồi gộp vùng trống vào ổ cần thêm dung lượng - kể cả khi phân vùng Recovery nằm chắn đường. Mỗi bước được kiểm lại, ghi nhật ký và tự hoàn tác khi lỗi.</p>
 

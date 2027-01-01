@@ -112,7 +112,7 @@ public sealed partial class CommandGateTests : IDisposable
         foreach (var c in CommandGate.RetiredCommands)
             Assert.False(CommandGate.KnownCommands.Contains(c), c);
         Assert.Contains("kich-hoat", (IEnumerable<string>)CommandGate.RetiredCommands);   // HD-0097: go Pro
-        Assert.Contains("miễn phí", CommandGate.RetiredMessage, StringComparison.Ordinal);
+        Assert.Contains("mọi chức năng đều dùng được ngay", CommandGate.RetiredMessage, StringComparison.Ordinal);
     }
 
     [Fact]
