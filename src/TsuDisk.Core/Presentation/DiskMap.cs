@@ -23,6 +23,11 @@ public static class DiskMap
 {
     public const double DefaultMinFraction = 0.035;
 
+    /// <summary>Khoi hep hon nguong nay (ti le chieu rong) khong du cho nhan chu: bo nhan, giu chu thich khi re chuot va ten cho trinh doc man hinh.</summary>
+    public const double MinLabelFraction = 0.09;
+
+    public static bool ShowsLabel(double fraction) => fraction >= MinLabelFraction;
+
     public static IReadOnlyList<MapBlock> Build(DiskLayout layout, double minFraction = DefaultMinFraction)
     {
         ArgumentNullException.ThrowIfNull(layout);

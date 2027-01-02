@@ -28,6 +28,9 @@ public sealed record PageWindow
     public int CountOnPage => Total == 0 ? 0 : Math.Min(PageSize, Total - FirstIndex);
 
     public bool IsSinglePage => Total <= PageSize;
+
+    /// <summary>DESIGN_SYSTEM 5.1 muc 4: chi mot trang thi an nut trang (`&lt;`, so, `&gt;`), van giu bo chon so ban ghi.</summary>
+    public bool ShowsPageButtons => !IsSinglePage;
     public bool CanGoPrevious => Page > 1;
     public bool CanGoNext => Page < PageCount;
 
