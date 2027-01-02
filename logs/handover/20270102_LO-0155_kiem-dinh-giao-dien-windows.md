@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0155
 - **Từ**: tsumind-org/tsumind-kiem-dinh - **Đến**: tsumind-org/tsudisk
 - **Thời điểm**: 13:12 02/01/2027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM
 - **Mức**: nhẹ
 - **Tiêu chí**: U2, U3, U4
 - **AKB**: không
@@ -52,6 +52,6 @@ nên phần đổi kiểu dáng chờ chuẩn mới, phần lỗi chức năng v
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Kiểm định đo lại**:
+- **Đã làm**: dell gộp PR #182: cột trái ít mục, màn đầu Tổng quan, kiểu phẳng. 600/600 test đạt (theo phiếu kênh #95 của dell). Chưa nhìn trên Windows thật.
+- **Ngày**: 02/01/2027
+- **Kiểm định đo lại**: chưa, chờ chụp lại trên bản phát hành kế.
