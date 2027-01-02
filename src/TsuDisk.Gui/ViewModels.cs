@@ -93,6 +93,9 @@ internal sealed class SegmentItem(Segment segment, int index, double fraction, M
     /// <summary>Chu trong khoi ban do: chu cai (neu co) + dung luong.</summary>
     public string MapLabel => Drive.Length > 0 ? $"{Drive} {Size}" : Size;
 
+    /// <summary>Khoi qua hep thi bo nhan chu (con chu thich khi re chuot + ten cho trinh doc man hinh).</summary>
+    public bool ShowMapLabel => DiskMap.ShowsLabel(Fraction);
+
     /// <summary>Ten cho trinh doc man hinh: loai, o, dung luong.</summary>
     public string AccessibleName => string.Join(", ", new[] { Type, Drive, Size, Partition?.Label ?? "" }.Where(s => s.Length > 0));
 
@@ -148,6 +151,9 @@ internal sealed class PagerViewModel : Observable
 
     public bool HasRecords => _window.Total > 0;
 
+    /// <summary>Chi mot trang thi an nut trang, giu bo chon so ban ghi (DESIGN_SYSTEM 5.1 muc 4).</summary>
+    public bool ShowPageButtons => _window.ShowsPageButtons;
+
     public string Summary => _window.Total == 0 ? ""
         : _window.IsSinglePage ? Loc.Instance.Format("SummarySingle", _window.Total.ToString("N0", Loc.Instance.Culture))
         : Loc.Instance.Format("SummaryRange", _window.FirstIndex + 1, _window.FirstIndex + _window.CountOnPage,
@@ -167,6 +173,7 @@ internal sealed class PagerViewModel : Observable
         Raise(nameof(LiveSummary));
         Raise(nameof(Cells));
         Raise(nameof(HasRecords));
+        Raise(nameof(ShowPageButtons));
         CommandManager.InvalidateRequerySuggested();
     }
 }
@@ -184,6 +191,9 @@ internal sealed record StepItem(int Index, string Title, bool Writes);
 internal sealed record RunStepItem(int Index, string Title, string Status, string? Message);
 
 internal enum PlanKind { None, Extend, Rename, Create }
+
+/// <summary>Cac trang o cot trai (DESIGN_SYSTEM 5.1): Tong quan, Phan vung, Ke hoach thay doi, Nhat ky, Cai dat.</summary>
+internal enum AppPage { Overview, Partitions, Plan, Log, Settings }
 
 internal sealed class MainViewModel : Observable
 {
@@ -256,6 +266,67 @@ internal sealed class MainViewModel : Observable
 
     public bool IsSample => _source.IsSample;
 
+    // ---------- Dieu huong cot trai ----------
+
+    private AppPage _page = AppPage.Overview;
+
+    public ICommand Navigate => _navigate ??= new RelayCommand(p =>
+    {
+        if (p is string name && Enum.TryParse<AppPage>(name, out var page))
+            SelectedPage = page;
+    });
+    private ICommand? _navigate;
+
+    public AppPage SelectedPage
+    {
+        get => _page;
+        set
+        {
+            if (!Set(ref _page, value))
+                return;
+            foreach (var name in new[] { nameof(IsOverviewPage), nameof(IsPartitionsPage), nameof(IsPlanPage), nameof(IsLogPage),
+                nameof(IsSettingsPage), nameof(IsDiskPage) })
+                Raise(name);
+        }
+    }
+
+    public bool IsOverviewPage => _page == AppPage.Overview;
+    public bool IsPartitionsPage => _page == AppPage.Partitions;
+    public bool IsPlanPage => _page == AppPage.Plan;
+    public bool IsLogPage => _page == AppPage.Log;
+    public bool IsSettingsPage => _page == AppPage.Settings;
+
+    /// <summary>Trang co thanh chon dia (Tong quan, Phan vung).</summary>
+    public bool IsDiskPage => _page is AppPage.Overview or AppPage.Partitions;
+
+    // ---------- Man Tong quan ----------
+
+    /// <summary>Mot cau trang thai dung tu du lieu that: dung luong trong o he thong, hoac dung luong chua cap phat. Khong noi gi ve suc khoe.</summary>
+    public string StatusSentence
+    {
+        get
+        {
+            var l = Loc.Instance;
+            var f = OverviewStatus.Build(SelectedDisk?.Layout, _source.SystemDrive);
+            return f.Kind switch
+            {
+                OverviewKind.DriveFree => l.Format("StatusDriveFree", f.Drive!, Units.FormatIn(f.FreeBytes, l.Culture), Units.FormatIn(f.TotalBytes, l.Culture),
+                    f.UnallocatedBytes > 0 ? l.Format("StatusUnallocatedSuffix", Units.FormatIn(f.UnallocatedBytes, l.Culture)) : ""),
+                OverviewKind.Unallocated => l.Format("StatusUnallocated", f.DiskNumber, Units.FormatIn(f.UnallocatedBytes, l.Culture)),
+                _ => l["StatusNone"],
+            };
+        }
+    }
+
+    public bool CanExtendSelected => SelectedSegment?.CanPlanExtend == true;
+
+    /// <summary>Phan vung dang chon co thao tac nao dung duoc o trang Phan vung (doi chu cai/nhan, tao phan vung) hay khong.</summary>
+    public bool HasPartitionActions => CanRenameSelected || CanCreateSelected;
+
+    public bool ShowNoPartitionActions => !HasPartitionActions;
+
+    public string SelectedName => SelectedSegment?.AccessibleName ?? "";
+
     /// <summary><c>--dia N</c>: dia chon san khi mo (E2E chon dung o ao vua tao).</summary>
     public int? InitialDisk { get; init; }
     public ObservableCollection<DiskItem> Disks { get; } = [];
@@ -324,6 +395,10 @@ internal sealed class MainViewModel : Observable
             Raise(nameof(CanCreateSelected));
             Raise(nameof(ShowCreateHint));
             Raise(nameof(CreateAvailable));
+            Raise(nameof(CanExtendSelected));
+            Raise(nameof(HasPartitionActions));
+            Raise(nameof(ShowNoPartitionActions));
+            Raise(nameof(SelectedName));
         }
     }
 
@@ -412,6 +487,8 @@ internal sealed class MainViewModel : Observable
     public bool HasRunError => _runError is not null;
 
     public string AnalysisTotal => SelectedDisk is { } d ? Loc.Instance.Format("AnalysisTotal", Units.FormatIn(d.Layout.UnallocatedTotal, Loc.Instance.Culture)) : "";
+    public bool ShowPlanEmpty => !HasPlan && !HasRefusal;
+    public bool ShowLogEmpty => !HasRun;
     public bool HasNoFreeSpace => SelectedDisk is not null && Advice.Count == 0;
 
     public string PlanButtonText => SelectedSegment?.Partition?.DriveLetter is { } l && SelectedSegment.CanPlanExtend
@@ -492,6 +569,7 @@ internal sealed class MainViewModel : Observable
         Raise(nameof(PageRows));
         Raise(nameof(AnalysisTotal));
         Raise(nameof(HasNoFreeSpace));
+        Raise(nameof(StatusSentence));
     }
 
     /// <summary>Lap ke hoach mo rong (thuan). Ap dung la buoc rieng, qua hai lan xac nhan (go lai chu cai) - ADR-0011.</summary>
@@ -509,6 +587,7 @@ internal sealed class MainViewModel : Observable
         _refusal = result.Refusal;
         Copied = false;
         RaisePlan();
+        SelectedPage = AppPage.Plan;
     }
 
     /// <summary>Lap ke hoach doi ten (thuan). Ap dung la buoc rieng, qua hai lan xac nhan.</summary>
@@ -525,6 +604,7 @@ internal sealed class MainViewModel : Observable
         _refusal = result.Refusal;
         Copied = false;
         RaisePlan();
+        SelectedPage = AppPage.Plan;
     }
 
     /// <summary>Lap ke hoach tao phan vung (thuan). Ap dung la buoc rieng, qua hai lan xac nhan (go lai so dia).</summary>
@@ -551,6 +631,7 @@ internal sealed class MainViewModel : Observable
         }
         Copied = false;
         RaisePlan();
+        SelectedPage = AppPage.Plan;
     }
 
     private void ResetCreateForm()
@@ -593,6 +674,7 @@ internal sealed class MainViewModel : Observable
             return;
         IsBusy = true;
         ClearRun();
+        SelectedPage = AppPage.Log;
         var dispatcher = System.Windows.Application.Current.Dispatcher;
         try
         {
@@ -648,7 +730,7 @@ internal sealed class MainViewModel : Observable
     private void RaiseRun()
     {
         foreach (var name in new[] { nameof(HasRun), nameof(RunSteps), nameof(RunResult), nameof(RunAdvice), nameof(RunDirectory),
-            nameof(RunError), nameof(HasRunError), nameof(RunStateCode) })
+            nameof(RunError), nameof(HasRunError), nameof(RunStateCode), nameof(ShowLogEmpty) })
             Raise(name);
     }
 
@@ -656,7 +738,7 @@ internal sealed class MainViewModel : Observable
     {
         foreach (var name in new[] { nameof(HasPlan), nameof(HasRefusal), nameof(PlanHeadline), nameof(PlanNotes), nameof(PlanSteps),
             nameof(PlanInvariants), nameof(RefusalText), nameof(RefusalHints), nameof(RefusalCodeText), nameof(ShowWinReNote), nameof(Command),
-            nameof(ShowApply), nameof(NeedsAdmin), nameof(CanApplyNow), nameof(ApplyText), nameof(PlanNotice) })
+            nameof(ShowApply), nameof(NeedsAdmin), nameof(CanApplyNow), nameof(ApplyText), nameof(PlanNotice), nameof(ShowPlanEmpty) })
             Raise(name);
         CommandManager.InvalidateRequerySuggested();
     }
