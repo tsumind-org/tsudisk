@@ -49,7 +49,8 @@ internal static class ThemeManager
         foreach (var (name, px) in tokens.Radius)
             resources[$"radius-{name}"] = new CornerRadius(px);
         resources["font-body"] = new FontFamily(tokens.FontFamily);
-        resources["font-display"] = new FontFamily(tokens.FontDisplay);
+        // Kieu phang (DESIGN_SYSTEM 5.1): tieu de dung chung phong chu voi noi dung, khong dung phong hien thi rieng.
+        resources["font-display"] = new FontFamily(tokens.FontFamily);
         resources["font-mono"] = new FontFamily(tokens.FontMono);
         foreach (Window w in Application.Current.Windows)
             ApplyTitleBar(w);

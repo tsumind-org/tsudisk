@@ -6,6 +6,20 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NavOverview" xml:space="preserve"><value>Tổng quan</value></data>
+  <data name="NavPartitions" xml:space="preserve"><value>Phân vùng</value></data>
+  <data name="NavPlan" xml:space="preserve"><value>Kế hoạch thay đổi</value></data>
+  <data name="NavLog" xml:space="preserve"><value>Nhật ký</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="StatusDriveFree" xml:space="preserve"><value>Ổ {0}: còn trống {1} trên {2}.{3}</value></data>
+  <data name="StatusUnallocatedSuffix" xml:space="preserve"><value> Đĩa còn {0} chưa cấp phát.</value></data>
+  <data name="StatusUnallocated" xml:space="preserve"><value>Đĩa {0}: {1} chưa cấp phát.</value></data>
+  <data name="StatusNone" xml:space="preserve"><value>Chưa có đĩa nào để hiển thị.</value></data>
+  <data name="PlanEmpty" xml:space="preserve"><value>Chưa có kế hoạch nào. Chọn một thao tác ở Tổng quan hoặc Phân vùng để xem trước các bước.</value></data>
+  <data name="LogEmpty" xml:space="preserve"><value>Chưa có thay đổi nào trong phiên này.</value></data>
+  <data name="NoPartitionActions" xml:space="preserve"><value>Chọn một phân vùng trong bảng để xem thao tác dùng được cho phân vùng đó.</value></data>
+  <data name="PartitionActionsTitle" xml:space="preserve"><value>Thao tác cho phân vùng đã chọn</value></data>
+  <data name="NavMenu" xml:space="preserve"><value>Các mục của TsuDisk</value></data>
   <data name="ReadOnlyBadge" xml:space="preserve"><value>Chỉ đọc</value></data>
   <data name="Theme" xml:space="preserve"><value>Giao diện</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>Theo hệ thống</value></data>

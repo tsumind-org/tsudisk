@@ -44,7 +44,7 @@
     <Style x:Key="Badge" TargetType="Border">
       <Setter Property="CornerRadius" Value="{DynamicResource radius-sm}" />
       <Setter Property="Padding" Value="8,2" />
-      <Setter Property="Background" Value="{DynamicResource glow}" />
+      <Setter Property="Background" Value="{DynamicResource bg-subtle}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -57,7 +57,7 @@
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Background" Value="{DynamicResource bg-surface}" />
       <Setter Property="Foreground" Value="{DynamicResource text-primary}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource border-strong}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource border-control}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Template">
         <Setter.Value>
@@ -70,6 +70,9 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-hover}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-subtle}" />
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.5" />
@@ -206,9 +209,9 @@
               <ContentPresenter IsHitTestVisible="False" Margin="12,0,32,0" VerticalAlignment="Center"
                                 Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                 TextElement.Foreground="{DynamicResource text-primary}" />
-              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None"
                      IsOpen="{TemplateBinding IsDropDownOpen}">
-                <Border Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border}" BorderThickness="1"
+                <Border Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border-control}" BorderThickness="1"
                         CornerRadius="{DynamicResource radius-md}" Margin="0,4,0,0" Padding="0,4"
                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320">
                   <ScrollViewer>
@@ -248,6 +251,40 @@
               <Trigger Property="IsSelected" Value="True">
                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-subtle}" />
                 <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Muc cot trai (DESIGN_SYSTEM 5.1): bieu tuong + chu, phang; re/nhan chi doi mau nen; muc dang mo nen bg-subtle, chu dam.
+         Selector.IsSelected = true khi muc dang mo (gan mot chieu tu ViewModel). -->
+    <Style x:Key="NavItem" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource text-primary}" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource radius-control}" Padding="{TemplateBinding Padding}"
+                    SnapsToDevicePixels="True">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-hover}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-subtle}" />
+              </Trigger>
+              <Trigger Property="Selector.IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource bg-subtle}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
