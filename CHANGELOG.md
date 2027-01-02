@@ -4,6 +4,13 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+- **Giao diện mới, phẳng hoàn toàn (LO-0155)**: cột trái có Tổng quan, Phân vùng, Kế hoạch thay đổi, Nhật ký; cuối cột là Cài đặt và
+  Giới thiệu. Tổng quan chỉ có một câu trạng thái lấy từ dung lượng thật của đĩa, bản đồ đĩa và một nút chính, không phải cuộn.
+- **Chọn phân vùng rồi mới hiện thao tác**: đổi chữ cái, đổi nhãn và tạo phân vùng chỉ hiện khi phân vùng đang chọn dùng được; các bước
+  xác nhận trước khi ghi đĩa giữ nguyên.
+- **Gọn hơn**: chỉ có một trang thì ẩn nút chuyển trang (vẫn giữ ô chọn số bản ghi); khối phân vùng quá hẹp trên bản đồ bỏ chữ, xem tên
+  khi rê chuột; bỏ đổ bóng, chuyển sắc, hiệu ứng dịch chuyển; nút đổi màu nền khi rê và nhấn.
+
 ## [26.12.3101] - 31/12/2026
 
 - **Bỏ mã kích hoạt và TsuMIND Pro**: TsuDisk không bán gì, mọi chức năng vốn đã miễn phí. Gỡ lệnh `kich-hoat` và nút **Mã kích hoạt**; tệp
