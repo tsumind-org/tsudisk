@@ -37,36 +37,19 @@ internal sealed partial class MainWindow : Window
     internal MainViewModel Model => (MainViewModel)DataContext;
 
     /// <summary>
-    /// Anh tron trang cho che do chup: header + TOAN BO noi dung cuon (khong bi chieu cao man hinh cat) + chan trang,
-    /// ghep bang VisualBrush tren nen bg-base.
+    /// Anh man hinh hien tai (cot trai + noi dung + chan trang) cho che do chup. Bo cuc moi khong can cuon o 1184x870,
+    /// nen chi ve khung goc len nen bg-base.
     /// </summary>
     internal RenderTargetBitmap RenderFullPage()
     {
         UpdateLayout();
-        var header = (FrameworkElement)Root.Children[0];
-        var footer = (FrameworkElement)Root.Children[1];
-        var body = (FrameworkElement)Scroller.Content;
         var width = Root.ActualWidth;
-        var parts = new[] { header, body, footer };
-        var height = parts.Sum(p => p.ActualHeight + p.Margin.Top + p.Margin.Bottom);
+        var height = Root.ActualHeight;
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
             dc.DrawRectangle((Brush)FindResource("bg-base"), null, new Rect(0, 0, width, height));
-            var y = 0.0;
-            foreach (var part in parts)
-            {
-                var w = part.ActualWidth;
-                var x = (width - w) / 2;
-                y += part.Margin.Top;
-                dc.DrawRectangle(new VisualBrush(part)
-                {
-                    Stretch = Stretch.None,
-                    ViewboxUnits = BrushMappingMode.Absolute,
-                    Viewbox = new Rect(VisualTreeHelper.GetOffset(part).X, VisualTreeHelper.GetOffset(part).Y, w, part.ActualHeight),
-                }, null, new Rect(x, y, w, part.ActualHeight));
-                y += part.ActualHeight + part.Margin.Bottom;
-            }
+            dc.DrawRectangle(new VisualBrush(Root) { Stretch = Stretch.None }, null, new Rect(0, 0, width, height));
         }
         var dpi = VisualTreeHelper.GetDpi(this);
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(width * dpi.DpiScaleX), (int)Math.Ceiling(height * dpi.DpiScaleY),

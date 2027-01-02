@@ -88,15 +88,28 @@ internal sealed partial class App : Application
         window.WindowStartupLocation = WindowStartupLocation.Manual;
         window.Left = -32000;
         window.Top = -32000;
-        window.Width = 1280;
-        window.Height = 900;
+        window.Width = 1184;
+        window.Height = 870;
         window.Show();
         await model.LoadAsync().ConfigureAwait(true);
         if (model.Error is { } error)
             throw new InvalidOperationException($"Không đọc được bố cục đĩa: {error}");
+        foreach (var page in new[] { AppPage.Overview, AppPage.Partitions })
+            await CapturePageAsync(window, model, directory, page).ConfigureAwait(true);
+        // Ke hoach mo rong (neu co) -> trang Ke hoach thay doi.
         if (model.PlanExtend.CanExecute(null))
+        {
             model.PlanExtend.Execute(null);
+            await CapturePageAsync(window, model, directory, AppPage.Plan).ConfigureAwait(true);
+        }
+        model.SelectedPage = AppPage.Overview;
+        await CaptureLockAsync(window, directory).ConfigureAwait(true);
+        await CaptureExternalLinkAsync(window, directory).ConfigureAwait(true);
+    }
 
+    private static async Task CapturePageAsync(MainWindow window, MainViewModel model, string directory, AppPage page)
+    {
+        model.SelectedPage = page;
         foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
         {
             ThemeManager.Apply(ThemeChoice.System, mode);
@@ -104,13 +117,12 @@ internal sealed partial class App : Application
             var bitmap = window.RenderFullPage();
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
-            var path = Path.Combine(directory, $"tsudisk-gui_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+            var name = page == AppPage.Overview ? "tsudisk-gui" : $"tsudisk-gui-{page.ToString().ToLowerInvariant()}";
+            var path = Path.Combine(directory, $"{name}_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
             using var file = File.Create(path);
             encoder.Save(file);
             await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
         }
-        await CaptureLockAsync(window, directory).ConfigureAwait(true);
-        await CaptureExternalLinkAsync(window, directory).ConfigureAwait(true);
     }
 
     /// <summary>Modal xac nhan mo trinh duyet Sang/Toi (PRODUCT_POLICY 3.9) - khong mo gi.</summary>

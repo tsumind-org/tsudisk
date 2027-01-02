@@ -137,6 +137,10 @@ try {
     $proc = Start-Process -FilePath $Exe -PassThru -ArgumentList @('--chi-o-ao', '--dia', "$($disk.Number)", '--thu-muc-nhat-ky', "`"$Logs`"")
     $handle = Wait-Until { $proc.Refresh(); if ($proc.HasExited) { throw "tsudisk-gui thoat som (ma $($proc.ExitCode))" }; $proc.MainWindowHandle -ne [IntPtr]::Zero } 'cua so chinh' 60
     $main = $UIA::FromHandle($proc.MainWindowHandle)
+    # Cot trai (DESIGN_SYSTEM 5.1): moi man la mot trang; phan tu o trang khac dang an khong co trong cay UIA => chuyen trang truoc khi tim.
+    # Ban do (Map) dung chung cho Tong quan va Phan vung; sau khi roi khoi hai trang nay phai tim lai.
+    function Show-Disk([string]$Nav) { Invoke-Element (Find-ById $main $Nav); $script:map = Find-ById $main 'Map' }
+    Invoke-Element (Find-ById $main 'NavPartitions')
     $map = Find-ById $main 'Map'
 
     Write-Host "`n=== Ca G1: chi thay o ao ==="
@@ -201,6 +205,7 @@ try {
     }
 
     Write-Host "`n=== Ca G4: giao dien doc lai bo cuc moi ==="
+    Show-Disk 'NavPartitions'
     $newBlock = Wait-Until { @($map.FindAll($Scope::Children, $listItem)) | Where-Object { $_.Current.Name -match "(^|, )${New}:(,|$)" } | Select-Object -First 1 } "khoi ${New}: tren ban do" 30
     Assert-True ($null -ne $newBlock -and $newBlock.Current.Name -match 'GUI DOI TEN') 'ban do hien chu cai + nhan moi'
 
@@ -240,6 +245,7 @@ try {
     Start-Sleep -Milliseconds 300
     Assert-True ($confirmBtn.Current.IsEnabled) "go so dia $($disk.Number) -> nut xac nhan bat"
     Invoke-Element $confirmBtn
+    $result = Find-ById $main 'RunResultText' 120   # giao dien tu sang trang Nhat ky khi bat dau ghi
     # Lan chay doi ten truoc da de ItemStatus = Succeeded: doi lan chay THU HAI co nhat ky ket thuc roi moi doc giao dien.
     $journal2 = Wait-Until {
         Get-ChildItem $Logs -Recurse -Filter journal.json | ForEach-Object { Get-Content -Raw -Encoding UTF8 $_.FullName | ConvertFrom-Json } |
@@ -269,6 +275,7 @@ try {
     }
     Assert-True ((Get-FileHash (Join-Path "${New}:\" 'sentinel.bin') -Algorithm SHA256).Hash -eq $hashBefore) 'du lieu o cu nguyen ven sau khi tao (SHA-256 khop)'
     if ($created -and [string]$created.DriveLetter) {
+        Show-Disk 'NavOverview'
         $createdBlock = Wait-Until { @($map.FindAll($Scope::Children, $listItem)) | Where-Object { $_.Current.Name -match "(^|, )$($created.DriveLetter):(,|$)" } | Select-Object -First 1 } 'khoi o moi tren ban do' 30
         Assert-True ($createdBlock.Current.Name -match 'GUI TAO') 'ban do hien o moi + nhan'
     }
@@ -276,6 +283,7 @@ try {
     Write-Host "`n=== Ca G7: mo rong ${New}: bi chan boi phan vung vua tao -> tu choi NotAdjacent ==="
     $script:RefreshMap = { Invoke-Element (Find-ById $main 'RefreshButton'); Start-Sleep -Seconds 2 }
     function Select-Letter([string]$Letter) {
+        Show-Disk 'NavOverview'
         $b = Wait-Until { @($map.FindAll($Scope::Children, $listItem)) | Where-Object { $_.Current.Name -match "(^|, )${Letter}:(,|$)" } | Select-Object -First 1 } "khoi ${Letter}: tren ban do" 30
         $b.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     }
@@ -316,6 +324,7 @@ try {
     Invoke-Diskpart @("select vdisk file=`"$Vhd`"", "select partition $($rec.PartitionNumber)", 'delete partition override') | Out-Null
     $partsBefore = @(Get-Partition -DiskNumber $disk.Number)
     & $script:RefreshMap
+    Show-Disk 'NavOverview'
     Wait-Until { -not (@($map.FindAll($Scope::Children, $listItem)) | Where-Object { $_.Current.ItemStatus -eq 'Recovery' }) } 'ban do het khoi Recovery' 30 | Out-Null
     Select-Letter $M
     Invoke-Element (Find-ById $main 'PlanExtendButton')
@@ -343,6 +352,7 @@ try {
     Start-Sleep -Milliseconds 300
     Assert-True ($confirmBtn.Current.IsEnabled) "go '$($M.ToLowerInvariant()):' -> nut xac nhan bat"
     Invoke-Element $confirmBtn
+    $result = Find-ById $main 'RunResultText' 120
     $journal3 = Wait-Until {
         Get-ChildItem $Logs -Recurse -Filter journal.json | ForEach-Object { Get-Content -Raw -Encoding UTF8 $_.FullName | ConvertFrom-Json } |
             Where-Object { $_.plan.operation -eq 'extend' -and $_.state -ne 'Running' } | Select-Object -First 1

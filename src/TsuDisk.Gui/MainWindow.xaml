@@ -14,9 +14,10 @@
     <g:VisibleConverter x:Key="Hide" Invert="True" />
   </Window.Resources>
 
+
   <DockPanel x:Name="Root" Background="{DynamicResource bg-base}">
-    <!-- Header: dau hieu + ten + nhan "Chi doc"/"Quan tri" (ModeBadge); dieu khien giao dien/gioi thieu ben phai. -->
-    <Border DockPanel.Dock="Top" Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,0,1" Padding="24,12">
+    <!-- Dau trang: dau hieu + ten + nhan "Chi doc"/"Quan tri" (ModeBadge); nut Doc lai ben phai. Phang: mot duong vien, khong bong. -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,0,1" Padding="24,10">
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
           <Grid Width="28" Height="28" Margin="0,0,10,0">
@@ -25,18 +26,12 @@
             <Image x:Name="UpdateBadgeImage" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                    Visibility="Collapsed" AutomationProperties.AutomationId="UpdateBadge" />
           </Grid>
-          <TextBlock Text="TsuDisk" FontFamily="{DynamicResource font-display}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+          <TextBlock Text="TsuDisk" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
           <Border Style="{StaticResource Badge}" Margin="12,0,0,0">
             <TextBlock Text="{Binding ModeBadge}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource text-link}" />
           </Border>
         </StackPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button x:Name="RefreshButton" Content="{g:T Refresh}" Command="{Binding Refresh}" Margin="0,0,12,0" />
-          <TextBlock Text="{g:T Theme}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource text-secondary}" />
-          <ComboBox Width="150" ItemsSource="{Binding ThemeChoices}" ItemTemplate="{StaticResource LabelItem}" SelectedValuePath="Value"
-                    SelectedValue="{Binding Theme}" AutomationProperties.Name="{g:T Theme}" Margin="0,0,12,0" />
-          <Button x:Name="AboutButton" Content="{g:T About}" Style="{StaticResource Ghost}" Click="OnAbout" />
-        </StackPanel>
+        <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="{g:T Refresh}" Command="{Binding Refresh}" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
 
@@ -48,6 +43,28 @@
       </TextBlock>
     </Border>
 
+    <!-- Cot trai (DESIGN_SYSTEM 5.1): 4 muc chinh, cuoi cot la Cai dat va Gioi thieu. Muc dang mo nen bg-subtle. -->
+    <Border DockPanel.Dock="Left" Width="208" Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,1,0"
+            Padding="12" AutomationProperties.Name="{g:T NavMenu}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Button x:Name="NavSettings" Style="{StaticResource NavItem}" Content="{g:T NavSettings}" Command="{Binding Navigate}" CommandParameter="Settings"
+                  Selector.IsSelected="{Binding IsSettingsPage, Mode=OneWay}" AutomationProperties.AutomationId="NavSettings" />
+          <Button x:Name="AboutButton" Style="{StaticResource NavItem}" Content="{g:T About}" Click="OnAbout" AutomationProperties.AutomationId="AboutButton" />
+        </StackPanel>
+        <StackPanel>
+          <Button x:Name="NavOverview" Style="{StaticResource NavItem}" Content="{g:T NavOverview}" Command="{Binding Navigate}" CommandParameter="Overview"
+                  Selector.IsSelected="{Binding IsOverviewPage, Mode=OneWay}" AutomationProperties.AutomationId="NavOverview" />
+          <Button x:Name="NavPartitions" Style="{StaticResource NavItem}" Content="{g:T NavPartitions}" Command="{Binding Navigate}" CommandParameter="Partitions"
+                  Selector.IsSelected="{Binding IsPartitionsPage, Mode=OneWay}" AutomationProperties.AutomationId="NavPartitions" />
+          <Button x:Name="NavPlan" Style="{StaticResource NavItem}" Content="{g:T NavPlan}" Command="{Binding Navigate}" CommandParameter="Plan"
+                  Selector.IsSelected="{Binding IsPlanPage, Mode=OneWay}" AutomationProperties.AutomationId="NavPlan" />
+          <Button x:Name="NavLog" Style="{StaticResource NavItem}" Content="{g:T NavLog}" Command="{Binding Navigate}" CommandParameter="Log"
+                  Selector.IsSelected="{Binding IsLogPage, Mode=OneWay}" AutomationProperties.AutomationId="NavLog" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel MaxWidth="1080" Margin="24">
         <Border Style="{StaticResource Badge}" HorizontalAlignment="Left" Margin="0,0,0,12"
@@ -55,361 +72,383 @@
           <TextBlock Text="{g:T SampleData}" FontSize="12" Foreground="{DynamicResource text-link}" />
         </Border>
 
-        <!-- Vung thao tac chinh (bo cuc cong-cu): chon dia + ban do + bang ngay man dau. -->
-        <Border Style="{StaticResource Card}">
-          <StackPanel>
-            <TextBlock Text="{g:T MapTitle}" Style="{StaticResource H2}" />
-            <ComboBox x:Name="DiskBox" ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}" ItemTemplate="{StaticResource LabelItem}"
-                      HorizontalAlignment="Left" MinWidth="560" AutomationProperties.Name="{g:T Disk}" Margin="0,0,0,16" />
+        <!-- TONG QUAN: mot cau trang thai tu du lieu that (khong khang dinh suc khoe), ban do dia, mot nut chinh. -->
+        <TextBlock x:Name="StatusText" Text="{Binding StatusSentence}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"
+                   AutomationProperties.LiveSetting="Polite" Visibility="{Binding IsOverviewPage, Converter={StaticResource Show}}" />
+        <TextBlock Text="{g:T PartitionsTitle}" Style="{StaticResource H2}" Visibility="{Binding IsPartitionsPage, Converter={StaticResource Show}}" />
 
-            <TextBlock Text="{g:T Loading}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
-                       Visibility="{Binding IsLoading, Converter={StaticResource Show}}" />
-            <Border Visibility="{Binding HasError, Converter={StaticResource Show}}" BorderBrush="{DynamicResource danger}"
-                    BorderThickness="3,0,0,0" Padding="12" Margin="0,0,0,12" Background="{DynamicResource bg-subtle}" MinHeight="120">
-              <StackPanel>
-                <TextBlock Text="{g:T LoadError}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Error}" Style="{StaticResource Muted}" Margin="0,4,0,8" />
-                <Button Content="{g:T Retry}" Command="{Binding Refresh}" HorizontalAlignment="Left" />
-              </StackPanel>
-            </Border>
-            <TextBlock Text="{g:T NoDisks}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
-                       Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+        <!-- Chon dia + ban do: dung chung cho Tong quan va Phan vung (mot ListBox Map, chon o dau cung dong bo). -->
+        <StackPanel Visibility="{Binding IsDiskPage, Converter={StaticResource Show}}">
+          <ComboBox x:Name="DiskBox" ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}" ItemTemplate="{StaticResource LabelItem}"
+                    HorizontalAlignment="Left" MinWidth="560" AutomationProperties.Name="{g:T Disk}" Margin="0,0,0,16" />
 
-            <ListBox x:Name="Map" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedSegment}" Height="64"
-                     Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="{g:T MapTitle}"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-              <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <g:FractionPanel />
-                </ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                  <Setter Property="g:FractionPanel.Fraction" Value="{Binding Fraction}" />
-                  <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
-                  <!-- Vai tro may doc (Free/Data/...) cho E2E chon vung trong o moi ngon ngu (ADR-0010). -->
-                  <Setter Property="AutomationProperties.ItemStatus" Value="{Binding Role}" />
-                  <Setter Property="ToolTip" Value="{Binding AccessibleName}" />
-                  <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                  <Setter Property="Template">
-                    <Setter.Value>
-                      <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Outer" Padding="1" Background="Transparent">
-                          <Border x:Name="Block" Background="{Binding Role, Converter={StaticResource RoleBg}}" CornerRadius="{DynamicResource radius-sm}"
-                                  BorderThickness="2" BorderBrush="Transparent" ClipToBounds="True">
-                            <TextBlock Text="{Binding MapLabel}" Foreground="{Binding Role, Converter={StaticResource RoleFg}}" FontSize="12"
-                                       FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0" />
+          <TextBlock Text="{g:T Loading}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
+                     Visibility="{Binding IsLoading, Converter={StaticResource Show}}" />
+          <Border Visibility="{Binding HasError, Converter={StaticResource Show}}" BorderBrush="{DynamicResource danger}"
+                  BorderThickness="3,0,0,0" Padding="12" Margin="0,0,0,12" Background="{DynamicResource bg-subtle}" MinHeight="120">
+            <StackPanel>
+              <TextBlock Text="{g:T LoadError}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Error}" Style="{StaticResource Muted}" Margin="0,4,0,8" />
+              <Button Content="{g:T Retry}" Command="{Binding Refresh}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{g:T NoDisks}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
+                     Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+
+                    <ListBox x:Name="Map" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedSegment}" Height="64"
+                             Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="{g:T MapTitle}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                      <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <g:FractionPanel />
+                        </ItemsPanelTemplate>
+                      </ListBox.ItemsPanel>
+                      <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                          <Setter Property="g:FractionPanel.Fraction" Value="{Binding Fraction}" />
+                          <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                          <!-- Vai tro may doc (Free/Data/...) cho E2E chon vung trong o moi ngon ngu (ADR-0010). -->
+                          <Setter Property="AutomationProperties.ItemStatus" Value="{Binding Role}" />
+                          <Setter Property="ToolTip" Value="{Binding AccessibleName}" />
+                          <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                          <Setter Property="Template">
+                            <Setter.Value>
+                              <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Outer" Padding="1" Background="Transparent">
+                                  <Border x:Name="Block" Background="{Binding Role, Converter={StaticResource RoleBg}}" CornerRadius="{DynamicResource radius-sm}"
+                                          BorderThickness="2" BorderBrush="Transparent" ClipToBounds="True">
+                                    <TextBlock Text="{Binding MapLabel}" Visibility="{Binding ShowMapLabel, Converter={StaticResource Show}}"
+                                               Foreground="{Binding Role, Converter={StaticResource RoleFg}}" FontSize="12"
+                                               FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0" />
+                                  </Border>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                  <!-- UI1: vung trong nen bg-subtle gan nhu trung nen the ⇒ vien border-control (>= 3:1, IconContrastTests).
+                                       Dat TRUOC IsSelected de vien chon (text-primary) thang. -->
+                                  <DataTrigger Binding="{Binding Role}" Value="Free">
+                                    <Setter TargetName="Block" Property="BorderBrush" Value="{DynamicResource border-control}" />
+                                    <Setter TargetName="Block" Property="BorderThickness" Value="1" />
+                                    <Setter TargetName="Outer" Property="Padding" Value="2" />
+                                  </DataTrigger>
+                                  <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Block" Property="BorderThickness" Value="2" />
+                                    <Setter TargetName="Outer" Property="Padding" Value="1" />
+                                    <Setter TargetName="Block" Property="BorderBrush" Value="{DynamicResource text-primary}" />
+                                  </Trigger>
+                                  <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Outer" Property="Background" Value="{DynamicResource focus-ring}" />
+                                  </Trigger>
+                                </ControlTemplate.Triggers>
+                              </ControlTemplate>
+                            </Setter.Value>
+                          </Setter>
+                        </Style>
+                      </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <WrapPanel Margin="0,10,0,16">
+                      <WrapPanel.Resources>
+                        <Style TargetType="Rectangle">
+                          <Setter Property="Width" Value="12" />
+                          <Setter Property="Height" Value="12" />
+                          <Setter Property="RadiusX" Value="2" />
+                          <Setter Property="RadiusY" Value="2" />
+                          <Setter Property="Margin" Value="0,0,6,0" />
+                        </Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                          <Setter Property="Margin" Value="0,0,16,0" />
+                        </Style>
+                      </WrapPanel.Resources>
+                      <Rectangle Fill="{DynamicResource primary}" /><TextBlock Text="{g:T RoleData}" />
+                      <Rectangle Fill="{DynamicResource info}" /><TextBlock Text="{g:T RoleSystem}" />
+                      <Rectangle Fill="{DynamicResource warning}" /><TextBlock Text="{g:T RoleRecovery}" />
+                      <Rectangle Fill="{DynamicResource bg-subtle}" Stroke="{DynamicResource border-control}" /><TextBlock Text="{g:T RoleFree}" />
+                      <Rectangle Fill="{DynamicResource text-muted}" /><TextBlock Text="{g:T RoleOther}" />
+                    </WrapPanel>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding IsOverviewPage, Converter={StaticResource Show}}">
+          <TextBlock Text="{g:T PlanSelectHint}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
+                     Visibility="{Binding ShowPlanHint, Converter={StaticResource Show}}" />
+          <!-- Mot nut chinh: chi hien khi phan vung dang chon mo rong duoc (ADR-0011). -->
+          <Button x:Name="PlanExtendButton" Style="{StaticResource Primary}" Content="{Binding PlanButtonText}" Command="{Binding PlanExtend}"
+                  HorizontalAlignment="Left" Visibility="{Binding CanExtendSelected, Converter={StaticResource Show}}" />
+          <TextBlock Text="{Binding AnalysisTotal}" Foreground="{DynamicResource text-secondary}" Margin="0,16,0,4" TextWrapping="Wrap" />
+          <TextBlock Text="{g:T CoreTextNote}" Style="{StaticResource Muted}" Margin="0,0,0,4"
+                     Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource Show}}" />
+          <TextBlock Text="{g:T NoFreeSpace}" Visibility="{Binding HasNoFreeSpace, Converter={StaticResource Show}}" />
+          <ItemsControl ItemsSource="{Binding Advice}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding StringFormat='- {0}'}" Margin="0,2" TextWrapping="Wrap" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- PHAN VUNG: bang + thao tac cho phan vung da chon (chi hien thao tac dung duoc). -->
+        <StackPanel Visibility="{Binding IsPartitionsPage, Converter={StaticResource Show}}">
+                      <!-- Bang phan vung (DATA_TABLE): header bg-subtle, so can phai, chan vung ban ghi 3 phan. -->
+                      <Border BorderBrush="{DynamicResource border}" BorderThickness="1" CornerRadius="{DynamicResource radius-lg}" ClipToBounds="True">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                          <Border Background="{DynamicResource bg-subtle}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,0,1" Padding="12,8">
+                            <Grid TextElement.FontWeight="SemiBold">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" /><ColumnDefinition Width="48" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock Grid.Column="0" Text="{g:T ColNumber}" />
+                              <TextBlock Grid.Column="1" Text="{g:T ColDrive}" />
+                              <TextBlock Grid.Column="2" Text="{g:T ColType}" />
+                              <TextBlock Grid.Column="3" Text="{g:T ColOffset}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="4" Text="{g:T ColSize}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="5" Text="{g:T ColFree}" TextAlignment="Right" />
+                              <TextBlock Grid.Column="6" Text="{g:T ColFileSystem}" Margin="16,0,0,0" />
+                            </Grid>
                           </Border>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                          <!-- UI1: vung trong nen bg-subtle gan nhu trung nen the ⇒ vien border-control (>= 3:1, IconContrastTests).
-                               Dat TRUOC IsSelected de vien chon (text-primary) thang. -->
-                          <DataTrigger Binding="{Binding Role}" Value="Free">
-                            <Setter TargetName="Block" Property="BorderBrush" Value="{DynamicResource border-control}" />
-                            <Setter TargetName="Block" Property="BorderThickness" Value="1" />
-                            <Setter TargetName="Outer" Property="Padding" Value="2" />
-                          </DataTrigger>
-                          <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Block" Property="BorderThickness" Value="2" />
-                            <Setter TargetName="Outer" Property="Padding" Value="1" />
-                            <Setter TargetName="Block" Property="BorderBrush" Value="{DynamicResource text-primary}" />
-                          </Trigger>
-                          <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Outer" Property="Background" Value="{DynamicResource focus-ring}" />
-                          </Trigger>
-                        </ControlTemplate.Triggers>
-                      </ControlTemplate>
-                    </Setter.Value>
-                  </Setter>
-                </Style>
-              </ListBox.ItemContainerStyle>
-            </ListBox>
-
-            <WrapPanel Margin="0,10,0,16">
-              <WrapPanel.Resources>
-                <Style TargetType="Rectangle">
-                  <Setter Property="Width" Value="12" />
-                  <Setter Property="Height" Value="12" />
-                  <Setter Property="RadiusX" Value="2" />
-                  <Setter Property="RadiusY" Value="2" />
-                  <Setter Property="Margin" Value="0,0,6,0" />
-                </Style>
-                <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
-                  <Setter Property="Margin" Value="0,0,16,0" />
-                </Style>
-              </WrapPanel.Resources>
-              <Rectangle Fill="{DynamicResource primary}" /><TextBlock Text="{g:T RoleData}" />
-              <Rectangle Fill="{DynamicResource info}" /><TextBlock Text="{g:T RoleSystem}" />
-              <Rectangle Fill="{DynamicResource warning}" /><TextBlock Text="{g:T RoleRecovery}" />
-              <Rectangle Fill="{DynamicResource bg-subtle}" Stroke="{DynamicResource border-control}" /><TextBlock Text="{g:T RoleFree}" />
-              <Rectangle Fill="{DynamicResource text-muted}" /><TextBlock Text="{g:T RoleOther}" />
-            </WrapPanel>
-
-            <!-- Bang phan vung (DATA_TABLE): header bg-subtle, so can phai, chan vung ban ghi 3 phan. -->
-            <Border BorderBrush="{DynamicResource border}" BorderThickness="1" CornerRadius="{DynamicResource radius-lg}" ClipToBounds="True">
-              <StackPanel Grid.IsSharedSizeScope="True">
-                <Border Background="{DynamicResource bg-subtle}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,0,1" Padding="12,8">
-                  <Grid TextElement.FontWeight="SemiBold">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="40" /><ColumnDefinition Width="48" /><ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{g:T ColNumber}" />
-                    <TextBlock Grid.Column="1" Text="{g:T ColDrive}" />
-                    <TextBlock Grid.Column="2" Text="{g:T ColType}" />
-                    <TextBlock Grid.Column="3" Text="{g:T ColOffset}" TextAlignment="Right" />
-                    <TextBlock Grid.Column="4" Text="{g:T ColSize}" TextAlignment="Right" />
-                    <TextBlock Grid.Column="5" Text="{g:T ColFree}" TextAlignment="Right" />
-                    <TextBlock Grid.Column="6" Text="{g:T ColFileSystem}" Margin="16,0,0,0" />
-                  </Grid>
-                </Border>
-                <ListBox x:Name="Table" ItemsSource="{Binding PageRows}" SelectedItem="{Binding SelectedSegment}" BorderThickness="0"
-                         Background="Transparent" ItemContainerStyle="{StaticResource RowItem}" AutomationProperties.Name="{g:T PartitionsTitle}"
-                         HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate>
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="40" /><ColumnDefinition Width="48" /><ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Number}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Drive}" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="2" Text="{Binding Type}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                        <TextBlock Grid.Column="3" Text="{Binding Offset}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="4" Text="{Binding Size}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="5" Text="{Binding Free}" TextAlignment="Right" />
-                        <TextBlock Grid.Column="6" Text="{Binding FileSystem}" Margin="16,0,0,0" />
-                      </Grid>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <Grid MinHeight="48" Margin="12,4" DataContext="{Binding Pager}">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ComboBox x:Name="PageSize" Width="80" ItemsSource="{Binding Sizes}" SelectedItem="{Binding PageSize}"
-                              AutomationProperties.Name="{g:T PageSizeLabel}" IsEnabled="{Binding HasRecords}" />
-                    <TextBlock Text="{g:T PageSizeSuffix}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                  </StackPanel>
-                  <TextBlock x:Name="Summary" Grid.Column="1" Text="{Binding Summary}" Style="{StaticResource Muted}" VerticalAlignment="Center"
-                             AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding LiveSummary}" />
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                              AutomationProperties.Name="{g:T Pagination}">
-                    <Button Style="{StaticResource PageCell}" Content="&lt;" Command="{Binding Previous}" AutomationProperties.Name="{g:T PrevPage}" />
-                    <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <Button x:Name="Cell" Style="{StaticResource PageCell}" Content="{Binding Text}" CommandParameter="{Binding Page}"
-                                  Command="{Binding DataContext.Go, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                  AutomationProperties.Name="{Binding AccessibleName}" />
-                          <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                              <Setter TargetName="Cell" Property="Background" Value="{DynamicResource primary}" />
-                              <Setter TargetName="Cell" Property="Foreground" Value="{DynamicResource on-primary}" />
-                              <Setter TargetName="Cell" Property="BorderThickness" Value="0" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding IsEllipsis}" Value="True">
-                              <Setter TargetName="Cell" Property="IsEnabled" Value="False" />
-                            </DataTrigger>
-                          </DataTemplate.Triggers>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Style="{StaticResource PageCell}" Content="&gt;" Command="{Binding Next}" AutomationProperties.Name="{g:T NextPage}" />
-                  </StackPanel>
-                </Grid>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </Border>
-
-        <!-- Ke hoach: mo rong (ADR-0011), doi chu cai/nhan (ADR-0009), tao phan vung (ADR-0010) - ap dung duoc khi co quyen
-             quan tri; khong co thi chi xem truoc + lenh CLI. -->
-        <Border Style="{StaticResource Card}">
-          <StackPanel>
-            <TextBlock Text="{g:T PlanTitle}" Style="{StaticResource H2}" />
-            <TextBlock Text="{g:T PlanSelectHint}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,12"
-                       Visibility="{Binding ShowPlanHint, Converter={StaticResource Show}}" />
-            <Button x:Name="PlanExtendButton" Style="{StaticResource Primary}" Content="{Binding PlanButtonText}" Command="{Binding PlanExtend}" HorizontalAlignment="Left" />
-
-            <TextBlock Text="{g:T RenameTitle}" FontWeight="SemiBold" FontSize="15" Margin="0,20,0,4" />
-            <TextBlock Text="{g:T RenameSelectHint}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,8"
-                       Visibility="{Binding ShowRenameHint, Converter={StaticResource Show}}" />
-            <WrapPanel Visibility="{Binding CanRenameSelected, Converter={StaticResource Show}}" IsEnabled="{Binding IsIdle}">
-              <StackPanel Margin="0,0,16,8">
-                <Label Content="{g:T RenameLetter}" Target="{Binding ElementName=RenameLetterBox}" Padding="0" Margin="0,0,0,4"
-                       Foreground="{DynamicResource text-secondary}" />
-                <ComboBox x:Name="RenameLetterBox" Width="96" ItemsSource="{Binding RenameLetters}" SelectedItem="{Binding RenameLetter}"
-                          ItemStringFormat="{}{0}:" AutomationProperties.Name="{g:T RenameLetter}" />
-              </StackPanel>
-              <StackPanel Margin="0,0,16,8">
-                <Label Content="{g:T RenameLabel}" Target="{Binding ElementName=RenameLabelBox}" Padding="0" Margin="0,0,0,4"
-                       Foreground="{DynamicResource text-secondary}" />
-                <TextBox x:Name="RenameLabelBox" Width="280" MaxLength="32" Text="{Binding RenameLabel, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="{g:T RenameLabel}" />
-              </StackPanel>
-              <Button x:Name="PlanRenameButton" Content="{g:T PlanRenameButton}" Command="{Binding PlanRename}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
-            </WrapPanel>
-
-            <!-- Tao phan vung trong vung trong (ADR-0010): chi hien khi dang chon mot vung trong dung duoc. -->
-            <TextBlock Text="{g:T CreateTitle}" FontWeight="SemiBold" FontSize="15" Margin="0,20,0,4" />
-            <TextBlock Text="{g:T CreateSelectHint}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,8"
-                       Visibility="{Binding ShowCreateHint, Converter={StaticResource Show}}" />
-            <StackPanel Visibility="{Binding CanCreateSelected, Converter={StaticResource Show}}" IsEnabled="{Binding IsIdle}">
-              <TextBlock Text="{Binding CreateAvailable}" Foreground="{DynamicResource text-secondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
-              <WrapPanel>
-                <StackPanel Margin="0,0,16,8">
-                  <Label Content="{g:T CreateSize}" Target="{Binding ElementName=CreateSizeBox}" Padding="0" Margin="0,0,0,4"
-                         Foreground="{DynamicResource text-secondary}" />
-                  <TextBox x:Name="CreateSizeBox" Width="200" MaxLength="12" Text="{Binding CreateSize, UpdateSourceTrigger=PropertyChanged}"
-                           InputScope="Number" AutomationProperties.Name="{g:T CreateSize}" />
-                </StackPanel>
-                <StackPanel Margin="0,0,16,8">
-                  <Label Content="{g:T CreateFileSystem}" Target="{Binding ElementName=CreateFileSystemBox}" Padding="0" Margin="0,0,0,4"
-                         Foreground="{DynamicResource text-secondary}" />
-                  <ComboBox x:Name="CreateFileSystemBox" Width="110" ItemsSource="{Binding CreateFileSystems}" SelectedItem="{Binding CreateFileSystem}"
-                            AutomationProperties.Name="{g:T CreateFileSystem}" />
-                </StackPanel>
-                <StackPanel Margin="0,0,16,8">
-                  <Label Content="{g:T CreateLabel}" Target="{Binding ElementName=CreateLabelBox}" Padding="0" Margin="0,0,0,4"
-                         Foreground="{DynamicResource text-secondary}" />
-                  <TextBox x:Name="CreateLabelBox" Width="220" MaxLength="32" Text="{Binding CreateLabel, UpdateSourceTrigger=PropertyChanged}"
-                           AutomationProperties.Name="{g:T CreateLabel}" />
-                </StackPanel>
-                <StackPanel Margin="0,0,16,8">
-                  <Label Content="{g:T CreateLetter}" Target="{Binding ElementName=CreateLetterBox}" Padding="0" Margin="0,0,0,4"
-                         Foreground="{DynamicResource text-secondary}" />
-                  <ComboBox x:Name="CreateLetterBox" Width="96" ItemsSource="{Binding CreateLetters}" SelectedItem="{Binding CreateLetter}"
-                            ItemStringFormat="{}{0}:" AutomationProperties.Name="{g:T CreateLetter}" />
-                </StackPanel>
-                <Button x:Name="PlanCreateButton" Content="{g:T PlanCreateButton}" Command="{Binding PlanCreate}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
-              </WrapPanel>
-            </StackPanel>
-
-            <StackPanel Margin="0,16,0,0" Visibility="{Binding HasRefusal, Converter={StaticResource Show}}">
-              <Border BorderBrush="{DynamicResource danger}" BorderThickness="3,0,0,0" Padding="12" Background="{DynamicResource bg-subtle}">
-                <StackPanel>
-                  <TextBlock x:Name="RefusalTextBlock" Text="{Binding RefusalText}" FontWeight="SemiBold" TextWrapping="Wrap"
-                             AutomationProperties.ItemStatus="{Binding RefusalCodeText}" />
-                  <ItemsControl ItemsSource="{Binding RefusalHints}" Margin="0,6,0,0">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate><TextBlock Text="{Binding StringFormat='- {0}'}" Foreground="{DynamicResource text-secondary}" Margin="0,2" /></DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-              </Border>
-            </StackPanel>
-
-              <TextBlock Text="{g:T WinReUnknown}" Foreground="{DynamicResource warning}" Margin="0,12,0,0"
-                         Visibility="{Binding ShowWinReNote, Converter={StaticResource Show}}" />
-
-            <StackPanel Margin="0,16,0,0" Visibility="{Binding HasPlan, Converter={StaticResource Show}}">
-              <TextBlock Text="{Binding PlanHeadline}" FontWeight="SemiBold" FontSize="15" />
-              <ItemsControl ItemsSource="{Binding PlanNotes}" Margin="0,6,0,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate><TextBlock Text="{Binding StringFormat='* {0}'}" Foreground="{DynamicResource text-secondary}" Margin="0,2" /></DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <ItemsControl ItemsSource="{Binding PlanSteps}" Margin="0,12,0,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Grid Margin="0,3">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="32" /><ColumnDefinition Width="64" /><ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}" Foreground="{DynamicResource text-muted}" />
-                      <Border Grid.Column="1" x:Name="W" Style="{StaticResource Badge}" HorizontalAlignment="Left" Visibility="Hidden">
-                        <TextBlock Text="{g:T PlanWrite}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource warning}" />
+                          <ListBox x:Name="Table" ItemsSource="{Binding PageRows}" SelectedItem="{Binding SelectedSegment}" BorderThickness="0"
+                                   Background="Transparent" ItemContainerStyle="{StaticResource RowItem}" AutomationProperties.Name="{g:T PartitionsTitle}"
+                                   HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                   ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate>
+                                <Grid>
+                                  <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" /><ColumnDefinition Width="48" /><ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="90" />
+                                  </Grid.ColumnDefinitions>
+                                  <TextBlock Grid.Column="0" Text="{Binding Number}" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Drive}" FontWeight="SemiBold" />
+                                  <TextBlock Grid.Column="2" Text="{Binding Type}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                  <TextBlock Grid.Column="3" Text="{Binding Offset}" TextAlignment="Right" />
+                                  <TextBlock Grid.Column="4" Text="{Binding Size}" TextAlignment="Right" />
+                                  <TextBlock Grid.Column="5" Text="{Binding Free}" TextAlignment="Right" />
+                                  <TextBlock Grid.Column="6" Text="{Binding FileSystem}" Margin="16,0,0,0" />
+                                </Grid>
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <Grid MinHeight="48" Margin="12,4" DataContext="{Binding Pager}">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                              <ComboBox x:Name="PageSize" Width="80" ItemsSource="{Binding Sizes}" SelectedItem="{Binding PageSize}"
+                                        AutomationProperties.Name="{g:T PageSizeLabel}" IsEnabled="{Binding HasRecords}" />
+                              <TextBlock Text="{g:T PageSizeSuffix}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="Summary" Grid.Column="1" Text="{Binding Summary}" Style="{StaticResource Muted}" VerticalAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding LiveSummary}" />
+                            <!-- Chi mot trang: an nut trang, giu bo chon so ban ghi (DESIGN_SYSTEM 5.1 muc 4). -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{g:T Pagination}" Visibility="{Binding ShowPageButtons, Converter={StaticResource Show}}">
+                              <Button Style="{StaticResource PageCell}" Content="&lt;" Command="{Binding Previous}" AutomationProperties.Name="{g:T PrevPage}" />
+                              <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <Button x:Name="Cell" Style="{StaticResource PageCell}" Content="{Binding Text}" CommandParameter="{Binding Page}"
+                                            Command="{Binding DataContext.Go, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            AutomationProperties.Name="{Binding AccessibleName}" />
+                                    <DataTemplate.Triggers>
+                                      <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter TargetName="Cell" Property="Background" Value="{DynamicResource primary}" />
+                                        <Setter TargetName="Cell" Property="Foreground" Value="{DynamicResource on-primary}" />
+                                        <Setter TargetName="Cell" Property="BorderThickness" Value="0" />
+                                      </DataTrigger>
+                                      <DataTrigger Binding="{Binding IsEllipsis}" Value="True">
+                                        <Setter TargetName="Cell" Property="IsEnabled" Value="False" />
+                                      </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <Button Style="{StaticResource PageCell}" Content="&gt;" Command="{Binding Next}" AutomationProperties.Name="{g:T NextPage}" />
+                            </StackPanel>
+                          </Grid>
+                        </StackPanel>
                       </Border>
-                      <TextBlock Grid.Column="2" Text="{Binding Title}" />
-                    </Grid>
-                    <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding Writes}" Value="True">
-                        <Setter TargetName="W" Property="Visibility" Value="Visible" />
-                      </DataTrigger>
-                    </DataTemplate.Triggers>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Text="{Binding PlanInvariants}" Style="{StaticResource Muted}" Margin="0,12,0,0" />
-              <Border BorderBrush="{DynamicResource info}" BorderThickness="3,0,0,0" Padding="12" Margin="0,16,0,0" Background="{DynamicResource bg-subtle}">
-                <StackPanel>
-                  <TextBlock Text="{Binding PlanNotice}" TextWrapping="Wrap" />
-                  <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                    <Border Background="{DynamicResource bg-base}" BorderBrush="{DynamicResource border}" BorderThickness="1"
-                            CornerRadius="{DynamicResource radius-md}" Padding="12,8">
-                      <TextBlock Text="{Binding Command}" FontFamily="{DynamicResource font-mono}" />
-                    </Border>
-                    <Button Content="{g:T CopyCommand}" Command="{Binding CopyCommand}" Margin="8,0,0,0" />
-                    <TextBlock Text="{g:T Copied}" Foreground="{DynamicResource success}" VerticalAlignment="Center" Margin="8,0,0,0"
-                               Visibility="{Binding Copied, Converter={StaticResource Show}}" />
-                  </StackPanel>
-                  <!-- Xac nhan lan MOT: bam nut nay (chi khi co quyen quan tri); lan hai: go lai chu cai / so dia trong hop thoai. -->
-                  <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding ShowApply, Converter={StaticResource Show}}">
-                    <Button x:Name="ApplyPlanButton" Style="{StaticResource DangerOutline}" Content="{Binding ApplyText}" Command="{Binding Apply}"
-                            Visibility="{Binding CanApplyNow, Converter={StaticResource Show}}" />
-                    <Button x:Name="RelaunchButton" Content="{g:T RelaunchAsAdmin}" Command="{Binding RelaunchAsAdmin}"
-                            Visibility="{Binding NeedsAdmin, Converter={StaticResource Show}}" />
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-            </StackPanel>
 
-            <!-- Ket qua ap dung: tien do tung buoc (tu nhat ky), ket qua, thu muc nhat ky, goi y khi hoan tac. -->
-            <StackPanel Margin="0,16,0,0" Visibility="{Binding HasRun, Converter={StaticResource Show}}">
-              <TextBlock Text="{g:T RunTitle}" FontWeight="SemiBold" FontSize="15" />
-              <TextBlock Text="{Binding RunError}" Foreground="{DynamicResource danger}" TextWrapping="Wrap" Margin="0,6,0,0"
-                         Visibility="{Binding HasRunError, Converter={StaticResource Show}}" />
-              <ItemsControl ItemsSource="{Binding RunSteps}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Grid Margin="0,3">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="32" /><ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}" Foreground="{DynamicResource text-muted}" />
-                      <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="Medium" />
-                      <StackPanel Grid.Column="2">
-                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Message}" Style="{StaticResource Muted}" TextWrapping="Wrap"
-                                   Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource Show}}" />
+          <TextBlock Text="{g:T PartitionActionsTitle}" FontWeight="SemiBold" FontSize="16" Margin="0,24,0,4" />
+          <TextBlock Text="{Binding SelectedName}" Style="{StaticResource Muted}" Margin="0,0,0,8"
+                     Visibility="{Binding HasPartitionActions, Converter={StaticResource Show}}" />
+          <TextBlock Text="{g:T NoPartitionActions}" Foreground="{DynamicResource text-secondary}" TextWrapping="Wrap"
+                     Visibility="{Binding ShowNoPartitionActions, Converter={StaticResource Show}}" />
+
+          <StackPanel Visibility="{Binding CanRenameSelected, Converter={StaticResource Show}}" Margin="0,8,0,0">
+            <TextBlock Text="{g:T RenameTitle}" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,8" />
+                        <WrapPanel Visibility="{Binding CanRenameSelected, Converter={StaticResource Show}}" IsEnabled="{Binding IsIdle}">
+                          <StackPanel Margin="0,0,16,8">
+                            <Label Content="{g:T RenameLetter}" Target="{Binding ElementName=RenameLetterBox}" Padding="0" Margin="0,0,0,4"
+                                   Foreground="{DynamicResource text-secondary}" />
+                            <ComboBox x:Name="RenameLetterBox" Width="96" ItemsSource="{Binding RenameLetters}" SelectedItem="{Binding RenameLetter}"
+                                      ItemStringFormat="{}{0}:" AutomationProperties.Name="{g:T RenameLetter}" />
+                          </StackPanel>
+                          <StackPanel Margin="0,0,16,8">
+                            <Label Content="{g:T RenameLabel}" Target="{Binding ElementName=RenameLabelBox}" Padding="0" Margin="0,0,0,4"
+                                   Foreground="{DynamicResource text-secondary}" />
+                            <TextBox x:Name="RenameLabelBox" Width="280" MaxLength="32" Text="{Binding RenameLabel, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{g:T RenameLabel}" />
+                          </StackPanel>
+                          <Button x:Name="PlanRenameButton" Content="{g:T PlanRenameButton}" Command="{Binding PlanRename}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                        </WrapPanel>
+          </StackPanel>
+
+          <!-- Tao phan vung trong vung trong (ADR-0010): chi hien khi dang chon mot vung trong dung duoc. -->
+          <StackPanel Visibility="{Binding CanCreateSelected, Converter={StaticResource Show}}" Margin="0,8,0,0">
+            <TextBlock Text="{g:T CreateTitle}" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,8" />
+                        <StackPanel Visibility="{Binding CanCreateSelected, Converter={StaticResource Show}}" IsEnabled="{Binding IsIdle}">
+                          <TextBlock Text="{Binding CreateAvailable}" Foreground="{DynamicResource text-secondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                          <WrapPanel>
+                            <StackPanel Margin="0,0,16,8">
+                              <Label Content="{g:T CreateSize}" Target="{Binding ElementName=CreateSizeBox}" Padding="0" Margin="0,0,0,4"
+                                     Foreground="{DynamicResource text-secondary}" />
+                              <TextBox x:Name="CreateSizeBox" Width="200" MaxLength="12" Text="{Binding CreateSize, UpdateSourceTrigger=PropertyChanged}"
+                                       InputScope="Number" AutomationProperties.Name="{g:T CreateSize}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,8">
+                              <Label Content="{g:T CreateFileSystem}" Target="{Binding ElementName=CreateFileSystemBox}" Padding="0" Margin="0,0,0,4"
+                                     Foreground="{DynamicResource text-secondary}" />
+                              <ComboBox x:Name="CreateFileSystemBox" Width="110" ItemsSource="{Binding CreateFileSystems}" SelectedItem="{Binding CreateFileSystem}"
+                                        AutomationProperties.Name="{g:T CreateFileSystem}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,8">
+                              <Label Content="{g:T CreateLabel}" Target="{Binding ElementName=CreateLabelBox}" Padding="0" Margin="0,0,0,4"
+                                     Foreground="{DynamicResource text-secondary}" />
+                              <TextBox x:Name="CreateLabelBox" Width="220" MaxLength="32" Text="{Binding CreateLabel, UpdateSourceTrigger=PropertyChanged}"
+                                       AutomationProperties.Name="{g:T CreateLabel}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,8">
+                              <Label Content="{g:T CreateLetter}" Target="{Binding ElementName=CreateLetterBox}" Padding="0" Margin="0,0,0,4"
+                                     Foreground="{DynamicResource text-secondary}" />
+                              <ComboBox x:Name="CreateLetterBox" Width="96" ItemsSource="{Binding CreateLetters}" SelectedItem="{Binding CreateLetter}"
+                                        ItemStringFormat="{}{0}:" AutomationProperties.Name="{g:T CreateLetter}" />
+                            </StackPanel>
+                            <Button x:Name="PlanCreateButton" Content="{g:T PlanCreateButton}" Command="{Binding PlanCreate}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                          </WrapPanel>
+                        </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- KE HOACH THAY DOI: ban xem truoc cac buoc; ap dung can quyen quan tri + hai lan xac nhan (giu nguyen). -->
+        <StackPanel Visibility="{Binding IsPlanPage, Converter={StaticResource Show}}">
+          <TextBlock Text="{g:T PlanTitle}" Style="{StaticResource H2}" />
+          <TextBlock Text="{g:T PlanEmpty}" Foreground="{DynamicResource text-secondary}" TextWrapping="Wrap"
+                     Visibility="{Binding ShowPlanEmpty, Converter={StaticResource Show}}" />
+                      <StackPanel Margin="0,16,0,0" Visibility="{Binding HasRefusal, Converter={StaticResource Show}}">
+                        <Border BorderBrush="{DynamicResource danger}" BorderThickness="3,0,0,0" Padding="12" Background="{DynamicResource bg-subtle}">
+                          <StackPanel>
+                            <TextBlock x:Name="RefusalTextBlock" Text="{Binding RefusalText}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       AutomationProperties.ItemStatus="{Binding RefusalCodeText}" />
+                            <ItemsControl ItemsSource="{Binding RefusalHints}" Margin="0,6,0,0">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding StringFormat='- {0}'}" Foreground="{DynamicResource text-secondary}" Margin="0,2" /></DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
                       </StackPanel>
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock x:Name="RunResultText" Text="{Binding RunResult}" AutomationProperties.ItemStatus="{Binding RunStateCode}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
-              <ItemsControl ItemsSource="{Binding RunAdvice}" Margin="0,6,0,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate><TextBlock Text="{Binding StringFormat='-> {0}'}" Foreground="{DynamicResource warning}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Text="{Binding RunDirectory}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
+                        <TextBlock Text="{g:T WinReUnknown}" Foreground="{DynamicResource warning}" Margin="0,12,0,0"
+                                   Visibility="{Binding ShowWinReNote, Converter={StaticResource Show}}" />
 
-        <Border Style="{StaticResource Card}">
-          <StackPanel>
-            <TextBlock Text="{g:T AnalysisTitle}" Style="{StaticResource H2}" />
-            <TextBlock Text="{Binding AnalysisTotal}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,8" />
-            <TextBlock Text="{g:T CoreTextNote}" Style="{StaticResource Muted}" Margin="0,0,0,8"
-                       Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource Show}}" />
-            <TextBlock Text="{g:T NoFreeSpace}" Visibility="{Binding HasNoFreeSpace, Converter={StaticResource Show}}" />
-            <ItemsControl ItemsSource="{Binding Advice}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate><TextBlock Text="{Binding StringFormat='- {0}'}" Margin="0,3" /></DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+                      <StackPanel Margin="0,16,0,0" Visibility="{Binding HasPlan, Converter={StaticResource Show}}">
+                        <TextBlock Text="{Binding PlanHeadline}" FontWeight="SemiBold" FontSize="15" />
+                        <ItemsControl ItemsSource="{Binding PlanNotes}" Margin="0,6,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding StringFormat='* {0}'}" Foreground="{DynamicResource text-secondary}" Margin="0,2" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding PlanSteps}" Margin="0,12,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="32" /><ColumnDefinition Width="64" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}" Foreground="{DynamicResource text-muted}" />
+                                <Border Grid.Column="1" x:Name="W" Style="{StaticResource Badge}" HorizontalAlignment="Left" Visibility="Hidden">
+                                  <TextBlock Text="{g:T PlanWrite}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource warning}" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding Title}" />
+                              </Grid>
+                              <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Writes}" Value="True">
+                                  <Setter TargetName="W" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                              </DataTemplate.Triggers>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding PlanInvariants}" Style="{StaticResource Muted}" Margin="0,12,0,0" />
+                        <Border BorderBrush="{DynamicResource info}" BorderThickness="3,0,0,0" Padding="12" Margin="0,16,0,0" Background="{DynamicResource bg-subtle}">
+                          <StackPanel>
+                            <TextBlock Text="{Binding PlanNotice}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                              <Border Background="{DynamicResource bg-base}" BorderBrush="{DynamicResource border}" BorderThickness="1"
+                                      CornerRadius="{DynamicResource radius-md}" Padding="12,8">
+                                <TextBlock Text="{Binding Command}" FontFamily="{DynamicResource font-mono}" />
+                              </Border>
+                              <Button Content="{g:T CopyCommand}" Command="{Binding CopyCommand}" Margin="8,0,0,0" />
+                              <TextBlock Text="{g:T Copied}" Foreground="{DynamicResource success}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                         Visibility="{Binding Copied, Converter={StaticResource Show}}" />
+                            </StackPanel>
+                            <!-- Xac nhan lan MOT: bam nut nay (chi khi co quyen quan tri); lan hai: go lai chu cai / so dia trong hop thoai. -->
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding ShowApply, Converter={StaticResource Show}}">
+                              <Button x:Name="ApplyPlanButton" Style="{StaticResource DangerOutline}" Content="{Binding ApplyText}" Command="{Binding Apply}"
+                                      Visibility="{Binding CanApplyNow, Converter={StaticResource Show}}" />
+                              <Button x:Name="RelaunchButton" Content="{g:T RelaunchAsAdmin}" Command="{Binding RelaunchAsAdmin}"
+                                      Visibility="{Binding NeedsAdmin, Converter={StaticResource Show}}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+        </StackPanel>
+
+        <!-- NHAT KY: tien do tung buoc, ket qua, thu muc nhat ky, goi y khi hoan tac. -->
+        <StackPanel Visibility="{Binding IsLogPage, Converter={StaticResource Show}}">
+          <TextBlock Text="{g:T RunTitle}" Style="{StaticResource H2}" />
+          <TextBlock Text="{g:T LogEmpty}" Foreground="{DynamicResource text-secondary}" TextWrapping="Wrap"
+                     Visibility="{Binding ShowLogEmpty, Converter={StaticResource Show}}" />
+                      <StackPanel Margin="0,16,0,0" Visibility="{Binding HasRun, Converter={StaticResource Show}}">
+                        <TextBlock Text="{g:T RunTitle}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="{Binding RunError}" Foreground="{DynamicResource danger}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Visibility="{Binding HasRunError, Converter={StaticResource Show}}" />
+                        <ItemsControl ItemsSource="{Binding RunSteps}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="32" /><ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}" Foreground="{DynamicResource text-muted}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="Medium" />
+                                <StackPanel Grid.Column="2">
+                                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                  <TextBlock Text="{Binding Message}" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                             Visibility="{Binding Text, RelativeSource={RelativeSource Self}, Converter={StaticResource Show}}" />
+                                </StackPanel>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="RunResultText" Text="{Binding RunResult}" AutomationProperties.ItemStatus="{Binding RunStateCode}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                        <ItemsControl ItemsSource="{Binding RunAdvice}" Margin="0,6,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding StringFormat='-> {0}'}" Foreground="{DynamicResource warning}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding RunDirectory}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                      </StackPanel>
+        </StackPanel>
+
+        <!-- CAI DAT -->
+        <StackPanel Visibility="{Binding IsSettingsPage, Converter={StaticResource Show}}">
+          <TextBlock Text="{g:T NavSettings}" Style="{StaticResource H2}" />
+          <TextBlock Text="{g:T Theme}" Foreground="{DynamicResource text-secondary}" Margin="0,0,0,4" />
+          <ComboBox x:Name="ThemeBox" Width="220" HorizontalAlignment="Left" ItemsSource="{Binding ThemeChoices}" ItemTemplate="{StaticResource LabelItem}"
+                    SelectedValuePath="Value" SelectedValue="{Binding Theme}" AutomationProperties.Name="{g:T Theme}" />
+        </StackPanel>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>
